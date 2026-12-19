@@ -181,7 +181,7 @@ public class FileIOFactory {
             if (writeData != null && writeData[offset>>cacheShift]!=null) {
                 return writeData[offset>>cacheShift];
             }
-            Integer i = new Integer(offset);
+            Integer i = (offset);
             byte[] b = (byte[])cache.get(i);
             if (b == null) {
                 b = fill(offset);

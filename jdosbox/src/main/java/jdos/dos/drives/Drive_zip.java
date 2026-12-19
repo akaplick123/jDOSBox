@@ -185,7 +185,7 @@ public class Drive_zip extends Dos_Drive {
         }
 
         private byte[] get(int offset) throws IOException {
-            Integer i = new Integer(offset);
+            Integer i = (offset);
             byte[] b = (byte[])cache.get(i);
             if (b == null) {
                 b = fill(offset);

@@ -2,16 +2,16 @@ plugins {
     id("java")
 }
 
-// Apply a toolchain to allow any JDK version 8 or newer
+// Apply a toolchain to allow any JDK version 25 or newer
 java {
     toolchain {
-        languageVersion.set(JavaLanguageVersion.of(8)) // Default to Java 8
+        languageVersion.set(JavaLanguageVersion.of(25)) // Default to Java 25
     }
 }
 
 tasks.withType<JavaCompile>().configureEach {
-    // Allow any JDK version 8 or newer by specifying compatibility
-    options.release.set(8) // Set the minimum compatibility level
+    // Allow any JDK version 25 or newer by specifying compatibility
+    options.release.set(25) // Set the minimum compatibility level
 }
 
 allprojects {
@@ -30,7 +30,9 @@ subprojects {
     apply(plugin = "java")
 
     dependencies {
-        implementation("org.javassist:javassist:3.29.2-GA")
-        testImplementation("junit:junit:4.12")
+        implementation("org.javassist:javassist:3.33.0-GA")
+        testImplementation(platform("org.junit:junit-bom:6.1.3"))
+        testImplementation("org.junit.jupiter:junit-jupiter")
+        testRuntimeOnly("org.junit.platform:junit-platform-launcher")
     }
 }

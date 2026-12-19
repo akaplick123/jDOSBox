@@ -5,8 +5,8 @@ plugins {
 
 dependencies {
     implementation(project(":jdosbox"))
-    implementation(project(":jdosbox-pcap"))
-    implementation(project(":jdosbox-win"))
+//    implementation(project(":jdosbox-pcap"))
+//    implementation(project(":jdosbox-win"))
 }
 
 tasks {

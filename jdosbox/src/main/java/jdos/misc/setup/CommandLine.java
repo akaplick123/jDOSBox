@@ -65,7 +65,7 @@ public class CommandLine {
         int index = FindEntry(name, true);
         if (index < 0) return null;
         try {
-            Integer result = new Integer(Integer.parseInt((String)cmds.elementAt(index+1), 16));
+            Integer result = Integer.parseInt((String)cmds.elementAt(index+1), 16);
             if (remove) {
                 cmds.removeElementAt(index);
                 cmds.removeElementAt(index);
@@ -83,7 +83,7 @@ public class CommandLine {
         int index = FindEntry(name, true);
         if (index < 0) return null;
         try {
-            Integer result = new Integer(Integer.parseInt((String)cmds.elementAt(index+1), 10));
+            Integer result = Integer.parseInt((String)cmds.elementAt(index+1), 10);
             if (remove) {
                 cmds.removeElementAt(index);
                 cmds.removeElementAt(index);

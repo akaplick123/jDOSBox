@@ -910,7 +910,7 @@ public class VGA_xga {
                 if((val & 0x100) == 0) {
                     xga.waitcmd.wait = false;
                     if (XGA_SHOW_COMMAND_TRACE)
-                        Log.log_msg(StringHelper.sprintf("XGA: Draw immediate rect: xy(%3d/%3d), len(%3d/%3d)", new Object[] {new Integer(xga.curx),new Integer(xga.cury),new Integer(xga.MAPcount),new Integer(xga.MIPcount)}));
+                        Log.log_msg(StringHelper.sprintf("XGA: Draw immediate rect: xy(%3d/%3d), len(%3d/%3d)", new Object[] {(xga.curx),(xga.cury),(xga.MAPcount),(xga.MIPcount)}));
                     XGA_DrawRectangle(val);
 
                 } else {
@@ -932,9 +932,9 @@ public class VGA_xga {
 
                     if (XGA_SHOW_COMMAND_TRACE)
                         Log.log_msg(StringHelper.sprintf("XGA: Draw wait rect, w/h(%3d/%3d), x/y1(%3d/%3d), x/y2(%3d/%3d), %4x",
-                            new Object[] {new Integer(xga.MAPcount+1), new Integer(xga.MIPcount+1),new Integer(xga.curx),new Integer(xga.cury),
-                            new Integer((xga.curx + xga.MAPcount)&0x0fff),
-                            new Integer((xga.cury + xga.MIPcount + 1)&0x0fff),new Integer(val&0xffff)}));
+                            new Object[] {(xga.MAPcount+1), (xga.MIPcount+1),(xga.curx),(xga.cury),
+                            ((xga.curx + xga.MAPcount)&0x0fff),
+                            ((xga.cury + xga.MIPcount + 1)&0x0fff),(val&0xffff)}));
                 }
                 break;
             case 6: /* BitBLT */
@@ -945,7 +945,7 @@ public class VGA_xga {
             case 7: /* Pattern fill */
                 if (XGA_SHOW_COMMAND_TRACE)
                     Log.log_msg(StringHelper.sprintf("XGA: Pattern fill: src(%3d/%3d), dest(%3d/%3d), fill(%3d/%3d)",
-                        new Object[]{new Integer(xga.curx),new Integer(xga.cury),new Integer(xga.destx),new Integer(xga.desty),new Integer(xga.MAPcount),new Integer(xga.MIPcount)}));
+                        new Object[]{(xga.curx),(xga.cury),(xga.destx),(xga.desty),(xga.MAPcount),(xga.MIPcount)}));
                 XGA_DrawPattern(val);
                 break;
             default:

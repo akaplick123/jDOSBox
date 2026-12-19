@@ -60,7 +60,7 @@ public class AudioLayer {
         MidiDevice.Info[] devices = MidiSystem.getMidiDeviceInfo();
 
         for (int i=0;i<devices.length;i++) {
-            program.WriteOut("%2d\t \"%s\"\n",new Object[]{new Integer(i),devices[i].getName()});
+            program.WriteOut("%2d\t \"%s\"\n",new Object[]{(i),devices[i].getName()});
         }
     }
 }

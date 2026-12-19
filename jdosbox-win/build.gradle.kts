@@ -5,8 +5,10 @@ plugins {
 dependencies {
     // jdosbox-win-specific dependencies
     implementation(project(":jdosbox"))
-    implementation("org.javassist:javassist:3.29.2-GA")
-    testImplementation("junit:junit:4.12")
+    implementation("org.javassist:javassist:3.33.0-GA")
+    testImplementation(platform("org.junit:junit-bom:6.1.3"))
+    testImplementation("org.junit.jupiter:junit-jupiter")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
 // Run tests only on Windows

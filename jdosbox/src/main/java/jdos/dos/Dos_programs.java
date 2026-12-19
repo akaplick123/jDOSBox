@@ -102,7 +102,7 @@ public class Dos_programs {
                             break;
                     }
                 } else {
-                    WriteOut(Msg.get("PROGRAM_MOUNT_UMOUNT_NOT_MOUNTED"),new Object[]{new Character(umount.charAt(0))});
+                    WriteOut(Msg.get("PROGRAM_MOUNT_UMOUNT_NOT_MOUNTED"),new Object[]{(umount.charAt(0))});
                 }
                 return;
             }
@@ -141,9 +141,9 @@ public class Dos_programs {
             // Show list of cdroms
             if (cmd.FindExist("-cd",false)) {
                 File[] roots = File.listRoots();
-                WriteOut(Msg.get("PROGRAM_MOUNT_CDROMS_FOUND"),new Object[]{new Integer(roots.length)});
+                WriteOut(Msg.get("PROGRAM_MOUNT_CDROMS_FOUND"),new Object[]{(roots.length)});
                 for (int i=0; i<roots.length; i++) {
-                    WriteOut("%2d. %s\n",new Object[]{new Integer(i),roots[i].getAbsolutePath()});
+                    WriteOut("%2d. %s\n",new Object[]{(i),roots[i].getAbsolutePath()});
                 }
                 return;
             }
@@ -299,14 +299,14 @@ public class Dos_programs {
                     return;
                 }
                 if (Dos_files.Drives[drive-'A']!=null) {
-                    WriteOut(Msg.get("PROGRAM_MOUNT_ALREADY_MOUNTED"),new Object[]{new Character(drive),Dos_files.Drives[drive-'A'].GetInfo()});
+                    WriteOut(Msg.get("PROGRAM_MOUNT_ALREADY_MOUNTED"),new Object[]{(drive),Dos_files.Drives[drive-'A'].GetInfo()});
                     return;
                 }
                 if (newdrive==null) Log.exit("DOS:Can't create drive");
                 Dos_files.Drives[drive-'A']=newdrive;
                 /* Set the correct media byte in the table */
                 Memory.mem_writeb(Memory.Real2Phys(Dos.dos.tables.mediaid)+(drive-'A')*2,newdrive.GetMediaByte());
-                WriteOut(Msg.get("PROGRAM_MOUNT_STATUS_2"),new Object[]{new Character(drive),newdrive.GetInfo()});
+                WriteOut(Msg.get("PROGRAM_MOUNT_STATUS_2"),new Object[]{(drive),newdrive.GetInfo()});
                 /* check if volume label is given and don't allow it to updated in the future */
                 if ((label=cmd.FindString("-label",true))!=null) newdrive.dirCache.SetLabel(label,iscdrom,false);
                     /* For hard drives set the label to DRIVELETTER_Drive.
@@ -349,8 +349,8 @@ public class Dos_programs {
             /*Bit16u*/IntRef seg=new IntRef(0),blocks=new IntRef(0xffff);
             Dos_memory.DOS_AllocateMemory(seg,blocks);
             if ((Dosbox.machine== MachineType.MCH_PCJR) && (Memory.real_readb(0x2000,0)==0x5a) && (Memory.real_readw(0x2000,1)==0) && (Memory.real_readw(0x2000,3)==0x7ffe)) {
-                WriteOut(Msg.get("PROGRAM_MEM_CONVEN"),new Object[]{new Integer(0x7ffe*16/1024)});
-            } else WriteOut(Msg.get("PROGRAM_MEM_CONVEN"),new Object[]{new Integer(blocks.value*16/1024)});
+                WriteOut(Msg.get("PROGRAM_MEM_CONVEN"),new Object[]{(0x7ffe*16/1024)});
+            } else WriteOut(Msg.get("PROGRAM_MEM_CONVEN"),new Object[]{(blocks.value*16/1024)});
 
             if (umb_start!=0xffff) {
                 Dos_memory.DOS_LinkUMBsToMemChain(1);
@@ -370,7 +370,7 @@ public class Dos_programs {
                 if ((current_umb_flag&1)!=(umb_flag&1)) Dos_memory.DOS_LinkUMBsToMemChain(umb_flag);
                 Dos_memory.DOS_SetMemAllocStrategy(old_memstrat);	// restore strategy
 
-                if (block_count>0) WriteOut(Msg.get("PROGRAM_MEM_UPPER"),new Object[]{new Integer(total_blocks*16/1024),new Integer(block_count),new Integer(largest_block*16/1024)});
+                if (block_count>0) WriteOut(Msg.get("PROGRAM_MEM_UPPER"),new Object[]{(total_blocks*16/1024),(block_count),(largest_block*16/1024)});
             }
 
             /* Test for and show free XMS */
@@ -381,7 +381,7 @@ public class Dos_programs {
                 CPU_Regs.reg_eax.high(8);
                 Callback.CALLBACK_RunRealFar(xms_seg,xms_off);
                 if (CPU_Regs.reg_ebx.low()==0) {
-                    WriteOut(Msg.get("PROGRAM_MEM_EXTEND"),new Object[]{new Long(CPU_Regs.reg_edx.word())});
+                    WriteOut(Msg.get("PROGRAM_MEM_EXTEND"),new Object[]{(CPU_Regs.reg_edx.word())});
                 }
             }
             /* Test for and show free EMS */
@@ -391,7 +391,7 @@ public class Dos_programs {
                 Dos_files.DOS_CloseFile(handle.value);
                 CPU_Regs.reg_eax.high(0x42);
                 Callback.CALLBACK_RunRealInt(0x67);
-                WriteOut(Msg.get("PROGRAM_MEM_EXPAND"),new Object[]{new Long(CPU_Regs.reg_ebx.word()*16)});
+                WriteOut(Msg.get("PROGRAM_MEM_EXPAND"),new Object[]{(CPU_Regs.reg_ebx.word()*16)});
             }
         }
     }
@@ -600,12 +600,12 @@ public class Dos_programs {
                 if (bochs.startsWith("CD")) {
                     Block.BlockDriverState cdrom = IDE.getFirstCdrom();
                     if (cdrom == null) {
-                        WriteOut(Msg.get("PROGRAM_BOOT_UNABLE"), new Object[] {new Character(drive)});
+                        WriteOut(Msg.get("PROGRAM_BOOT_UNABLE"), new Object[] {(drive)});
                         return;
                     }
                 }
             } else if(Bios_disk.imageDiskList[drive-65]==null) {
-                WriteOut(Msg.get("PROGRAM_BOOT_UNABLE"), new Object[] {new Character(drive)});
+                WriteOut(Msg.get("PROGRAM_BOOT_UNABLE"), new Object[] {(drive)});
                 return;
             }
             int eip = 0x7c00;
@@ -806,7 +806,7 @@ public class Dos_programs {
             } else {
                 disable_umb_ems_xms();
                 Memory.RemoveEMSPageFrame();
-                WriteOut(Msg.get("PROGRAM_BOOT_BOOT"), new Object[] {new Character(drive)});
+                WriteOut(Msg.get("PROGRAM_BOOT_BOOT"), new Object[] {(drive)});
 
                 /* revector some dos-allocated interrupts */
                 Memory.real_writed(0,0x01*4,0xf000ff53);
@@ -1079,7 +1079,7 @@ public class Dos_programs {
                     if (ch=='D' || ch=='F') {
                         // Deallocate all
                         Dos_memory.DOS_FreeProcessMemory(0x40);
-                        WriteOut(Msg.get("PROGRAM_LOADFIX_DEALLOCALL"),new Object[]{new Integer(kb)});
+                        WriteOut(Msg.get("PROGRAM_LOADFIX_DEALLOCALL"),new Object[]{(kb)});
                         return;
                     } else {
                         // Set mem amount to allocate
@@ -1095,7 +1095,7 @@ public class Dos_programs {
             if (Dos_memory.DOS_AllocateMemory(segment,blocks)) {
                 Dos_MCB mcb=new Dos_MCB(segment.value-1);
                 mcb.SetPSPSeg(0x40);			// use fake segment
-                WriteOut(Msg.get("PROGRAM_LOADFIX_ALLOC"),new Object[]{new Integer(kb)});
+                WriteOut(Msg.get("PROGRAM_LOADFIX_ALLOC"),new Object[]{(kb)});
                 // Prepare commandline...
                 if ((temp_line=cmd.FindCommand(commandNr++))!=null) {
                     // get Filename
@@ -1113,10 +1113,10 @@ public class Dos_programs {
                     Dos_shell shell = new Dos_shell();
                     shell.Execute(filename,args);
                     Dos_memory.DOS_FreeMemory(segment.value);
-                    WriteOut(Msg.get("PROGRAM_LOADFIX_DEALLOC"),new Object[]{new Integer(kb)});
+                    WriteOut(Msg.get("PROGRAM_LOADFIX_DEALLOC"),new Object[]{(kb)});
                 }
             } else {
-                WriteOut(Msg.get("PROGRAM_LOADFIX_ERROR"),new Object[]{new Integer(kb)});
+                WriteOut(Msg.get("PROGRAM_LOADFIX_ERROR"),new Object[]{(kb)});
             }
         }
     }
@@ -1236,7 +1236,7 @@ public class Dos_programs {
                         Dos_files.Drives[i_drive] = null;
                         if (i_drive == Dos_files.DOS_GetDefaultDrive())
                             Dos_files.DOS_SetDrive((short)('Z' - 'A'));
-                        WriteOut(Msg.get("PROGRAM_MOUNT_UMOUNT_SUCCESS"),new Object[]{new Character(umount.charAt(0))});
+                        WriteOut(Msg.get("PROGRAM_MOUNT_UMOUNT_SUCCESS"),new Object[]{(umount.charAt(0))});
                         break;
                     case 1:
                         WriteOut(Msg.get("PROGRAM_MOUNT_UMOUNT_NO_VIRTUAL"));
@@ -1246,7 +1246,7 @@ public class Dos_programs {
                         break;
                     }
                 } else {
-                    WriteOut(Msg.get("PROGRAM_MOUNT_UMOUNT_NOT_MOUNTED"),new Object[]{new Character(umount.charAt(0))});
+                    WriteOut(Msg.get("PROGRAM_MOUNT_UMOUNT_NOT_MOUNTED"),new Object[]{(umount.charAt(0))});
                 }
                 return;
             }
@@ -1457,7 +1457,7 @@ public class Dos_programs {
                             }
 
                             if(yet_detected)
-                                WriteOut(StringHelper.sprintf(Msg.get("PROGRAM_IMGMOUNT_AUTODET_VALUES"),new Object[] {new Integer(sizes[0]),new Integer(sizes[1]),new Integer(sizes[2]),new Integer(sizes[3])}));
+                                WriteOut(StringHelper.sprintf(Msg.get("PROGRAM_IMGMOUNT_AUTODET_VALUES"),new Object[] {(sizes[0]),(sizes[1]),(sizes[2]),(sizes[3])}));
                             else {
                                 WriteOut(Msg.get("PROGRAM_IMGMOUNT_INVALID_GEOMETRY"));
                                 return;
@@ -1501,7 +1501,7 @@ public class Dos_programs {
                 Dos_files.Drives[drive-'A']=newdrive;
                 // Set the correct media byte in the table
                 Memory.mem_writeb(Memory.Real2Phys(Dos.dos.tables.mediaid)+(drive-'A')*2,mediaid);
-                WriteOut(Msg.get("PROGRAM_MOUNT_STATUS_2"),new Object[]{new Character(drive),temp_line});
+                WriteOut(Msg.get("PROGRAM_MOUNT_STATUS_2"),new Object[]{(drive),temp_line});
                 if (((Drive_fat)newdrive).loadedDisk.hardDrive) {
                     if (Bios_disk.imageDiskList[2] == null) {
                         Bios_disk.imageDiskList[2] = ((Drive_fat)newdrive).loadedDisk;
@@ -1579,7 +1579,7 @@ public class Dos_programs {
                 for (i = 1; i < paths.size(); i++) {
                     tmp += "; " + paths.elementAt(i);
                 }
-                WriteOut(Msg.get("PROGRAM_MOUNT_STATUS_2"), new Object[]{new Character(drive), tmp});
+                WriteOut(Msg.get("PROGRAM_MOUNT_STATUS_2"), new Object[]{(drive), tmp});
 
             } else if (fstype.equals("zip")) {
                 if (Dos_files.Drives[drive-'A']!=null) {
@@ -1589,12 +1589,12 @@ public class Dos_programs {
                 if (newdrive==null) {WriteOut(Msg.get("PROGRAM_IMGMOUNT_CANT_CREATE"));return;}
                 Dos_files.Drives[drive-'A']=newdrive;
                 Memory.mem_writeb(Memory.Real2Phys(Dos.dos.tables.mediaid) + (drive - 'A') * 2, mediaid);
-                WriteOut(Msg.get("PROGRAM_MOUNT_STATUS_2"),new Object[]{new Character(drive),temp_line});
+                WriteOut(Msg.get("PROGRAM_MOUNT_STATUS_2"),new Object[]{(drive),temp_line});
             } else if (fstype.equals("none")) {
                 //if(Bios_disk.imageDiskList[drive-'0'] != null) delete imageDiskList[drive-'0'];
                 Bios_disk.imageDiskList[drive-'0'] = newImage;
                 Bios_disk.updateDPT();
-                WriteOut(Msg.get("PROGRAM_IMGMOUNT_MOUNT_NUMBER"),new Object[]{new Integer(drive-'0'),temp_line});
+                WriteOut(Msg.get("PROGRAM_IMGMOUNT_MOUNT_NUMBER"),new Object[]{(drive-'0'),temp_line});
                 // If instructed, attach to IDE controller as ATA hard disk
 			    if (ide_index.value >= 0 && drive>='2') IDE.IDE_Attach(false, ide_index.value,ide_slave.value, newImage.diskimg, (int)newImage.cylinders, (int)newImage.heads, (int)newImage.sectors);
                 if (drive==48)
@@ -1643,7 +1643,7 @@ public class Dos_programs {
                     }
                     switch (keyb_error) {
                         case Dos_keyboard_layout.KEYB_NOERROR:
-                            WriteOut(Msg.get("PROGRAM_KEYB_NOERROR"),new Object[]{temp_line,new Integer(Dos.dos.loaded_codepage)});
+                            WriteOut(Msg.get("PROGRAM_KEYB_NOERROR"),new Object[]{temp_line,(Dos.dos.loaded_codepage)});
                             break;
                         case Dos_keyboard_layout.KEYB_FILENOTFOUND:
                             WriteOut(Msg.get("PROGRAM_KEYB_FILENOTFOUND"),new Object[]{temp_line});
@@ -1653,7 +1653,7 @@ public class Dos_programs {
                             WriteOut(Msg.get("PROGRAM_KEYB_INVALIDFILE"),new Object[]{temp_line});
                             break;
                         case Dos_keyboard_layout.KEYB_LAYOUTNOTFOUND:
-                            WriteOut(Msg.get("PROGRAM_KEYB_LAYOUTNOTFOUND"),new Object[]{temp_line,new Integer(tried_cp.value)});
+                            WriteOut(Msg.get("PROGRAM_KEYB_LAYOUTNOTFOUND"),new Object[]{temp_line,(tried_cp.value)});
                             break;
                         case Dos_keyboard_layout.KEYB_INVALIDCPFILE:
                             WriteOut(Msg.get("PROGRAM_KEYB_INVCPFILE"),new Object[]{temp_line});
@@ -1668,9 +1668,9 @@ public class Dos_programs {
                 /* no parameter in the command line, just output codepage info and possibly loaded layout ID */
                 String layout_name = Dos_keyboard_layout.DOS_GetLoadedLayout();
                 if (layout_name==null) {
-                    WriteOut(Msg.get("PROGRAM_KEYB_INFO"),new Object[]{new Integer(Dos.dos.loaded_codepage)});
+                    WriteOut(Msg.get("PROGRAM_KEYB_INFO"),new Object[]{(Dos.dos.loaded_codepage)});
                 } else {
-                    WriteOut(Msg.get("PROGRAM_KEYB_INFO_LAYOUT"),new Object[]{new Integer(Dos.dos.loaded_codepage),layout_name});
+                    WriteOut(Msg.get("PROGRAM_KEYB_INFO_LAYOUT"),new Object[]{(Dos.dos.loaded_codepage),layout_name});
                 }
             }
         }

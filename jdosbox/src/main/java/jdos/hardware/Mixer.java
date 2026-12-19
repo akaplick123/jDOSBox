@@ -747,8 +747,8 @@ public class Mixer extends Program {
 
     private void ShowVolume(String name,FloatRef vol0,FloatRef vol1) {
         WriteOut("%-8s %3.0f:%-3.0f  %+3.2f:%-+3.2f \n",new Object[] {name,
-            new Float(vol0.value*100),new Float(vol1.value*100),
-            new Float(20*Math.log(vol0.value)/Math.log(10.0f)),new Float(20*Math.log(vol1.value)/Math.log(10.0f))}
+            (vol0.value*100),(vol1.value*100),
+            (20*Math.log(vol0.value)/Math.log(10.0f)),(20*Math.log(vol1.value)/Math.log(10.0f))}
         );
     }
 

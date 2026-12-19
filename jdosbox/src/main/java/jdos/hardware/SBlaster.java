@@ -1649,7 +1649,7 @@ public class SBlaster extends Module_base {
         if (sb.type == SBT_16) sb.chan.Enable(true);
         else sb.chan.Enable(false);
 
-        String line = StringHelper.sprintf("SET BLASTER=A%3x I%d D%d",new Object[]{new Integer(sb.hw.base),new Integer(sb.hw.irq), new Integer(sb.hw.dma8)});
+        String line = StringHelper.sprintf("SET BLASTER=A%3x I%d D%d",new Object[]{(sb.hw.base),(sb.hw.irq), (sb.hw.dma8)});
         if (sb.type==SBT_16) line+= " H"+ sb.hw.dma16;
         line+=" T"+sb.type;
 

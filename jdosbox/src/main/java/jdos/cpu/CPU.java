@@ -2985,7 +2985,7 @@ public class CPU extends Module_base {
     private static Hashtable<Integer, Long> msrs = new Hashtable<Integer, Long>();
 
     public static long readMSR(int index) {
-        Integer i = new Integer(index);
+        Integer i = index;
         Long result = msrs.get(i);
         if (result != null) {
             return result.longValue();
@@ -2994,8 +2994,8 @@ public class CPU extends Module_base {
     }
 
     public static void writeMSR(int index, long value) {
-        Integer i = new Integer(index);
-        msrs.put(i, new Long(value));
+        Integer i = index;
+        msrs.put(i, value);
     }
     private static boolean inited = false;
     static public void initialize() {

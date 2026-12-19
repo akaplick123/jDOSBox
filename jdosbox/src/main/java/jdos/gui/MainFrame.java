@@ -187,7 +187,7 @@ public class MainFrame implements GUI {
             try {
                 Class c = Class.forName("jdos.host.FowardPCapEthernet");
                 Method method = c.getDeclaredMethod("startServer", new Class[] {String.class, Integer.TYPE});
-                method.invoke(null, new Object[]{nic, new Integer(port)});
+                method.invoke(null, new Object[]{nic, port});
             } catch (Exception e) {
                 e.printStackTrace();
             }

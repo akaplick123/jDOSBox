@@ -4,5 +4,5 @@ plugins {
 
 dependencies {
     // jdosbox-specific dependencies
-    implementation("org.javassist:javassist:3.29.2-GA")
+    implementation("org.javassist:javassist:3.33.0-GA")
 }

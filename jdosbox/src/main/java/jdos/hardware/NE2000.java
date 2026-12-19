@@ -243,14 +243,14 @@ public class NE2000 extends Module_base {
         public void init() {
             if (BX_INFO)
                 Log.log_msg(StringHelper.sprintf("[NE2000] port 0x%x/32 irq %d mac %02x:%02x:%02x:%02x:%02x:%02x", new Object[]{
-                        new Long(s.base_address),
-                        new Integer(s.base_irq),
-                        new Integer(s.physaddr[0]),
-                        new Integer(s.physaddr[1]),
-                        new Integer(s.physaddr[2]),
-                        new Integer(s.physaddr[3]),
-                        new Integer(s.physaddr[4]),
-                        new Integer(s.physaddr[5])}));
+                        (s.base_address),
+                        (s.base_irq),
+                        (s.physaddr[0]),
+                        (s.physaddr[1]),
+                        (s.physaddr[2]),
+                        (s.physaddr[3]),
+                        (s.physaddr[4]),
+                        (s.physaddr[5])}));
 
             // Initialise the mac address area by doubling the physical address
             s.macaddr[0] = s.physaddr[0];
@@ -329,13 +329,13 @@ public class NE2000 extends Module_base {
             /*Bit32u*/
             int val = (((s.CR.pgsel & 0x03) << 6) | ((s.CR.rdma_cmd & 0x07) << 3) | (s.CR.tx_packet << 2) | (s.CR.start << 1) | (s.CR.stop));
             if (BX_DEBUG)
-                Log.log_msg(StringHelper.sprintf("[NE2000] read CR returns 0x%08x", new Object[]{new Integer(val)}));
+                Log.log_msg(StringHelper.sprintf("[NE2000] read CR returns 0x%08x", new Object[]{(val)}));
             return val;
         }
 
         public void write_cr(/*Bit32u*/int value) {
             if (BX_DEBUG)
-                Log.log_msg(StringHelper.sprintf("[NE2000] wrote 0x%02x to CR", new Object[]{new Integer(value)}));
+                Log.log_msg(StringHelper.sprintf("[NE2000] wrote 0x%02x to CR", new Object[]{(value)}));
 
             // Validate remote-DMA
             if ((value & 0x38) == 0x00) {
@@ -492,7 +492,7 @@ public class NE2000 extends Module_base {
                 }
             }
             if (BX_DEBUG)
-                Log.log_msg(StringHelper.sprintf("out-of-bounds chipmem read, %04X", new Object[]{new Integer(address)}));
+                Log.log_msg(StringHelper.sprintf("out-of-bounds chipmem read, %04X", new Object[]{(address)}));
 
             return (0xff);
         }
@@ -572,7 +572,7 @@ public class NE2000 extends Module_base {
                     break;
                 default:
                     if (BX_INFO)
-                        Log.log_msg(StringHelper.sprintf("[NE2000] asic read invalid address %04x", new Object[]{new Integer(offset)}));
+                        Log.log_msg(StringHelper.sprintf("[NE2000] asic read invalid address %04x", new Object[]{(offset)}));
                     break;
             }
             return retval;
@@ -580,7 +580,7 @@ public class NE2000 extends Module_base {
 
         public void asic_write(/*Bit32u*/int offset, /*Bit32u*/long value, /*unsigned*/int io_len) {
             if (BX_DEBUG)
-                Log.log_msg(StringHelper.sprintf("[NE2000] asic write addr=0x%02x, value=0x%04x", new Object[]{new Integer(offset), new Long(value)}));
+                Log.log_msg(StringHelper.sprintf("[NE2000] asic write addr=0x%02x, value=0x%04x", new Object[]{(offset), (value)}));
             switch (offset) {
                 case 0x0:  // Data register - see asic_read for a description
 
@@ -621,7 +621,7 @@ public class NE2000 extends Module_base {
 
                 default: // this is invalid, but happens under win95 device detection
                     if (BX_INFO)
-                        Log.log_msg(StringHelper.sprintf("[NE2000] asic write invalid address %04x, ignoring", new Object[]{new Long(offset)}));
+                        Log.log_msg(StringHelper.sprintf("[NE2000] asic write invalid address %04x, ignoring", new Object[]{(offset)}));
                     break;
             }
         }
@@ -632,11 +632,11 @@ public class NE2000 extends Module_base {
         //
         public /*Bit32u*/long page0_read(/*Bit32u*/int offset, /*unsigned*/int io_len) {
             if (BX_DEBUG)
-                Log.log_msg(StringHelper.sprintf("[NE2000] page 0 read from port %04x, len=%d", new Object[]{new Integer(offset), new Integer(io_len)}));
+                Log.log_msg(StringHelper.sprintf("[NE2000] page 0 read from port %04x, len=%d", new Object[]{(offset), (io_len)}));
             if (io_len > 1) {
                 if (BX_ERROR) {
                     /* encountered with win98 hardware probe */
-                    Log.log_msg(StringHelper.sprintf("[NE2000] bad length! page 0 read from port %04x, len=%u", new Object[]{new Integer(offset), new Integer(io_len)}));
+                    Log.log_msg(StringHelper.sprintf("[NE2000] bad length! page 0 read from port %04x, len=%u", new Object[]{(offset), (io_len)}));
                 }
                 return 0;
             }
@@ -702,7 +702,7 @@ public class NE2000 extends Module_base {
                     return (s.tallycnt_2);
                 default:
                     if (BX_PANIC)
-                        Log.log_msg(StringHelper.sprintf("[NE2000] page 0 read offset %04x out of range", new Object[]{new Integer(offset)}));
+                        Log.log_msg(StringHelper.sprintf("[NE2000] page 0 read offset %04x out of range", new Object[]{(offset)}));
             }
             return (0);
         }
@@ -710,7 +710,7 @@ public class NE2000 extends Module_base {
         public void page0_write(/*Bit32u*/int offset, /*Bit32u*/long val, /*unsigned*/int io_len) {
             int value = (int) val;
             if (BX_DEBUG)
-                Log.log_msg(StringHelper.sprintf("[NE2000] page 0 write to port %04x, len=%d", new Object[]{new Integer(offset), new Integer(io_len)}));
+                Log.log_msg(StringHelper.sprintf("[NE2000] page 0 write to port %04x, len=%d", new Object[]{(offset), (io_len)}));
 
             // It appears to be a common practice to use outw on page0 regs...
 
@@ -910,11 +910,11 @@ public class NE2000 extends Module_base {
         //
         public /*Bit32u*/long page1_read(/*Bit32u*/int offset, /*unsigned*/int io_len) {
             if (BX_DEBUG)
-                Log.log_msg(StringHelper.sprintf("[NE2000] page 1 read from port %04x, len=%d", new Object[]{new Integer(offset), new Integer(io_len)}));
+                Log.log_msg(StringHelper.sprintf("[NE2000] page 1 read from port %04x, len=%d", new Object[]{(offset), (io_len)}));
             if (io_len > 1) {
                 if (BX_ERROR) {
                     /* encountered with win98 hardware probe */
-                    Log.log_msg(StringHelper.sprintf("[NE2000] bad length! page 1 read from port %04x, len=%u", new Object[]{new Integer(offset), new Integer(io_len)}));
+                    Log.log_msg(StringHelper.sprintf("[NE2000] bad length! page 1 read from port %04x, len=%u", new Object[]{(offset), (io_len)}));
                 }
                 return 0;
             }
@@ -945,14 +945,14 @@ public class NE2000 extends Module_base {
 
                 default:
                     if (BX_PANIC)
-                        Log.log_msg(StringHelper.sprintf("[NE2000] page 1 read offset %04x out of range", new Object[]{new Integer(offset)}));
+                        Log.log_msg(StringHelper.sprintf("[NE2000] page 1 read offset %04x out of range", new Object[]{(offset)}));
             }
             return 0;
         }
 
         public void page1_write(/*Bit32u*/int offset, /*Bit32u*/long value, /*unsigned*/int io_len) {
             if (BX_DEBUG)
-                Log.log_msg(StringHelper.sprintf("[NE2000] page 1 write to port %04x, len=%d", new Object[]{new Integer(offset), new Integer(io_len)}));
+                Log.log_msg(StringHelper.sprintf("[NE2000] page 1 write to port %04x, len=%d", new Object[]{(offset), (io_len)}));
 
             switch (offset) {
                 case 0x1:  // PAR0-5
@@ -991,11 +991,11 @@ public class NE2000 extends Module_base {
         //
         public /*Bit32u*/long page2_read(/*Bit32u*/int offset, /*unsigned*/int io_len) {
             if (BX_DEBUG)
-                Log.log_msg(StringHelper.sprintf("[NE2000] page 2 read from port %04x, len=%d", new Object[]{new Integer(offset), new Integer(io_len)}));
+                Log.log_msg(StringHelper.sprintf("[NE2000] page 2 read from port %04x, len=%d", new Object[]{(offset), (io_len)}));
             if (io_len > 1) {
                 if (BX_ERROR) {
                     /* encountered with win98 hardware probe */
-                    Log.log_msg(StringHelper.sprintf("[NE2000] bad length! page 2 read from port %04x, len=%u", new Object[]{new Integer(offset), new Integer(io_len)}));
+                    Log.log_msg(StringHelper.sprintf("[NE2000] bad length! page 2 read from port %04x, len=%u", new Object[]{(offset), (io_len)}));
                 }
                 return 0;
             }
@@ -1051,7 +1051,7 @@ public class NE2000 extends Module_base {
                             (s.IMR.rx_inte));
                 default:
                     if (BX_PANIC)
-                        Log.log_msg(StringHelper.sprintf("[NE2000] page 2 read offset %04x out of range", new Object[]{new Integer(offset)}));
+                        Log.log_msg(StringHelper.sprintf("[NE2000] page 2 read offset %04x out of range", new Object[]{(offset)}));
             }
             return 0;
         }
@@ -1157,7 +1157,7 @@ public class NE2000 extends Module_base {
 
         public /*Bit32u*/long read(/*Bit32u*/long address, /*unsigned*/int io_len) {
             if (BX_DEBUG)
-                Log.log_msg(StringHelper.sprintf("[NE2000] read addr %x, len %d", new Object[]{new Long(address), new Integer(io_len)}));
+                Log.log_msg(StringHelper.sprintf("[NE2000] read addr %x, len %d", new Object[]{(address), (io_len)}));
             /*Bit32u*/
             long retval = 0;
             int offset = (int) (address - s.base_address);

@@ -652,7 +652,7 @@ public class Dos_shell extends Program {
         if ((name.substring(1).equals(":") || name.substring(1).equals(":\\")) && StringHelper.isalpha(name.charAt(0)))
         {
             if (!Dos_files.DOS_SetDrive((short)(name.toUpperCase().charAt(0)-'A'))) {
-                WriteOut(Msg.get("SHELL_EXECUTE_DRIVE_NOT_FOUND"),new Object[] {new Character(name.toUpperCase().charAt(0))});
+                WriteOut(Msg.get("SHELL_EXECUTE_DRIVE_NOT_FOUND"),new Object[] {(name.toUpperCase().charAt(0))});
             }
             return true;
         }
@@ -859,13 +859,13 @@ public class Dos_shell extends Program {
         num/=1000;
         numg=num;
         if (numg!=0) {
-            return StringHelper.sprintf("%d,%03d,%03d,%03d",new Object[]{new Long(numg),new Long(numm),new Long(numk),new Long(numb)});
+            return StringHelper.sprintf("%d,%03d,%03d,%03d",new Object[]{(numg),(numm),(numk),(numb)});
         }
         if (numm!=0) {
-            return StringHelper.sprintf("%d,%03d,%03d",new Object[]{new Long(numm),new Long(numk),new Long(numb)});
+            return StringHelper.sprintf("%d,%03d,%03d",new Object[]{(numm),(numk),(numb)});
         }
         if (numk!=0) {
-            return StringHelper.sprintf("%d,%03d",new Object[]{new Long(numk),new Long(numb)});
+            return StringHelper.sprintf("%d,%03d",new Object[]{(numk),(numb)});
         }
         return String.valueOf(numb);
     }
@@ -1141,7 +1141,7 @@ public class Dos_shell extends Program {
                 }
             }
 
-            WriteOut(Msg.get("SHELL_CMD_COPY_SUCCESS"),new Object[] {new Integer(count)});
+            WriteOut(Msg.get("SHELL_CMD_COPY_SUCCESS"),new Object[] {(count)});
             Dos.dos.dta(save_dta);
         }
     };
@@ -1206,9 +1206,9 @@ public class Dos_shell extends Program {
                 if(i==1 || i==3) {
                     buffer.append(formatstring.charAt(i));
                 } else {
-                    if(formatstring.charAt(i)=='M') buffer.append(StringHelper.sprintf("%02d", new Object[] {new Integer(CPU_Regs.reg_edx.high())}));
-                    if(formatstring.charAt(i)=='D') buffer.append(StringHelper.sprintf("%02d", new Object[] {new Integer(CPU_Regs.reg_edx.low())}));
-                    if(formatstring.charAt(i)=='Y') buffer.append(StringHelper.sprintf("%02d", new Object[] {new Integer(CPU_Regs.reg_ecx.word())}));
+                    if(formatstring.charAt(i)=='M') buffer.append(StringHelper.sprintf("%02d", new Object[] {(CPU_Regs.reg_edx.high())}));
+                    if(formatstring.charAt(i)=='D') buffer.append(StringHelper.sprintf("%02d", new Object[] {(CPU_Regs.reg_edx.low())}));
+                    if(formatstring.charAt(i)=='Y') buffer.append(StringHelper.sprintf("%02d", new Object[] {(CPU_Regs.reg_ecx.word())}));
                 }
             }
             WriteOut(day + " " + buffer.toString() + "\n");
@@ -1324,7 +1324,7 @@ public class Dos_shell extends Program {
                                 for (int i=14-namelen;i>0;i--) WriteOut(" ");
                             }
                         } else {
-                            WriteOut("%-8s %-3s   %-16s %02d-%02d-%04d %2d:%02d\n",new Object[] {name.value,ext,"<DIR>",new Integer(day),new Integer(month),new Integer(year),new Integer(hour),new Integer(minute)});
+                            WriteOut("%-8s %-3s   %-16s %02d-%02d-%04d %2d:%02d\n",new Object[] {name.value,ext,"<DIR>",(day),(month),(year),(hour),(minute)});
                         }
                         dir_count++;
                     } else {
@@ -1332,7 +1332,7 @@ public class Dos_shell extends Program {
                             WriteOut("%-16s",new Object[] {name.value});
                         } else {
                             String numformat = FormatNumber(size.value);
-                            WriteOut("%-8s %-3s   %16s %02d-%02d-%04d %2d:%02d\n",new Object[] {name.value,ext,numformat,new Integer(day),new Integer(month),new Integer(year),new Integer(hour),new Integer(minute)});
+                            WriteOut("%-8s %-3s   %16s %02d-%02d-%04d %2d:%02d\n",new Object[] {name.value,ext,numformat,(day),(month),(year),(hour),(minute)});
                         }
                         file_count++;
                         byte_count+=size.value;
@@ -1351,7 +1351,7 @@ public class Dos_shell extends Program {
             if (!optB) {
                 /* Show the summary of results */
                 String numformat = FormatNumber(byte_count);
-                WriteOut(Msg.get("SHELL_CMD_DIR_BYTES_USED"),new Object[] {new Long(file_count),numformat});
+                WriteOut(Msg.get("SHELL_CMD_DIR_BYTES_USED"),new Object[] {(file_count),numformat});
                 /*Bit8u*/short drive=dta.GetSearchDrive();
                 //TODO Free Space
                 /*Bitu*/int free_space=1024*1024*100;
@@ -1361,7 +1361,7 @@ public class Dos_shell extends Program {
                     free_space=bytes_sector.value*sectors_cluster.value*free_clusters.value;
                 }
                 numformat = FormatNumber(free_space);
-                WriteOut(Msg.get("SHELL_CMD_DIR_BYTES_FREE"),new Object[] {new Long(dir_count),numformat});
+                WriteOut(Msg.get("SHELL_CMD_DIR_BYTES_FREE"),new Object[] {(dir_count),numformat});
             }
             Dos.dos.dta(save_dta);
         }
@@ -1719,10 +1719,10 @@ public class Dos_shell extends Program {
                 reg_ch= // hours
         */
             if(timeonly) {
-                WriteOut(StringHelper.sprintf("%2d:%02d\n", new Object[] {new Integer(CPU_Regs.reg_ecx.high()), new Integer(CPU_Regs.reg_ecx.low())}));
+                WriteOut(StringHelper.sprintf("%2d:%02d\n", new Object[] {(CPU_Regs.reg_ecx.high()), (CPU_Regs.reg_ecx.low())}));
             } else {
                 WriteOut(Msg.get("SHELL_CMD_TIME_NOW"));
-                WriteOut(StringHelper.sprintf("%2d:%02d:%02d,%02d\n", new Object[] {new Integer(CPU_Regs.reg_ecx.high()), new Integer(CPU_Regs.reg_ecx.low()), new Integer(CPU_Regs.reg_edx.high()), new Integer(CPU_Regs.reg_edx.low())}));
+                WriteOut(StringHelper.sprintf("%2d:%02d:%02d,%02d\n", new Object[] {(CPU_Regs.reg_ecx.high()), (CPU_Regs.reg_ecx.low()), (CPU_Regs.reg_edx.high()), (CPU_Regs.reg_edx.low())}));
             }
         }
     };
@@ -2060,7 +2060,7 @@ public class Dos_shell extends Program {
                 } catch (Exception e) {
                     e.printStackTrace();
                 }
-            } else WriteOut(Msg.get("SHELL_CMD_VER_VER"),new Object[]{Config.VERSION,new Integer(Dos.dos.version.major),new Integer(Dos.dos.version.minor)});
+            } else WriteOut(Msg.get("SHELL_CMD_VER_VER"),new Object[]{Config.VERSION,(Dos.dos.version.major),(Dos.dos.version.minor)});
         }
     };
 

@@ -4,6 +4,7 @@ import java.io.BufferedOutputStream;
 import java.io.DataOutputStream;
 import java.io.FileOutputStream;
 import jdos.cpu.CPU_Regs;
+import jdos.cpu.Callback;
 import jdos.misc.setup.Section;
 
 public class Debug {
@@ -210,6 +211,20 @@ public class Debug {
 
   public static Section.SectionFunction DEBUG_Init = new Section.SectionFunction() {
     public void call(Section section) {
+// //	MSG_Add("DEBUG_CONFIGFILE_HELP","Debugger related options.\n");
+//	DEBUG_DrawScreen();
+//	/* Add some keyhandlers */
+//	MAPPER_AddHandler(DEBUG_Enable,MK_pause,MMOD2,"debugger","Debugger");
+//	/* Reset code overview and input line */
+//	memset((void*)&codeViewData,0,sizeof(codeViewData));
+//	/* setup debug.com */
+//	PROGRAMS_MakeFile("DEBUG.COM",DEBUG_ProgramStart);
+//	/* Setup callback */
+//	debugCallback=CALLBACK_Allocate();
+      debugCallback = Callback.CALLBACK_Allocate();
+//	CALLBACK_Setup(debugCallback,DEBUG_EnableDebugger,CB_RETF,"debugger");
+//	/* shutdown function */
+//	sec->AddDestroyFunction(&DEBUG_ShutDown);
     }
   };
 

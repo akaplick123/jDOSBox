@@ -156,7 +156,7 @@ public class Debug_gui {
     synchronized (logBuff) {
       logBuff.add(message);
       if (logBuff.size() > MAX_LOG_BUFFER) {
-        logBuff.remove(0);
+        logBuff.removeFirst();
       }
       logBuffPos = logBuff.size();
       if (panelAreas != null && Debug.DEBUG_IsPaused()) {
@@ -293,35 +293,30 @@ public class Debug_gui {
   }
 
   private static void drawData() {
-    int start;
-    switch (memoryView) {
-      case CODE:
-        start = CPU_Regs.reg_csPhys.dword + CPU_Regs.reg_eip;
-        break;
-      case STACK:
+    int start = switch (memoryView) {
+      case CODE -> CPU_Regs.reg_csPhys.dword + CPU_Regs.reg_eip;
+      case STACK -> {
         int stackOffset = getMemoryRegisterOffset(CPU_Regs.reg_esp.dword);
-        start = CPU_Regs.reg_ssPhys.dword + stackOffset;
-        break;
-      case ES_DI:
+        yield CPU_Regs.reg_ssPhys.dword + stackOffset;
+      }
+      case ES_DI -> {
         int diOffset = getMemoryRegisterOffset(CPU_Regs.reg_edi.dword);
-        start = CPU_Regs.reg_esPhys.dword + diOffset;
-        break;
-      case DS_DX:
+        yield CPU_Regs.reg_esPhys.dword + diOffset;
+      }
+      case DS_DX -> {
         int dxOffset = getMemoryRegisterOffset(CPU_Regs.reg_edx.dword);
-        start = CPU_Regs.reg_dsPhys.dword + dxOffset;
-        break;
-      case ES_BX:
+        yield CPU_Regs.reg_dsPhys.dword + dxOffset;
+      }
+      case ES_BX -> {
         int bxOffset = getMemoryRegisterOffset(CPU_Regs.reg_ebx.dword);
-        start = CPU_Regs.reg_esPhys.dword + bxOffset;
-        break;
-      case CUSTOM:
-        start = resolveMemoryAddress(customMemorySegment, customMemoryOffset);
-        break;
-      default:
+        yield CPU_Regs.reg_esPhys.dword + bxOffset;
+      }
+      case CUSTOM -> resolveMemoryAddress(customMemorySegment, customMemoryOffset);
+      default -> {
         int siOffset = getMemoryRegisterOffset(CPU_Regs.reg_esi.dword);
-        start = CPU_Regs.reg_dsPhys.dword + siOffset;
-        break;
-    }
+        yield CPU_Regs.reg_dsPhys.dword + siOffset;
+      }
+    };
     start += memoryOffsetDelta;
     for (int line = 0; line < 8; line++) {
       int row = 6 + line;
@@ -371,7 +366,8 @@ public class Debug_gui {
   }
 
   private static String hex(int value, int width) {
-    return String.format(Locale.ROOT, "%0" + width + "X", value);
+    String formatExpression = "%0" + width + "X";
+    return String.format(Locale.ROOT, formatExpression, value);
   }
 
   private static void clearRow(int row) {
@@ -776,6 +772,19 @@ public class Debug_gui {
       System.arraycopy(screen[row], 0, displayed[row], 0, SCREEN_COLUMNS);
     }
 
+    List<String> lines = extractLogBufferLines();
+    int start = Math.max(0, lines.size() - OUTPUT_ROWS);
+    for (int i = start; i < lines.size(); i++) {
+      String line = lines.get(i);
+      int row = OUTPUT_ROW + i - start;
+      for (int column = 0; column < line.length(); column++) {
+        displayed[row][column] = line.charAt(column);
+      }
+    }
+    return displayed;
+  }
+
+  private static List<String> extractLogBufferLines() {
     List<String> lines = new ArrayList<>();
     for (int i = 0; i < logBuffPos; i++) {
       String[] messageLines = logBuff.get(i).split("\\n", -1);
@@ -793,15 +802,7 @@ public class Debug_gui {
         }
       }
     }
-    int start = Math.max(0, lines.size() - OUTPUT_ROWS);
-    for (int i = start; i < lines.size(); i++) {
-      String line = lines.get(i);
-      int row = OUTPUT_ROW + i - start;
-      for (int column = 0; column < line.length(); column++) {
-        displayed[row][column] = line.charAt(column);
-      }
-    }
-    return displayed;
+    return lines;
   }
 
   private static void updatePanel(int panel, char[][] rows, int firstRow, int endRow) {

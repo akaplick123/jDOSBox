@@ -1,8 +1,5 @@
 package jdos.debug;
 
-import java.io.BufferedOutputStream;
-import java.io.DataOutputStream;
-import java.io.FileOutputStream;
 import java.util.HashSet;
 import java.util.Set;
 import jdos.cpu.CPU_Regs;
@@ -63,135 +60,13 @@ public class Debug {
   public static final int DONE = 47;
   public static final int INSTRUCTION_DONE = 48;
 
-  static long[] last = new long[50];
-
-  static DataOutputStream log = null;
-  static public boolean logging = true;
-
-  static {
-    try {
-      log = new DataOutputStream(new BufferedOutputStream(new FileOutputStream("debug.log")));
-    } catch (Exception e) {
-    }
-  }
 
   static public final int TYPE_CPU = 0x01;
   static public final int TYPE_INT10 = 0x02;
 
-  static private int lastType;
 
   static public final int MASK = TYPE_CPU;
 
-  static public void start(int type, int c) {
-    lastType = type;
-    if ((type & MASK) != 0) {
-      Debug.log(Debug.INSTRUCTION, c);
-      Debug.log(Debug.EAX, CPU_Regs.reg_eax.dword);
-      Debug.log(Debug.EBX, CPU_Regs.reg_ebx.dword);
-      Debug.log(Debug.ECX, CPU_Regs.reg_ecx.dword);
-      Debug.log(Debug.EDX, CPU_Regs.reg_edx.dword);
-      Debug.log(Debug.EDI, CPU_Regs.reg_edi.dword);
-      Debug.log(Debug.EIP, CPU_Regs.reg_eip);
-      Debug.log(Debug.ESP, CPU_Regs.reg_esp.dword);
-      Debug.log(Debug.EBP, CPU_Regs.reg_ebp.dword);
-      Debug.log(Debug.ESI, CPU_Regs.reg_esi.dword);
-      Debug.log(Debug.FLAGS, CPU_Regs.flags);
-      Debug.log(Debug.ES, CPU_Regs.reg_esPhys.dword);
-      Debug.log(Debug.CS, CPU_Regs.reg_csPhys.dword);
-      Debug.log(Debug.SS, CPU_Regs.reg_ssPhys.dword);
-      Debug.log(Debug.DS, CPU_Regs.reg_dsPhys.dword);
-      Debug.log(Debug.FS, CPU_Regs.reg_fsPhys.dword);
-      Debug.log(Debug.GS, CPU_Regs.reg_gsPhys.dword);
-      //FPU.log();
-    }
-  }
-
-  static public void stop(int type, int c) {
-    lastType = type;
-    if ((type & MASK) != 0) {
-      Debug.log(Debug.INSTRUCTION_DONE, c);
-      Debug.log(Debug.EAX, CPU_Regs.reg_eax.dword);
-      Debug.log(Debug.EBX, CPU_Regs.reg_ebx.dword);
-      Debug.log(Debug.ECX, CPU_Regs.reg_ecx.dword);
-      Debug.log(Debug.EDX, CPU_Regs.reg_edx.dword);
-      Debug.log(Debug.EDI, CPU_Regs.reg_edi.dword);
-      Debug.log(Debug.EIP, CPU_Regs.reg_eip);
-      Debug.log(Debug.ESP, CPU_Regs.reg_esp.dword);
-      Debug.log(Debug.EBP, CPU_Regs.reg_ebp.dword);
-      Debug.log(Debug.ESI, CPU_Regs.reg_esi.dword);
-      Debug.log(Debug.FLAGS, CPU_Regs.flags);
-      Debug.log(Debug.ES, CPU_Regs.reg_esPhys.dword);
-      Debug.log(Debug.CS, CPU_Regs.reg_csPhys.dword);
-      Debug.log(Debug.SS, CPU_Regs.reg_ssPhys.dword);
-      Debug.log(Debug.DS, CPU_Regs.reg_dsPhys.dword);
-      Debug.log(Debug.FS, CPU_Regs.reg_fsPhys.dword);
-      Debug.log(Debug.GS, CPU_Regs.reg_gsPhys.dword);
-      //FPU.log();
-      Debug.log(Debug.DONE, c);
-    }
-  }
-
-  static public void close() {
-    if (log != null) {
-      try {
-        log.close();
-      } catch (Exception e) {
-      }
-    }
-  }
-
-  static public void log(int type, String value) {
-    if (logging) {
-      try {
-        byte[] b = value.getBytes();
-        log.writeByte(type);
-        log.writeInt(b.length);
-        log.write(b);
-      } catch (Exception e) {
-
-      }
-    }
-  }
-
-  static public void log(int type, long value) {
-    if (logging && (lastType & MASK) != 0) {
-      try {
-        if (type > 34 || last[type] != value) {
-          log.writeByte(type);
-          log.writeInt((int) value);
-          last[type] = value;
-        }
-      } catch (Exception e) {
-
-      }
-    }
-  }
-
-  static public void log_long(int type, long value) {
-    if (logging && (lastType & MASK) != 0) {
-      try {
-        if (type > 34 || last[type] != value) {
-          log.writeByte(type);
-          log.writeLong(value);
-          last[type] = value;
-        }
-      } catch (Exception e) {
-
-      }
-    }
-  }
-
-  static public void log(int type, long value, long value1) {
-    if (logging && (lastType & MASK) != 0) {
-      try {
-        log.writeByte(type);
-        log.writeInt((int) value);
-        log.writeInt((int) value1);
-      } catch (Exception e) {
-
-      }
-    }
-  }
 
   static public /*Bitu*/ int cycle_count;
   static public /*Bitu*/ int debugCallback;
@@ -328,16 +203,6 @@ public class Debug {
 
   public static Section.SectionFunction DEBUG_Init = new Section.SectionFunction() {
     public void call(Section section) {
-// //	MSG_Add("DEBUG_CONFIGFILE_HELP","Debugger related options.\n");
-//	DEBUG_DrawScreen();
-//	/* Add some keyhandlers */
-//	MAPPER_AddHandler(DEBUG_Enable,MK_pause,MMOD2,"debugger","Debugger");
-//	/* Reset code overview and input line */
-//	memset((void*)&codeViewData,0,sizeof(codeViewData));
-//	/* setup debug.com */
-//	PROGRAMS_MakeFile("DEBUG.COM",DEBUG_ProgramStart);
-//	/* Setup callback */
-//	debugCallback=CALLBACK_Allocate();
       debuggerPaused = false;
       debuggerStopped = false;
       stepRequested = false;
@@ -347,9 +212,6 @@ public class Debug {
         hasBreakpoints = false;
       }
       debugCallback = Callback.CALLBACK_Allocate();
-//	CALLBACK_Setup(debugCallback,DEBUG_EnableDebugger,CB_RETF,"debugger");
-//	/* shutdown function */
-//	sec->AddDestroyFunction(&DEBUG_ShutDown);
     }
   };
 

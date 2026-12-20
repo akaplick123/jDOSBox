@@ -1049,7 +1049,7 @@ public class VGA_xga {
           xga.waitcmd.wait = false;
           if (XGA_SHOW_COMMAND_TRACE) {
             Log.log_msg(StringHelper.sprintf("XGA: Draw immediate rect: xy(%3d/%3d), len(%3d/%3d)",
-                new Object[]{(xga.curx), (xga.cury), (xga.MAPcount), (xga.MIPcount)}));
+                xga.curx, xga.cury, xga.MAPcount, xga.MIPcount));
           }
           XGA_DrawRectangle(val);
 
@@ -1073,9 +1073,9 @@ public class VGA_xga {
           if (XGA_SHOW_COMMAND_TRACE) {
             Log.log_msg(StringHelper.sprintf(
                 "XGA: Draw wait rect, w/h(%3d/%3d), x/y1(%3d/%3d), x/y2(%3d/%3d), %4x",
-                new Object[]{(xga.MAPcount + 1), (xga.MIPcount + 1), (xga.curx), (xga.cury),
-                    ((xga.curx + xga.MAPcount) & 0x0fff),
-                    ((xga.cury + xga.MIPcount + 1) & 0x0fff), (val & 0xffff)}));
+                xga.MAPcount + 1, xga.MIPcount + 1, xga.curx, xga.cury,
+                (xga.curx + xga.MAPcount) & 0x0fff,
+                (xga.cury + xga.MIPcount + 1) & 0x0fff, val & 0xffff));
           }
         }
         break;
@@ -1089,8 +1089,8 @@ public class VGA_xga {
         if (XGA_SHOW_COMMAND_TRACE) {
           Log.log_msg(
               StringHelper.sprintf("XGA: Pattern fill: src(%3d/%3d), dest(%3d/%3d), fill(%3d/%3d)",
-                  new Object[]{(xga.curx), (xga.cury), (xga.destx), (xga.desty), (xga.MAPcount),
-                      (xga.MIPcount)}));
+                  xga.curx, xga.cury, xga.destx, xga.desty, xga.MAPcount,
+                  xga.MIPcount));
         }
         XGA_DrawPattern(val);
         break;

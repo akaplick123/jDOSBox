@@ -208,12 +208,12 @@ public class Memory extends Module_base {
     public /*Bitu*/int readb(/*PhysPt*/int addr) {
       if (Config.C_DEBUG) {
         Log.log_msg(StringHelper.sprintf("Illegal read from %x, CS:IP %8x:%8x",
-            new Object[]{(addr), (CPU_Regs.reg_csVal.dword), (CPU_Regs.reg_eip)}));
+            addr, CPU_Regs.reg_csVal.dword, CPU_Regs.reg_eip));
       } else {
         if (r_lcount < 1000) {
           r_lcount++;
           Log.log_msg(StringHelper.sprintf("Illegal read from %x, CS:IP %8x:%8x",
-              new Object[]{(addr), (CPU_Regs.reg_csVal.dword), (CPU_Regs.reg_eip)}));
+              addr, CPU_Regs.reg_csVal.dword, CPU_Regs.reg_eip));
         }
       }
       return 0;
@@ -224,13 +224,13 @@ public class Memory extends Module_base {
     public void writeb(/*PhysPt*/int addr,/*Bitu*/int val) {
       if (Config.C_DEBUG) {
         Log.log_msg(StringHelper.sprintf("Illegal write to %x, CS:IP %8x:%8x",
-            new Object[]{(addr), (CPU_Regs.reg_csVal.dword), (CPU_Regs.reg_eip)}));
+            addr, CPU_Regs.reg_csVal.dword, CPU_Regs.reg_eip));
       } else {
 
         if (w_lcount < 1000) {
           w_lcount++;
           Log.log_msg(StringHelper.sprintf("Illegal write to %x, CS:IP %8x:%8x",
-              new Object[]{(addr), (CPU_Regs.reg_csVal.dword), (CPU_Regs.reg_eip)}));
+              addr, CPU_Regs.reg_csVal.dword, CPU_Regs.reg_eip));
         }
       }
     }

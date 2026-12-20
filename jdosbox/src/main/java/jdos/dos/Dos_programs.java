@@ -1699,7 +1699,7 @@ public class Dos_programs {
 
               if (yet_detected) {
                 WriteOut(StringHelper.sprintf(Msg.get("PROGRAM_IMGMOUNT_AUTODET_VALUES"),
-                    new Object[]{(sizes[0]), (sizes[1]), (sizes[2]), (sizes[3])}));
+                    sizes[0], sizes[1], sizes[2], sizes[3]));
               } else {
                 WriteOut(Msg.get("PROGRAM_IMGMOUNT_INVALID_GEOMETRY"));
                 return;

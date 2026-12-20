@@ -79,9 +79,9 @@ public class EtherUtil {
     int row = 0;
     for (int i = offset; i < offset + len; i++) {
       if (col == 0) {
-        System.out.print(StringHelper.sprintf("%08x", new Object[]{row * 8}));
+        System.out.print(StringHelper.sprintf("%08x", row * 8));
       }
-      System.out.print(StringHelper.sprintf(" %02x", new Object[]{(buffer[i] & 0xFF)}));
+      System.out.print(StringHelper.sprintf(" %02x", buffer[i] & 0xFF));
       col++;
       if (col == 8) {
         System.out.println(" ........");

@@ -2125,7 +2125,7 @@ public class SBlaster extends Module_base {
     }
 
     String line = StringHelper.sprintf("SET BLASTER=A%3x I%d D%d",
-        new Object[]{(sb.hw.base), (sb.hw.irq), (sb.hw.dma8)});
+        sb.hw.base, sb.hw.irq, sb.hw.dma8);
     if (sb.type == SBT_16) {
       line += " H" + sb.hw.dma16;
     }

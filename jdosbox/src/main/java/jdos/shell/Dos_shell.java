@@ -1053,13 +1053,13 @@ public class Dos_shell extends Program {
     numg = num;
     if (numg != 0) {
       return StringHelper.sprintf("%d,%03d,%03d,%03d",
-          new Object[]{(numg), (numm), (numk), (numb)});
+          numg, numm, numk, numb);
     }
     if (numm != 0) {
-      return StringHelper.sprintf("%d,%03d,%03d", new Object[]{(numm), (numk), (numb)});
+      return StringHelper.sprintf("%d,%03d,%03d", numm, numk, numb);
     }
     if (numk != 0) {
-      return StringHelper.sprintf("%d,%03d", new Object[]{(numk), (numb)});
+      return StringHelper.sprintf("%d,%03d", numk, numb);
     }
     return String.valueOf(numb);
   }
@@ -1462,17 +1462,17 @@ public class Dos_shell extends Program {
           buffer.append(formatstring.charAt(i));
         } else {
           if (formatstring.charAt(i) == 'M') {
-            buffer.append(StringHelper.sprintf("%02d", new Object[]{(CPU_Regs.reg_edx.high())}));
+            buffer.append(StringHelper.sprintf("%02d", CPU_Regs.reg_edx.high()));
           }
           if (formatstring.charAt(i) == 'D') {
-            buffer.append(StringHelper.sprintf("%02d", new Object[]{(CPU_Regs.reg_edx.low())}));
+            buffer.append(StringHelper.sprintf("%02d", CPU_Regs.reg_edx.low()));
           }
           if (formatstring.charAt(i) == 'Y') {
-            buffer.append(StringHelper.sprintf("%02d", new Object[]{(CPU_Regs.reg_ecx.word())}));
+            buffer.append(StringHelper.sprintf("%02d", CPU_Regs.reg_ecx.word()));
           }
         }
       }
-      WriteOut(day + " " + buffer.toString() + "\n");
+      WriteOut(day + " " + buffer + "\n");
       if (!dateonly) {
         WriteOut(Msg.get("SHELL_CMD_DATE_SETHLP"));
       }
@@ -2095,12 +2095,12 @@ public class Dos_shell extends Program {
         */
       if (timeonly) {
         WriteOut(StringHelper.sprintf("%2d:%02d\n",
-            new Object[]{(CPU_Regs.reg_ecx.high()), (CPU_Regs.reg_ecx.low())}));
+            CPU_Regs.reg_ecx.high(), CPU_Regs.reg_ecx.low()));
       } else {
         WriteOut(Msg.get("SHELL_CMD_TIME_NOW"));
         WriteOut(StringHelper.sprintf("%2d:%02d:%02d,%02d\n",
-            new Object[]{(CPU_Regs.reg_ecx.high()), (CPU_Regs.reg_ecx.low()),
-                (CPU_Regs.reg_edx.high()), (CPU_Regs.reg_edx.low())}));
+            CPU_Regs.reg_ecx.high(), CPU_Regs.reg_ecx.low(),
+            CPU_Regs.reg_edx.high(), CPU_Regs.reg_edx.low()));
       }
     }
   };

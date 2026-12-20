@@ -1,11 +1,11 @@
 package jdos.misc;
 
-import jdos.Dosbox;
 import jdos.debug.Debug;
+import jdos.types.LogSeverities;
 
 public class Log {
 
-  static public final int level = 1;
+  static public int level = LogSeverities.LOG_NORMAL;
 
   static public void log_msg(String msg) {
     System.out.println(msg);

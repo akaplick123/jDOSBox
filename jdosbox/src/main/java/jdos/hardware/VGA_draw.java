@@ -1797,16 +1797,16 @@ public class VGA_draw {
         if (Log.level <= LogSeverities.LOG_NORMAL) {
           Log.log(LogTypes.LOG_VGA, LogSeverities.LOG_NORMAL, StringHelper.sprintf(
               "h total %2.5f (%3.2fkHz) blank(%02.5f/%02.5f) retrace(%02.5f/%02.5f)",
-              new Object[]{(VGA.vga.draw.delay.htotal), (1.0 / VGA.vga.draw.delay.htotal),
-                  (VGA.vga.draw.delay.hblkstart), (VGA.vga.draw.delay.hblkend),
-                  (VGA.vga.draw.delay.hrstart), (VGA.vga.draw.delay.hrend)}));
+              VGA.vga.draw.delay.htotal, (1.0 / VGA.vga.draw.delay.htotal),
+              VGA.vga.draw.delay.hblkstart, VGA.vga.draw.delay.hblkend,
+              VGA.vga.draw.delay.hrstart, VGA.vga.draw.delay.hrend));
         }
         if (Log.level <= LogSeverities.LOG_NORMAL) {
           Log.log(LogTypes.LOG_VGA, LogSeverities.LOG_NORMAL, StringHelper.sprintf(
               "v total %2.5f (%3.2fHz) blank(%02.5f/%02.5f) retrace(%02.5f/%02.5f)",
-              new Object[]{(VGA.vga.draw.delay.vtotal), ((1000.0 / VGA.vga.draw.delay.vtotal)),
-                  (VGA.vga.draw.delay.vblkstart), (VGA.vga.draw.delay.vblkend),
-                  (VGA.vga.draw.delay.vrstart), (VGA.vga.draw.delay.vrend)}));
+              VGA.vga.draw.delay.vtotal, (1000.0 / VGA.vga.draw.delay.vtotal),
+              VGA.vga.draw.delay.vblkstart, VGA.vga.draw.delay.vblkend,
+              VGA.vga.draw.delay.vrstart, VGA.vga.draw.delay.vrend));
         }
       }
 

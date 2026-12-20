@@ -33,6 +33,13 @@ subprojects {
         implementation("org.javassist:javassist:3.33.0-GA")
         testImplementation(platform("org.junit:junit-bom:6.1.3"))
         testImplementation("org.junit.jupiter:junit-jupiter")
+        testImplementation("org.assertj:assertj-core:3.27.6")
         testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+    }
+
+    tasks.withType<org.gradle.api.tasks.testing.Test>().configureEach {
+        useJUnitPlatform()
+        maxParallelForks = 1
+        systemProperty("junit.jupiter.execution.parallel.enabled", "false")
     }
 }

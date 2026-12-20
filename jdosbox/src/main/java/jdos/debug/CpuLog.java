@@ -4,6 +4,8 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
+import java.time.Clock;
+import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
@@ -21,7 +23,13 @@ class CpuLog {
 
   public static final String FILE_NAME = "CPULOG.TXT";
 
-  private static final CpuLog INSTANCE = new CpuLog();
+  @FunctionalInterface
+  interface OutputStreamProvider {
+    OutputStream open() throws IOException;
+  }
+
+  private static final CpuLog INSTANCE =
+      new CpuLog(() -> new FileOutputStream(FILE_NAME), Clock.systemDefaultZone());
 
   private volatile LogType logType = LogType.NORMAL;
   private volatile int remaining;
@@ -32,13 +40,17 @@ class CpuLog {
   private volatile Runnable onStop;
   private volatile Instant startTime;
   private volatile Instant endTime;
-  private volatile long endNanoTime;
-  private volatile long firstLineNanoTime;
+  private volatile Instant firstLineTime;
+  private final OutputStreamProvider outputStreamProvider;
+  private final Clock clock;
 
   private static final DateTimeFormatter TIME_FORMAT =
       DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSS");
 
-  private CpuLog() {}
+  CpuLog(OutputStreamProvider outputStreamProvider, Clock clock) {
+    this.outputStreamProvider = outputStreamProvider;
+    this.clock = clock;
+  }
 
   public static CpuLog getInstance() {
     return INSTANCE;
@@ -57,14 +69,13 @@ class CpuLog {
 
     lastError = null;
     try {
-      output = new FileOutputStream(FILE_NAME);
+      output = outputStreamProvider.open();
       logType = type;
       unlimited = instructionCount == 0;
       remaining = instructionCount;
-      startTime = Instant.now();
+      startTime = clock.instant();
       endTime = null;
-      endNanoTime = 0;
-      firstLineNanoTime = 0;
+      firstLineTime = null;
       if (onStart != null) {
         onStart.run();
       }
@@ -90,8 +101,7 @@ class CpuLog {
       output = null;
       remaining = 0;
       unlimited = false;
-      endTime = Instant.now();
-      endNanoTime = System.nanoTime();
+      endTime = clock.instant();
       if (notify && onStop != null) {
         onStop.run();
       }
@@ -132,14 +142,14 @@ class CpuLog {
   }
 
   private String formatDuration() {
-    if (firstLineNanoTime == 0) {
+    if (firstLineTime == null || endTime == null) {
       return "0 ms";
     }
-    long elapsedNano = endNanoTime - firstLineNanoTime;
-    if (elapsedNano < 0) {
-      elapsedNano = 0;
+    Duration elapsed = Duration.between(firstLineTime, endTime);
+    if (elapsed.isNegative()) {
+      elapsed = Duration.ZERO;
     }
-    long elapsedMillis = elapsedNano / 1_000_000;
+    long elapsedMillis = elapsed.toMillis();
 
     long hours = elapsedMillis / 3_600_000;
     elapsedMillis %= 3_600_000;
@@ -171,8 +181,8 @@ class CpuLog {
     try {
       output.write(line.getBytes(StandardCharsets.UTF_8));
       output.flush();
-      if (firstLineNanoTime == 0) {
-        firstLineNanoTime = System.nanoTime();
+      if (firstLineTime == null) {
+        firstLineTime = clock.instant();
       }
     } catch (IOException e) {
       lastError = e.getMessage();

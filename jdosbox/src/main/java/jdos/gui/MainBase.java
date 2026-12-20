@@ -503,10 +503,10 @@ public class MainBase {
     System.exit(0);
   }
 
-  protected static Vector events = new Vector();
+  protected static Vector<Object> events = new Vector<>();
   protected static long startupTime;
 
-  static void main(GUI g, String[] args) {
+  static void mainLoop(GUI g, String[] args) {
     gui = g;
     while (true) {
       CPU.initialize();
@@ -514,9 +514,6 @@ public class MainBase {
       CommandLine com_line = new CommandLine(args);
       String saveName;
 
-      if (com_line.FindExist("-applet", true)) {
-        Dosbox.applet = true;
-      }
       if ((saveName = com_line.FindString("-compile", true)) != null) {
         Compiler.saveClasses = true;
         RasterizerCompiler.saveClasses = true;
@@ -590,29 +587,27 @@ public class MainBase {
           parsed_anyconfigfile = true;
         }
       }
-      if (!Dosbox.applet) {
-        //if none found => parse localdir conf
-        if (!parsed_anyconfigfile) {
-          if (Dosbox.control.ParseConfigFile("dosbox.conf")) {
-            parsed_anyconfigfile = true;
-          }
+      //if none found => parse localdir conf
+      if (!parsed_anyconfigfile) {
+        if (Dosbox.control.ParseConfigFile("dosbox.conf")) {
+          parsed_anyconfigfile = true;
         }
-        //if none found => parse userlevel conf
-        if (!parsed_anyconfigfile) {
-          path = Cross.CreatePlatformConfigDir() + Cross.GetPlatformConfigName();
-          if (Dosbox.control.ParseConfigFile(path)) {
-            parsed_anyconfigfile = true;
-          }
+      }
+      //if none found => parse userlevel conf
+      if (!parsed_anyconfigfile) {
+        path = Cross.CreatePlatformConfigDir() + Cross.GetPlatformConfigName();
+        if (Dosbox.control.ParseConfigFile(path)) {
+          parsed_anyconfigfile = true;
         }
-        if (!parsed_anyconfigfile) {
-          path = Cross.CreatePlatformConfigDir() + Cross.GetPlatformConfigName();
-          if (Dosbox.control.PrintConfig(path)) {
-            Log.log_msg("CONFIG: Generating default configuration.\nWriting it to " + path);
-            //Load them as well. Makes relative paths much easier
-            Dosbox.control.ParseConfigFile(path);
-          } else {
-            Log.log_msg("CONFIG: Using default settings. Create a configfile to change them");
-          }
+      }
+      if (!parsed_anyconfigfile) {
+        path = Cross.CreatePlatformConfigDir() + Cross.GetPlatformConfigName();
+        if (Dosbox.control.PrintConfig(path)) {
+          Log.log_msg("CONFIG: Generating default configuration.\nWriting it to " + path);
+          //Load them as well. Makes relative paths much easier
+          Dosbox.control.ParseConfigFile(path);
+        } else {
+          Log.log_msg("CONFIG: Using default settings. Create a configfile to change them");
         }
       }
       if (Dosbox.control.cmdline.FindExist("-m")) {
@@ -656,18 +651,14 @@ public class MainBase {
         System.out.println("Normal Shutdown");
         try {
           myconf.Destroy();
-        } catch (Exception e1) {
+        } catch (Exception ignored) {
         }
       } catch (KillException e) {
         System.out.println("Normal Shutdown");
-        if (!Dosbox.applet) {
-          System.exit(1);
-        }
+        System.exit(1);
       } catch (Exception e) {
-        e.printStackTrace();
-        if (!Dosbox.applet) {
-          System.exit(1);
-        }
+        e.printStackTrace(System.err);
+        System.exit(1);
       } finally {
         events.clear();
       }

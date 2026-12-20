@@ -14,11 +14,7 @@ public class Log {
   static public void exit(String msg) {
     System.out.print(msg);
     Debug.close();
-    if (!Dosbox.applet) {
-      System.exit(0);
-    } else {
-      throw new RuntimeException("Exit");
-    }
+    System.exit(0);
   }
 
   static public void log(int type, int severity, String msg) {

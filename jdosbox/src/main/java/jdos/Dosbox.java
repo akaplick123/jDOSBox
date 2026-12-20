@@ -76,7 +76,6 @@ public class Dosbox {
     public /*Bitu*/int call();
   }
 
-  public static boolean applet = false;
   public static Config control;
   public static int machine;
   public static int svgaCard;

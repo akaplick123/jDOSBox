@@ -21,18 +21,16 @@ public class Main extends MainBase {
   }
 
   static public void GFX_Events() {
-    while (events.size() > 0) {
+    while (!events.isEmpty()) {
       Object event = events.elementAt(0);
       events.removeElementAt(0);
-      if (event == null) {
-        throw new ShutdownException();
-      }
-      if (event instanceof KeyEvent) {
-        handle((KeyEvent) event);
-      } else if (event instanceof FocusChangeEvent) {
-        handle((FocusChangeEvent) event);
-      } else if (event instanceof MouseEvent) {
-        handle((MouseEvent) event);
+      switch (event) {
+        case null -> throw new ShutdownException();
+        case KeyEvent keyEvent -> handle(keyEvent);
+        case FocusChangeEvent focusChangeEvent -> handle(focusChangeEvent);
+        case MouseEvent mouseEvent -> handle(mouseEvent);
+        default -> {
+        }
       }
     }
   }
@@ -46,7 +44,7 @@ public class Main extends MainBase {
 
     public MouseEvent2(MouseEvent event, int rel_x, int rel_y, float abs_x, float abs_y, int offX,
         int offY) {
-      super(event.getComponent(), event.getID(), event.getWhen(), event.getModifiers(),
+      super(event.getComponent(), event.getID(), event.getWhen(), event.getModifiersEx(),
           event.getX() - offX, event.getY() - offY, event.getClickCount(), event.isPopupTrigger());
       this.rel_x = rel_x;
       this.rel_y = rel_y;
@@ -58,7 +56,7 @@ public class Main extends MainBase {
   static public class MouseEvent1 extends MouseEvent {
 
     public MouseEvent1(MouseEvent event, int offX, int offY) {
-      super(event.getComponent(), event.getID(), event.getWhen(), event.getModifiers(),
+      super(event.getComponent(), event.getID(), event.getWhen(), event.getModifiersEx(),
           event.getX() - offX, event.getY() - offY, event.getClickCount(), event.isPopupTrigger());
     }
   }
@@ -129,7 +127,7 @@ public class Main extends MainBase {
           synchronized (pauseMutex) {
             try {
               pauseMutex.notify();
-            } catch (Exception e) {
+            } catch (Exception ignored) {
             }
           }
         }

@@ -228,15 +228,15 @@ public class MainFrame implements GUI {
       if (args.length > 3 && args[2].equalsIgnoreCase("-pcapport")) {
         try {
           port = Integer.parseInt(args[3]);
-        } catch (Exception e) {
+        } catch (Exception ignored) {
         }
       }
       try {
-        Class c = Class.forName("jdos.host.FowardPCapEthernet");
+        Class<?> c = Class.forName("jdos.host.FowardPCapEthernet");
         Method method = c.getDeclaredMethod("startServer", String.class, Integer.TYPE);
         method.invoke(null, nic, port);
       } catch (Exception e) {
-        e.printStackTrace();
+        e.printStackTrace(System.err);
       }
       return;
     }
@@ -249,14 +249,12 @@ public class MainFrame implements GUI {
     frame = new MyFrame();
     frame.setFocusTraversalKeysEnabled(false);
     frame.addFocusListener(new FocusListener() {
-      private final KeyEventDispatcher altDisabler = new KeyEventDispatcher() {
-        public boolean dispatchKeyEvent(KeyEvent e) {
-          if (e.getKeyCode() == 18) {
-            Main.addEvent(e);
-            return true;
-          }
-          return false;
+      private final KeyEventDispatcher altDisabler = e -> {
+        if (e.getKeyCode() == 18) {
+          Main.addEvent(e);
+          return true;
         }
+        return false;
       };
 
       public void focusGained(FocusEvent e) {
@@ -301,21 +299,17 @@ public class MainFrame implements GUI {
         Main.addEvent(null);
         try {
           mainThread.join(5000);
-        } catch (Exception e1) {
+        } catch (Exception ignored) {
         }
-        if (!Dosbox.applet) {
-          System.exit(0);
-        }
+        System.exit(0);
       }
     });
     Container contentPane = frame.getContentPane();
     contentPane.setLayout(new BorderLayout());
     frame.getContentPane().add(panel, BorderLayout.PAGE_START);
-    mainThread = new Thread(new Runnable() {
-      public void run() {
-        Main.main(new MainFrame(), args);
-        System.exit(0);
-      }
+    mainThread = new Thread(() -> {
+      Main.mainLoop(new MainFrame(), args);
+      System.exit(0);
     });
     mainThread.start();
   }

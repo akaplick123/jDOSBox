@@ -122,7 +122,11 @@ class CpuLogTest {
     cpuLog.logCurrentInstruction();
 
     assertThat(output.toString()).isEqualTo(
-        "1234:00000020  20 21 22 23 24 25 26 27 28 29 2A 2B 2C 2D 2E 2F   EAX:11223344 EBX:55667788 ECX:99AABBCC EDX:DDEEFF00 ESI:00000000 EDI:00000000 EBP:00000000 ESP:00000000 DS:0000 ES:0000 FS:0000 GS:0000 SS:0000 CF:1 ZF:1 SF:0 OF:0 AF:0 PF:0 IF:0 TF:0 VM:0 FLG:00000041\n");
+        "1234:0020  and [bx+di],ah" + " ".repeat(26)
+            + " AX=3344 BX=7788 CX=BBCC DX=FF00"
+            + " SI=0000 DI=0000 BP=0000 SP=0000"
+            + " DS=0000 ES=0000 FS=0000 GS=0000 SS=0000"
+            + " CF=1 ZF=1 SF=0 OF=0 AF=0 PF=0 IF=0\n");
   }
 
   private static final class TrackingOutputStream extends ByteArrayOutputStream {

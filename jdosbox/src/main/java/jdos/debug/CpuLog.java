@@ -198,6 +198,53 @@ class CpuLog {
     }
   }
 
+  private String formatLongInstruction(int segment, int offset, int address) {
+    int[] bytes = new int[16];
+    for (int i = 0; i < bytes.length; i++) {
+      try {
+        bytes[i] = Memory.mem_readb(address + i) & 0xFF;
+      } catch (RuntimeException e) {
+        bytes[i] = -1;
+      }
+    }
+
+    String disassembly = CpuDisassembler.disassemble(offset, bytes, CPU_Regs.flags);
+    String disassemblyField = String.format(Locale.ROOT, "%-40s", disassembly);
+
+    StringBuilder result = new StringBuilder();
+    result.append(String.format(Locale.ROOT, "%04X:%04X  ", segment, offset & 0xFFFF));
+    result.append(disassemblyField);
+    result.append(String.format(Locale.ROOT,
+        " AX=%04X BX=%04X CX=%04X DX=%04X",
+        CPU_Regs.reg_eax.dword & 0xFFFF,
+        CPU_Regs.reg_ebx.dword & 0xFFFF,
+        CPU_Regs.reg_ecx.dword & 0xFFFF,
+        CPU_Regs.reg_edx.dword & 0xFFFF));
+    result.append(String.format(Locale.ROOT,
+        " SI=%04X DI=%04X BP=%04X SP=%04X",
+        CPU_Regs.reg_esi.dword & 0xFFFF,
+        CPU_Regs.reg_edi.dword & 0xFFFF,
+        CPU_Regs.reg_ebp.dword & 0xFFFF,
+        CPU_Regs.reg_esp.dword & 0xFFFF));
+    result.append(String.format(Locale.ROOT,
+        " DS=%04X ES=%04X FS=%04X GS=%04X SS=%04X",
+        CPU_Regs.reg_dsVal.dword & 0xFFFF,
+        CPU_Regs.reg_esVal.dword & 0xFFFF,
+        CPU_Regs.reg_fsVal.dword & 0xFFFF,
+        CPU_Regs.reg_gsVal.dword & 0xFFFF,
+        CPU_Regs.reg_ssVal.dword & 0xFFFF));
+    result.append(String.format(Locale.ROOT,
+        " CF=%d ZF=%d SF=%d OF=%d AF=%d PF=%d IF=%d",
+        (CPU_Regs.flags & CPU_Regs.CF) != 0 ? 1 : 0,
+        (CPU_Regs.flags & CPU_Regs.ZF) != 0 ? 1 : 0,
+        (CPU_Regs.flags & CPU_Regs.SF) != 0 ? 1 : 0,
+        (CPU_Regs.flags & CPU_Regs.OF) != 0 ? 1 : 0,
+        (CPU_Regs.flags & CPU_Regs.AF) != 0 ? 1 : 0,
+        (CPU_Regs.flags & CPU_Regs.PF) != 0 ? 1 : 0,
+        (CPU_Regs.flags & CPU_Regs.IF) != 0 ? 1 : 0));
+    return result.toString() + System.lineSeparator();
+  }
+
   private String formatCurrentInstruction() {
     int segment = CPU_Regs.reg_csVal.dword & 0xFFFF;
     int offset = CPU_Regs.reg_eip;
@@ -207,20 +254,12 @@ class CpuLog {
       return String.format(Locale.ROOT, "%04X:%08X%n", segment, offset);
     }
 
+    if (logType == LogType.LONG) {
+      return formatLongInstruction(segment, offset, address);
+    }
+
     StringBuilder result = new StringBuilder();
     result.append(String.format(Locale.ROOT, "%04X:%08X", segment, offset));
-
-    if (logType == LogType.LONG) {
-      result.append("  ");
-      for (int i = 0; i < 16; i++) {
-        try {
-          result.append(String.format(Locale.ROOT, "%02X ",
-              Memory.mem_readb(address + i) & 0xFF));
-        } catch (RuntimeException e) {
-          result.append("?? ");
-        }
-      }
-    }
 
     result.append(String.format(Locale.ROOT,
         "  EAX:%08X EBX:%08X ECX:%08X EDX:%08X",

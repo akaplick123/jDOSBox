@@ -1,0 +1,379 @@
+package jdos.debug;
+
+import java.util.Locale;
+
+public final class CpuDisassembler {
+  private static final String[] GENERAL_8 = {
+      "al", "cl", "dl", "bl", "ah", "ch", "dh", "bh"
+  };
+  private static final String[] GENERAL_16 = {
+      "ax", "cx", "dx", "bx", "sp", "bp", "si", "di"
+  };
+  private static final String[] SEGMENT = {
+      "es", "cs", "ss", "ds", "fs", "gs", "?", "?"
+  };
+  private static final String[] MEMORY_16 = {
+      "bx+si", "bx+di", "bp+si", "bp+di", "si", "di", "bp", "bx"
+  };
+
+  private static final String[] PRIMARY = {
+      "add %Eb,%Gb", "add %Ev,%Gv", "add %Gb,%Eb", "add %Gv,%Ev",
+      "add al,%Ib", "add %eax,%Iv", "push es", "pop es",
+      "or %Eb,%Gb", "or %Ev,%Gv", "or %Gb,%Eb", "or %Gv,%Ev",
+      "or al,%Ib", "or %eax,%Iv", "push cs", "%2",
+      "adc %Eb,%Gb", "adc %Ev,%Gv", "adc %Gb,%Eb", "adc %Gv,%Ev",
+      "adc al,%Ib", "adc %eax,%Iv", "push ss", "pop ss",
+      "sbb %Eb,%Gb", "sbb %Ev,%Gv", "sbb %Gb,%Eb", "sbb %Gv,%Ev",
+      "sbb al,%Ib", "sbb %eax,%Iv", "push ds", "pop ds",
+      "and %Eb,%Gb", "and %Ev,%Gv", "and %Gb,%Eb", "and %Gv,%Ev",
+      "and al,%Ib", "and %eax,%Iv", "%pe", "daa",
+      "sub %Eb,%Gb", "sub %Ev,%Gv", "sub %Gb,%Eb", "sub %Gv,%Ev",
+      "sub al,%Ib", "sub %eax,%Iv", "%pc", "das",
+      "xor %Eb,%Gb", "xor %Ev,%Gv", "xor %Gb,%Eb", "xor %Gv,%Ev",
+      "xor al,%Ib", "xor %eax,%Iv", "%ps", "aaa",
+      "cmp %Eb,%Gb", "cmp %Ev,%Gv", "cmp %Gb,%Eb", "cmp %Gv,%Ev",
+      "cmp al,%Ib", "cmp %eax,%Iv", "%pd", "aas",
+      "inc eax", "inc ecx", "inc edx", "inc ebx", "inc esp", "inc ebp", "inc esi", "inc edi",
+      "dec eax", "dec ecx", "dec edx", "dec ebx", "dec esp", "dec ebp", "dec esi", "dec edi",
+      "push eax", "push ecx", "push edx", "push ebx", "push esp", "push ebp", "push esi", "push edi",
+      "pop eax", "pop ecx", "pop edx", "pop ebx", "pop esp", "pop ebp", "pop esi", "pop edi",
+      "pusha", "popa", "bound %Gv,%Ma", "arpl %Ew,%Rw",
+      "fs:", "gs:", "word", "word",
+      "push %Iv", "imul %Gv,%Ev,%Iv", "push %Ix", "imul %Gv,%Ev,%Ib",
+      "insb", "insw", "outsb", "outsw",
+      "jo %Jb", "jno %Jb", "jc %Jb", "jnc %Jb",
+      "je %Jb", "jne %Jb", "jbe %Jb", "ja %Jb",
+      "js %Jb", "jns %Jb", "jpe %Jb", "jpo %Jb",
+      "jl %Jb", "jge %Jb", "jle %Jb", "jg %Jb",
+      "%g0 %Eb,%Ib", "%g0 %Ev,%Iv", "%g0 %Eb,%Ib", "%g0 %Ev,%Ix",
+      "test %Eb,%Gb", "test %Ev,%Gv", "xchg %Eb,%Gb", "xchg %Ev,%Gv",
+      "mov %Eb,%Gb", "mov %Ev,%Gv", "mov %Gb,%Eb", "mov %Gv,%Ev",
+      "mov %Ew,%Sw", "lea %Gv,%M", "mov %Sw,%Ew", "pop %Ev",
+      "nop", "xchg ecx,eax", "xchg edx,eax", "xchg ebx,eax",
+      "xchg esp,eax", "xchg ebp,eax", "xchg esi,eax", "xchg edi,eax",
+      "cbw", "cwd", "call %Ap", "fwait",
+      "pushf", "popf", "sahf", "lahf",
+      "mov al,%Oc", "mov eax,%Ov", "mov %Oc,al", "mov %Ov,eax",
+      "movsb", "movsw", "cmpsb", "cmpsw",
+      "test al,%Ib", "test eax,%Iv", "stosb", "stosw",
+      "lodsb", "lodsw", "scasb", "scasw",
+      "mov al,%Ib", "mov cl,%Ib", "mov dl,%Ib", "mov bl,%Ib",
+      "mov ah,%Ib", "mov ch,%Ib", "mov dh,%Ib", "mov bh,%Ib",
+      "mov eax,%Iv", "mov ecx,%Iv", "mov edx,%Iv", "mov ebx,%Iv",
+      "mov esp,%Iv", "mov ebp,%Iv", "mov esi,%Iv", "mov edi,%Iv",
+      "%g1 %Eb,%Ib", "%g1 %Ev,%Ib", "ret %Iw", "ret",
+      "les %Gv,%Mp", "lds %Gv,%Mp", "mov %Eb,%Ib", "mov %Ev,%Iv",
+      "enter %Iw,%Ib", "leave", "retf %Iw", "retf",
+      "int 03", "int %Ib", "into", "iret",
+      "%g1 %Eb,1", "%g1 %Ev,1", "%g1 %Eb,cl", "%g1 %Ev,cl",
+      "aam ; %Ib", "aad ; %Ib", "setalc", "xlat",
+      "%f0", "%f1", "%f2", "%f3", "%f4", "%f5", "%f6", "%f7",
+      "loopne %Jb", "loope %Jb", "loop %Jb", "jcxz %Jb",
+      "in al,%Ib", "in eax,%Ib", "out %Ib,al", "out %Ib,eax",
+      "call %Jv", "jmp %Jv", "jmp %Ap", "jmp %Ks%Jb",
+      "in al,dx", "in eax,dx", "out dx,al", "out dx,eax",
+      "lock", "icebp", "repne", "repe",
+      "hlt", "cmc", "%g2", "%g2",
+      "clc", "stc", "cli", "sti",
+      "cld", "std", "%g3", "%g4"
+  };
+
+  private static final String[] SECOND = {
+      "%g5", "%g6", "lar %Gv,%Ew", "lsl %Gv,%Ew", null, "loadall", "clts", "loadall",
+      "invd", "wbinvd", null, "ud2", null, null, null, null,
+      "mov %Eb,%Gb", "mov %Ev,%Gv", "mov %Gb,%Eb", "mov %Gv,%Ev",
+      null, null, null, null, null, null, null, null, null, null, null, null,
+      "mov %Rd,%Cd", "mov %Rd,%Dd", "mov %Cd,%Rd", "mov %Dd,%Rd",
+      "mov %Rd,%Td", null, "mov %Td,%Rd", null,
+      null, null, null, null, null, null, null, null,
+      null, null, null, null, null, null, null, null,
+      null, "rdtsc", null, null, null, null, null, null,
+      null, null, null, null, null, null, null, null,
+      null, null, null, null, null, null, null, null,
+      null, null, null, null, null, null, null, null,
+      null, null, null, null, null, null, null, null,
+      null, null, null, null, null, null, null, null,
+      "jo %Jv", "jno %Jv", "jb %Jv", "jnb %Jv",
+      "jz %Jv", "jnz %Jv", "jbe %Jv", "ja %Jv",
+      "js %Jv", "jns %Jv", "jp %Jv", "jnp %Jv",
+      "jl %Jv", "jge %Jv", "jle %Jv", "jg %Jv",
+      "seto %Eb", "setno %Eb", "setc %Eb", "setnc %Eb",
+      "setz %Eb", "setnz %Eb", "setbe %Eb", "setnbe %Eb",
+      "sets %Eb", "setns %Eb", "setp %Eb", "setnp %Eb",
+      "setl %Eb", "setge %Eb", "setle %Eb", "setg %Eb",
+      "push fs", "pop fs", "cpuid", "bt %Ev,%Gv",
+      "shld %Ev,%Gv,%Ib", "shld %Ev,%Gv,cl", null, null,
+      "push gs", "pop gs", null, "bts %Ev,%Gv",
+      "shrd %Ev,%Gv,%Ib", "shrd %Ev,%Gv,cl", null, "imul %Gv,%Ev",
+      "cmpxchg %Eb,%Gb", "cmpxchg %Ev,%Gv", "lss %Mp", "btr %Ev,%Gv",
+      "lfs %Mp", "lgs %Mp", "movzx %Gv,%Eb", "movzx %Gv,%Ew",
+      null, null, "%g7 %Ev,%Ib", "btc %Ev,%Gv",
+      "bsf %Gv,%Ev", "bsr %Gv,%Ev", "movsx %Gv,%Eb", "movsx %Gv,%Ew",
+      "xadd %Eb,%Gb", "xadd %Ev,%Gv", null, null,
+      null, null, null, null,
+      "bswap eax", "bswap ecx", "bswap edx", "bswap ebx",
+      "bswap esp", "bswap ebp", "bswap esi", "bswap edi",
+      null, null, null, null, null, null, null, null,
+      null, null, null, null, null, null, null, null,
+      null, null, null, null, null, null, null, null,
+      null, null, null, null, null, null, null, null,
+      null, null, null, null, null, null, null, null,
+      null, null, null, null, null, null, null, null,
+      null, null, null, null, null, null, null, null,
+      null, null, null, null, null, null, null, null,
+      null, null, null, null, null, null, null, null
+  };
+
+  private static final String[][] GROUPS = {
+      {"add", "or", "adc", "sbb", "and", "sub", "xor", "cmp"},
+      {"rol", "ror", "rcl", "rcr", "shl", "shr", "shl", "sar"},
+      {"test", "test", "not", "neg", "mul", "imul", "div", "idiv"},
+      {"inc", "dec", null, null, null, null, null, "callback"},
+      {"inc", "dec", "call", "call far", "jmp", "jmp far", "push", null},
+      {"sldt", "str", "lldt", "ltr", "verr", "verw", null, null},
+      {"sgdt", "sidt", "lgdt", "lidt", "smsw", null, "lmsw", "invlpg"},
+      {null, null, null, null, "bt", "bts", "btr", "btc"}
+  };
+
+  private CpuDisassembler() {}
+
+  public static String disassemble(int offset, int[] bytes) {
+    return disassemble(offset, bytes, 0);
+  }
+
+  public static String disassemble(int offset, int[] bytes, int flags) {
+    if (bytes == null || bytes.length == 0 || bytes[0] < 0) {
+      return "??";
+    }
+
+    int index = 0;
+    String prefix = null;
+    while (index < bytes.length && isPrefix(bytes[index])) {
+      prefix = prefixName(bytes[index]);
+      index++;
+    }
+    if (index >= bytes.length || bytes[index] < 0) {
+      return prefix == null ? "??" : prefix;
+    }
+
+    int opcode = bytes[index];
+    String template;
+    int operandIndex = index + 1;
+    if (opcode == 0x0F && operandIndex < bytes.length) {
+      int secondOpcode = bytes[operandIndex];
+      template = secondOpcode >= 0 && secondOpcode < SECOND.length
+          ? SECOND[secondOpcode] : null;
+      operandIndex++;
+    } else {
+      template = PRIMARY[opcode];
+    }
+
+    if (template == null) {
+      return prefix == null
+          ? String.format(Locale.ROOT, "db %02X", opcode)
+          : prefix + String.format(Locale.ROOT, " db %02X", opcode);
+    }
+
+    String result = formatTemplate(template, bytes, operandIndex, offset, flags);
+    if (prefix != null) {
+      result = prefix + " " + result;
+    }
+    return result;
+  }
+
+  private static boolean isPrefix(int opcode) {
+    return opcode == 0x26 || opcode == 0x2E || opcode == 0x36 || opcode == 0x3E
+        || opcode == 0x64 || opcode == 0x65 || opcode == 0x66 || opcode == 0x67
+        || opcode == 0xF0 || opcode == 0xF2 || opcode == 0xF3;
+  }
+
+  private static String prefixName(int opcode) {
+    return switch (opcode) {
+      case 0x26 -> "es:";
+      case 0x2E -> "cs:";
+      case 0x36 -> "ss:";
+      case 0x3E -> "ds:";
+      case 0x64 -> "fs:";
+      case 0x65 -> "gs:";
+      case 0x66 -> "size";
+      case 0x67 -> "addr";
+      case 0xF0 -> "lock";
+      case 0xF2 -> "repne";
+      case 0xF3 -> "repe";
+      default -> "??";
+    };
+  }
+
+  private static String formatTemplate(String template, int[] bytes, int operandIndex,
+      int offset, int flags) {
+    if (template.startsWith("%g")) {
+      int group = template.charAt(2) - '0';
+      int modrmIndex = operandIndex;
+      if (modrmIndex >= bytes.length || bytes[modrmIndex] < 0) {
+        return template.substring(4).trim();
+      }
+      int modrm = bytes[modrmIndex];
+      int reg = (modrm >>> 3) & 7;
+      String mnemonic = GROUPS[group][reg];
+      if (mnemonic == null) {
+        return "db " + String.format(Locale.ROOT, "%02X", bytes[0]);
+      }
+
+      String remainder = template.length() > 3 ? template.substring(3).trim() : "";
+      if (remainder.contains("%Eb") || remainder.contains("%Ev")) {
+        return mnemonic + " " + formatModRm(bytes, modrmIndex, remainder.contains("%Eb"));
+      }
+      if (remainder.contains("%Ib")) {
+        int immediate = operandIndex + 1 < bytes.length
+            ? bytes[operandIndex + 1] & 0xFF : 0;
+        return mnemonic + " " + formatModRm(bytes, modrmIndex, false)
+            + String.format(Locale.ROOT, ",%02X", immediate);
+      }
+      return mnemonic;
+    }
+
+    String result = template;
+    result = replaceBranches(result, bytes, operandIndex, offset, flags);
+    result = result.replace("%eax", "eax").replace("%ecx", "ecx")
+        .replace("%edx", "edx").replace("%ebx", "ebx")
+        .replace("%esp", "esp").replace("%ebp", "ebp")
+        .replace("%esi", "esi").replace("%edi", "edi");
+    result = replaceModRmPlaceholders(result, bytes, operandIndex);
+    result = replaceImmediates(result, bytes, operandIndex);
+    result = result.replace("%2", "two-byte");
+    result = result.replaceAll("%[A-Za-z][A-Za-z0-9]*", "");
+    return result.trim();
+  }
+
+  private static String replaceBranches(String template, int[] bytes, int operandIndex,
+      int offset, int flags) {
+    String result = template;
+    if (!result.contains("%J")) {
+      return result;
+    }
+
+    int length = template.contains("%Jb") ? 1 : 2;
+    int valueIndex = operandIndex;
+    if (valueIndex >= bytes.length || bytes[valueIndex] < 0) {
+      return result.replace("%Jb", "????").replace("%Jv", "????");
+    }
+
+    if (length == 1) {
+      int displacement = (byte) bytes[valueIndex];
+      int target = (offset + 2 + displacement) & 0xFFFF;
+      String branch = String.format(Locale.ROOT, "%04X", target);
+      if (template.startsWith("jne ") || template.startsWith("je ")
+          || template.startsWith("jb ") || template.startsWith("jnbe ")) {
+        boolean jumped = template.startsWith("jne ")
+            ? (flags & 0x40) == 0
+            : template.startsWith("je ") ? (flags & 0x40) != 0 : true;
+        branch += jumped ? " (jmp)" : " (no jmp)";
+      }
+      result = result.replace("%Jb", branch);
+    } else {
+      int low = bytes[valueIndex] & 0xFF;
+      int high = valueIndex + 1 < bytes.length ? bytes[valueIndex + 1] & 0xFF : 0;
+      int displacement = (short) (low | high << 8);
+      int target = (offset + 3 + displacement) & 0xFFFF;
+      result = result.replace("%Jv", String.format(Locale.ROOT, "%04X", target));
+    }
+    return result;
+  }
+
+  private static String replaceModRmPlaceholders(String template, int[] bytes,
+      int operandIndex) {
+    if (operandIndex >= bytes.length || bytes[operandIndex] < 0
+        || template.indexOf('%') < 0) {
+      return template;
+    }
+
+    int modrm = bytes[operandIndex];
+    int mod = (modrm >>> 6) & 3;
+    int reg = (modrm >>> 3) & 7;
+    int rm = modrm & 7;
+    String general8 = GENERAL_8[reg];
+    String general16 = GENERAL_16[reg];
+    String memory = mod == 3
+        ? GENERAL_16[rm]
+        : formatMemory(bytes, operandIndex + 1, mod, rm);
+
+    String result = template;
+    result = result.replace("%Eb", mod == 3 ? GENERAL_8[rm] : memory)
+        .replace("%Gb", general8)
+        .replace("%Ev", mod == 3 ? GENERAL_16[rm] : memory)
+        .replace("%Gv", general16)
+        .replace("%Ew", mod == 3 ? GENERAL_16[rm] : memory)
+        .replace("%Sw", SEGMENT[reg])
+        .replace("%Rw", GENERAL_16[rm])
+        .replace("%Cd", "cr" + reg)
+        .replace("%Dd", "dr" + reg)
+        .replace("%Td", "tr" + reg)
+        .replace("%Rd", GENERAL_16[reg])
+        .replace("%M ", memory)
+        .replace("%Ma", memory)
+        .replace("%Mp", memory)
+        .replace("%Ms", memory);
+    return result;
+  }
+
+  private static String formatModRm(int[] bytes, int modrmIndex, boolean byteSize) {
+    if (modrmIndex >= bytes.length || bytes[modrmIndex] < 0) {
+      return "mem";
+    }
+    int modrm = bytes[modrmIndex];
+    int mod = (modrm >>> 6) & 3;
+    int rm = modrm & 7;
+    if (mod == 3) {
+      return byteSize ? GENERAL_8[rm] : GENERAL_16[rm];
+    }
+    return formatMemory(bytes, modrmIndex + 1, mod, rm);
+  }
+
+  private static String formatMemory(int[] bytes, int displacementIndex, int mod, int rm) {
+    String memory = "[" + MEMORY_16[rm] + "]";
+    if (mod == 0 && rm == 6) {
+      memory = "[" + readWord(bytes, displacementIndex) + "]";
+    } else if (mod == 1 && displacementIndex < bytes.length) {
+      memory = "[" + MEMORY_16[rm] + signedByte(bytes[displacementIndex]) + "]";
+    } else if (mod == 2) {
+      memory = "[" + MEMORY_16[rm] + "+" + readWord(bytes, displacementIndex) + "]";
+    }
+    return memory;
+  }
+
+  private static String signedByte(int value) {
+    int signed = (byte) value;
+    return signed >= 0 ? "+" + String.format(Locale.ROOT, "%04X", signed)
+        : String.format(Locale.ROOT, "%04X", 0x10000 + signed);
+  }
+
+  private static String readWord(int[] bytes, int index) {
+    int low = index < bytes.length ? bytes[index] & 0xFF : 0;
+    int high = index + 1 < bytes.length ? bytes[index + 1] & 0xFF : 0;
+    return String.format(Locale.ROOT, "%04X", low | high << 8);
+  }
+
+  private static String replaceImmediates(String template, int[] bytes, int operandIndex) {
+    String result = template;
+    if (result.contains("%Ib")) {
+      int value = operandIndex + 1 < bytes.length ? bytes[operandIndex + 1] & 0xFF : 0;
+      result = result.replace("%Ib", String.format(Locale.ROOT, "%02X", value));
+    }
+    if (result.contains("%Iw")) {
+      int valueIndex = operandIndex;
+      result = result.replace("%Iw", readWord(bytes, valueIndex));
+    }
+    if (result.contains("%Iv") || result.contains("%Ix")) {
+      int valueIndex = operandIndex;
+      String value = readWord(bytes, valueIndex);
+      result = result.replace("%Iv", value).replace("%Ix", value);
+    }
+    if (result.contains("%Oc") || result.contains("%Ov")) {
+      int low = operandIndex < bytes.length ? bytes[operandIndex] & 0xFF : 0;
+      int high = operandIndex + 1 < bytes.length ? bytes[operandIndex + 1] & 0xFF : 0;
+      result = result.replace("%Oc", String.format(Locale.ROOT, "%04X", low | high << 8))
+          .replace("%Ov", String.format(Locale.ROOT, "%04X", low | high << 8));
+    }
+    return result;
+  }
+}

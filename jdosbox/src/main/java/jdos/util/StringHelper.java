@@ -129,40 +129,40 @@ public class StringHelper {
             String strPrfix = "";
             boolean negnumber = false;
             if (c == 'c') {
-              if (args[argIndex] instanceof Character charValue) {
-                value = String.valueOf(charValue);
-              } else if (args[argIndex] instanceof String stringValue) {
-                value = stringValue;
-              } else {
-                System.out.println(
-                    "Invalid printf argument type for %c: " + args[argIndex].getClass());
-                return buffer.toString();
+              switch (args[argIndex]) {
+                case Character charValue -> value = String.valueOf(charValue);
+                case String stringValue -> value = stringValue;
+                default -> {
+                  System.out.println(
+                      "Invalid printf argument type for %c: " + args[argIndex].getClass());
+                  return buffer.toString();
+                }
               }
               if (value.length() > 1) {
                 value = value.substring(0, 1);
               }
             } else if (c == 's') {
-              if (args[argIndex] instanceof Character) {
-                value = String.valueOf(args[argIndex]);
-              } else if (args[argIndex] instanceof String) {
-                value = (String) args[argIndex];
-              } else {
-                System.out.println(
-                    "Invalid printf argument type for %s: " + args[argIndex].getClass());
-                return buffer.toString();
+              switch (args[argIndex]) {
+                case Character charValue -> value = String.valueOf(charValue);
+                case String stringValue -> value = stringValue;
+                default -> {
+                  System.out.println(
+                      "Invalid printf argument type for %s: " + args[argIndex].getClass());
+                  return buffer.toString();
+                }
               }
               if (precision > 0 && value.length() > precision) {
                 value = value.substring(0, precision);
               }
             } else if (c == 'x') {
-              if (args[argIndex] instanceof Integer integerValue) {
-                value = Integer.toString(integerValue, 16);
-              } else if (args[argIndex] instanceof Long longValue) {
-                value = Long.toString(longValue, 16);
-              } else {
-                System.out.println(
-                    "Invalid printf argument type for %x: " + args[argIndex].getClass());
-                return buffer.toString();
+              switch (args[argIndex]) {
+                case Integer integerValue -> value = Integer.toString(integerValue, 16);
+                case Long longValue -> value = Long.toString(longValue, 16);
+                default -> {
+                  System.out.println(
+                      "Invalid printf argument type for %x: " + args[argIndex].getClass());
+                  return buffer.toString();
+                }
               }
               negnumber = value.startsWith("-");
               if (negnumber) {
@@ -176,14 +176,14 @@ public class StringHelper {
                 strPrfix += "0x" + value;
               }
             } else if (c == 'X') {
-              if (args[argIndex] instanceof Integer integerValue) {
-                value = Integer.toString(integerValue, 16);
-              } else if (args[argIndex] instanceof Long longValue) {
-                value = Long.toString(longValue, 16);
-              } else {
-                System.out.println(
-                    "Invalid printf argument type for %X: " + args[argIndex].getClass());
-                return buffer.toString();
+              switch (args[argIndex]) {
+                case Integer integerValue -> value = Integer.toString(integerValue, 16);
+                case Long longValue -> value = Long.toString(longValue, 16);
+                default -> {
+                  System.out.println(
+                      "Invalid printf argument type for %X: " + args[argIndex].getClass());
+                  return buffer.toString();
+                }
               }
               negnumber = value.startsWith("-");
               if (negnumber) {
@@ -201,14 +201,15 @@ public class StringHelper {
                 strPrfix += "0X" + value;
               }
             } else if (c == 'd') {
-              if (args[argIndex] instanceof Integer integerValue) {
-                value = Integer.toString(integerValue);
-              } else if (args[argIndex] instanceof Long longValue) {
-                value = String.valueOf(longValue);
-              } else {
-                System.out.println(
-                    "Invalid printf argument type for %d: " + args[argIndex].getClass());
-                return buffer.toString();
+              switch (args[argIndex]) {
+                case Integer integerValue -> value = Integer.toString(integerValue);
+                case Short shortValue -> value = Short.toString(shortValue);
+                case Long longValue -> value = Long.toString(longValue);
+                default -> {
+                  System.out.println(
+                      "Invalid printf argument type for %d: " + args[argIndex].getClass());
+                  return buffer.toString();
+                }
               }
               negnumber = value.startsWith("-");
               if (negnumber) {
@@ -222,14 +223,14 @@ public class StringHelper {
                 value = "0".repeat(precision - value.length()) + value;
               }
             } else if (c == 'f') {
-              if (args[argIndex] instanceof Double) {
-                value = String.valueOf(((Double) args[argIndex]).doubleValue());
-              } else if (args[argIndex] instanceof Float) {
-                value = String.valueOf(((Float) args[argIndex]).doubleValue());
-              } else {
-                System.out.println(
-                    "Invalid printf argument type for %f: " + args[argIndex].getClass());
-                return buffer.toString();
+              switch (args[argIndex]) {
+                case Double doubleValue -> value = Double.toString(doubleValue);
+                case Float floatValue -> value = Float.toString(floatValue);
+                default -> {
+                  System.out.println(
+                      "Invalid printf argument type for %f: " + args[argIndex].getClass());
+                  return buffer.toString();
+                }
               }
               negnumber = value.startsWith("-");
               if (negnumber) {

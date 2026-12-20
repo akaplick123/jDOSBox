@@ -1,6 +1,7 @@
 package jdos.util;
 
-import java.util.Vector;
+import java.util.ArrayList;
+import java.util.List;
 
 public class StringHelper {
 
@@ -24,13 +25,13 @@ public class StringHelper {
     return scan;
   }
 
-  public static String sprintf(String format, Object[] args) {
+  public static String sprintf(String format, Object... args) {
     int pos = format.indexOf('%');
     if (pos >= 0) {
-      StringBuffer buffer = new StringBuffer();
+      StringBuilder buffer = new StringBuilder();
       int argIndex = 0;
       while (pos >= 0) {
-        buffer.append(format.substring(0, pos));
+        buffer.append(format, 0, pos);
         if (pos + 1 < format.length()) {
           char c = format.charAt(++pos);
           if (c == '%') {
@@ -44,8 +45,6 @@ public class StringHelper {
             boolean leftPadZero = false;
             int width = 0;
             int precision = -1;
-            boolean longValue = false;
-            boolean shortValue = false;
 
             // flags
             while (true) {
@@ -70,21 +69,17 @@ public class StringHelper {
             }
 
             // width
-            String w = "";
-            while (true) {
-              if (c >= '0' && c <= '9') {
-                w += c;
-              } else {
-                break;
-              }
+            StringBuilder w = new StringBuilder();
+            while (c >= '0' && c <= '9') {
+              w.append(c);
               if (pos + 1 < format.length()) {
                 c = format.charAt(++pos);
               } else {
                 return buffer.toString();
               }
             }
-            if (w.length() > 0) {
-              width = Integer.parseInt(w);
+            if (!w.isEmpty()) {
+              width = Integer.parseInt(w.toString());
             }
 
             // precision
@@ -95,41 +90,34 @@ public class StringHelper {
                 return buffer.toString();
               }
 
-              String p = "";
-              while (true) {
-                if (c >= '0' && c <= '9') {
-                  p += c;
-                } else {
-                  break;
-                }
+              StringBuilder p = new StringBuilder();
+              while (c >= '0' && c <= '9') {
+                p.append(c);
                 if (pos + 1 < format.length()) {
                   c = format.charAt(++pos);
                 } else {
                   return buffer.toString();
                 }
               }
-              if (p.length() > 0) {
-                precision = Integer.parseInt(p);
+              if (!p.isEmpty()) {
+                precision = Integer.parseInt(p.toString());
               }
             }
 
             // length
             if (c == 'h') {
-              shortValue = true;
               if (pos + 1 < format.length()) {
                 c = format.charAt(++pos);
               } else {
                 return buffer.toString();
               }
             } else if (c == 'l') {
-              longValue = true;
               if (pos + 1 < format.length()) {
                 c = format.charAt(++pos);
               } else {
                 return buffer.toString();
               }
             } else if (c == 'L') {
-              longValue = true;
               if (pos + 1 < format.length()) {
                 c = format.charAt(++pos);
               } else {
@@ -141,10 +129,10 @@ public class StringHelper {
             String strPrfix = "";
             boolean negnumber = false;
             if (c == 'c') {
-              if (args[argIndex] instanceof Character) {
-                value = String.valueOf(args[argIndex]);
-              } else if (args[argIndex] instanceof String) {
-                value = (String) args[argIndex];
+              if (args[argIndex] instanceof Character charValue) {
+                value = String.valueOf(charValue);
+              } else if (args[argIndex] instanceof String stringValue) {
+                value = stringValue;
               } else {
                 System.out.println(
                     "Invalid printf argument type for %c: " + args[argIndex].getClass());
@@ -167,10 +155,10 @@ public class StringHelper {
                 value = value.substring(0, precision);
               }
             } else if (c == 'x') {
-              if (args[argIndex] instanceof Integer) {
-                value = Integer.toString(((Integer) args[argIndex]).intValue(), 16);
-              } else if (args[argIndex] instanceof Long) {
-                value = Long.toString(((Long) args[argIndex]).longValue(), 16);
+              if (args[argIndex] instanceof Integer integerValue) {
+                value = Integer.toString(integerValue, 16);
+              } else if (args[argIndex] instanceof Long longValue) {
+                value = Long.toString(longValue, 16);
               } else {
                 System.out.println(
                     "Invalid printf argument type for %x: " + args[argIndex].getClass());
@@ -188,10 +176,10 @@ public class StringHelper {
                 strPrfix += "0x" + value;
               }
             } else if (c == 'X') {
-              if (args[argIndex] instanceof Integer) {
-                value = Integer.toString(((Integer) args[argIndex]).intValue(), 16);
-              } else if (args[argIndex] instanceof Long) {
-                value = Long.toString(((Long) args[argIndex]).longValue(), 16);
+              if (args[argIndex] instanceof Integer integerValue) {
+                value = Integer.toString(integerValue, 16);
+              } else if (args[argIndex] instanceof Long longValue) {
+                value = Long.toString(longValue, 16);
               } else {
                 System.out.println(
                     "Invalid printf argument type for %X: " + args[argIndex].getClass());
@@ -205,20 +193,18 @@ public class StringHelper {
                 format = format.substring(pos);
                 continue;
               }
-              if (precision > 0) {
-                while (value.length() < precision) {
-                  value = "0" + value;
-                }
+              if (precision > 0 && value.length() < precision) {
+                value = "0".repeat(precision - value.length()) + value;
               }
               value = value.toUpperCase();
               if (prefix) {
                 strPrfix += "0X" + value;
               }
             } else if (c == 'd') {
-              if (args[argIndex] instanceof Integer) {
-                value = Integer.toString(((Integer) args[argIndex]).intValue());
-              } else if (args[argIndex] instanceof Long) {
-                value = String.valueOf(((Long) args[argIndex]).longValue());
+              if (args[argIndex] instanceof Integer integerValue) {
+                value = Integer.toString(integerValue);
+              } else if (args[argIndex] instanceof Long longValue) {
+                value = String.valueOf(longValue);
               } else {
                 System.out.println(
                     "Invalid printf argument type for %d: " + args[argIndex].getClass());
@@ -232,10 +218,8 @@ public class StringHelper {
                 format = format.substring(pos);
                 continue;
               }
-              if (precision > 0) {
-                while (value.length() < precision) {
-                  value = "0" + value;
-                }
+              if (precision > 0 && value.length() < precision) {
+                value = "0".repeat(precision - value.length()) + value;
               }
             } else if (c == 'f') {
               if (args[argIndex] instanceof Double) {
@@ -270,13 +254,14 @@ public class StringHelper {
                 strPrfix = " " + strPrfix;
               }
             }
-            while (width > strPrfix.length() + value.length()) {
+            int padLength = width - (strPrfix.length() + value.length());
+            if (padLength > 0) {
               if (leftPadZero) {
-                strPrfix += "0";
+                strPrfix += "0".repeat(padLength);
               } else if (leftJustify) {
-                value = value + " ";
+                value += " ".repeat(padLength);
               } else {
-                strPrfix = " " + strPrfix;
+                strPrfix = " ".repeat(padLength) + strPrfix;
               }
             }
             buffer.append(strPrfix);
@@ -295,16 +280,16 @@ public class StringHelper {
   }
 
   public static String leftJustify(String value, int places) {
-    while (value.length() < places) {
-      value += " ";
+    if (value.length() < places) {
+      value += " ".repeat(places - value.length());
     }
     return value;
   }
 
   public static String format(int d, int rightJustify) {
     String result = Integer.toString(d);
-    while (result.length() < rightJustify) {
-      result = " " + result;
+    if (result.length() < rightJustify) {
+      result = " ".repeat(rightJustify - result.length()) + result;
     }
     return result;
   }
@@ -315,9 +300,7 @@ public class StringHelper {
     if (pos < 0) {
       if (places > 0) {
         result += ".";
-        for (int i = 0; i < places; i++) {
-          result += "0";
-        }
+        result += "0".repeat(places);
       }
     } else {
       if (places == 0) {
@@ -358,8 +341,8 @@ public class StringHelper {
 
   public static void strcpy(byte[] b, int offset, byte[] b1, int offset2) {
     int len = strlen(b1, offset2);
-    for (int i = 0; i < len; i++) {
-      b[i + offset] = b1[i + offset2];
+    if (len >= 0) {
+      System.arraycopy(b1, offset2, b, offset, len);
     }
     b[offset + len] = 0;
   }
@@ -403,13 +386,7 @@ public class StringHelper {
     if (s1.length - off >= len && s2.length - off2 >= len) {
       return 0;
     }
-    if (s1.length - off > s2.length - off2) {
-      return 1;
-    }
-    if (s2.length - off2 > s1.length - off) {
-      return -1;
-    }
-    return 0;
+    return Integer.compare(s1.length - off, s2.length - off2);
   }
 
   public static int memcmp(byte[] s1, byte[] s2, int len) {
@@ -424,13 +401,7 @@ public class StringHelper {
     if (s1.length >= len && s2.length >= len) {
       return 0;
     }
-    if (s1.length > s2.length) {
-      return 1;
-    }
-    if (s2.length > s1.length) {
-      return -1;
-    }
-    return 0;
+    return Integer.compare(s1.length, s2.length);
   }
 
   public static int strlen(byte[] b, int off) {
@@ -442,27 +413,20 @@ public class StringHelper {
     return b.length - off;
   }
 
-  public static byte[] getDosString(String str, int len) {
-    byte[] temp = new byte[len];
-    System.arraycopy(str.getBytes(), 0, temp, 0, Math.min(str.length(), len));
-    temp[temp.length - 1] = 0;
-    return temp;
-  }
-
   public static String replace(final String aInput, final String aOldPattern,
       final String aNewPattern) {
-    if (aOldPattern.equals("")) {
+    if (aOldPattern.isEmpty()) {
       throw new IllegalArgumentException("Old pattern must have content.");
     }
 
-    final StringBuffer result = new StringBuffer();
+    final StringBuilder result = new StringBuilder();
     //startIdx and idxOld delimit various chunks of aInput; these
     //chunks always end where aOldPattern begins
     int startIdx = 0;
-    int idxOld = 0;
+    int idxOld;
     while ((idxOld = aInput.indexOf(aOldPattern, startIdx)) >= 0) {
       //grab a part of aInput which does not include aOldPattern
-      result.append(aInput.substring(startIdx, idxOld));
+      result.append(aInput, startIdx, idxOld);
       //add aNewPattern to take place of aOldPattern
       result.append(aNewPattern);
 
@@ -476,31 +440,29 @@ public class StringHelper {
   }
 
   public static String[] split(final String input, String delimiter) {
-    if (input != null && input.length() > 0) {
+    if (input != null && !input.isEmpty()) {
       int index1 = 0;
       int index2 = input.indexOf(delimiter);
-      Vector result = new Vector();
+      List<String> result = new ArrayList<>();
       while (index2 >= 0) {
         String token = input.substring(index1, index2);
-        result.addElement(token);
+        result.add(token);
         index1 = index2 + delimiter.length();
         index2 = input.indexOf(delimiter, index1);
       }
       if (index1 <= input.length() - 1) {
-        result.addElement(input.substring(index1));
+        result.add(input.substring(index1));
       }
-      String[] sda = new String[result.size()];
-      result.copyInto(sda);
-      return sda;
+      return result.toArray(new String[0]);
     }
     return new String[0];
   }
 
   public static String[] splitWithQuotes(final String input, char delimiter) {
-    if (input != null && input.length() > 0) {
-      StringBuffer part = new StringBuffer();
+    if (input != null && !input.isEmpty()) {
+      StringBuilder part = new StringBuilder();
       boolean quote = false;
-      Vector result = new Vector();
+      List<String> result = new ArrayList<>();
 
       for (int i = 0; i < input.length(); i++) {
         char c = input.charAt(i);
@@ -514,16 +476,14 @@ public class StringHelper {
           quote = true;
         } else if (c == delimiter) {
           result.add(part.toString());
-          part = new StringBuffer();
+          part = new StringBuilder();
         } else {
           part.append(c);
         }
       }
-      result.addElement(part.toString());
-      String[] sda = new String[result.size()];
-      result.copyInto(sda);
-      return sda;
+      result.add(part.toString());
+      return result.toArray(new String[0]);
     }
-    return new String[0];
+    return new String[]{};
   }
 }

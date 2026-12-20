@@ -650,6 +650,8 @@ public class Dosbox {
 
     if (Config.C_DEBUG) {
       secprop = control.AddSection_prop("debug", Debug.DEBUG_Init);
+      Pbool = secprop.Add_bool("showonstartup", Property.Changeable.OnlyAtStart, false);
+      Pbool.Set_help("Show the debugger window when DOSBox starts.");
     }
 
     secprop = control.AddSection_prop("sblaster", SBlaster.SBLASTER_Init, true);//done

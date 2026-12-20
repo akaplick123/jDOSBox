@@ -8,6 +8,7 @@ import jdos.cpu.core_dynamic.Compiler;
 import jdos.cpu.core_dynamic.Loader;
 import jdos.dos.Dos_execute;
 import jdos.dos.Dos_programs;
+import jdos.debug.Debug_gui;
 import jdos.hardware.Keyboard;
 import jdos.hardware.mame.RasterizerCompiler;
 import jdos.misc.Cross;
@@ -284,6 +285,12 @@ public class MainBase {
   private static final Section.SectionFunction GUI_StartUp = new Section.SectionFunction() {
     public void call(Section sec) {
       sec.AddDestroyFunction(GUI_ShutDown);
+      if (Config.C_DEBUG) {
+        Section_prop debugSection = (Section_prop) Dosbox.control.GetSection("debug");
+        if (debugSection != null && debugSection.Get_bool("showonstartup")) {
+          Debug_gui.DEBUG_SetupConsole();
+        }
+      }
       Section_prop section = (Section_prop) sec;
 
       Prop_multival p = section.Get_multival("priority");

@@ -68,6 +68,8 @@ class CpuLogTest {
 
   @Test
   void fixedLineCountStopsAndClosesOutput() {
+    int[] completions = {0};
+    cpuLog.setCompletionListener(() -> completions[0]++);
     cpuLog.start(CpuLog.LogType.NORMAL, 2);
 
     cpuLog.logCurrentInstruction();
@@ -77,6 +79,19 @@ class CpuLogTest {
     assertThat(cpuLog.isActive()).isFalse();
     assertThat(output.closed).isTrue();
     assertThat(output.toString().lines().count()).isEqualTo(2);
+    assertThat(completions[0]).isEqualTo(1);
+  }
+
+  @Test
+  void manualStopDoesNotInvokeCompletion() {
+    int[] completions = {0};
+    cpuLog.setCompletionListener(() -> completions[0]++);
+    cpuLog.start(CpuLog.LogType.NORMAL, 0);
+
+    cpuLog.logCurrentInstruction();
+    cpuLog.stop();
+
+    assertThat(completions[0]).isEqualTo(0);
   }
 
   @Test

@@ -38,6 +38,7 @@ class CpuLog {
   private volatile String lastError;
   private volatile Runnable onStart;
   private volatile Runnable onStop;
+  private volatile Runnable onComplete;
   private volatile Instant startTime;
   private volatile Instant endTime;
   private volatile Instant firstLineTime;
@@ -59,6 +60,10 @@ class CpuLog {
   public void setLifecycleListener(Runnable onStart, Runnable onStop) {
     this.onStart = onStart;
     this.onStop = onStop;
+  }
+
+  public void setCompletionListener(Runnable onComplete) {
+    this.onComplete = onComplete;
   }
 
   public synchronized void start(LogType type, int instructionCount) {
@@ -86,10 +91,18 @@ class CpuLog {
   }
 
   public synchronized void stop() {
-    stop(true);
+    stop(true, false);
+  }
+
+  public synchronized void complete() {
+    stop(true, true);
   }
 
   private synchronized void stop(boolean notify) {
+    stop(notify, false);
+  }
+
+  private synchronized void stop(boolean notify, boolean completed) {
     if (output == null) {
       return;
     }
@@ -104,6 +117,9 @@ class CpuLog {
       endTime = clock.instant();
       if (notify && onStop != null) {
         onStop.run();
+      }
+      if (completed && onComplete != null) {
+        onComplete.run();
       }
     }
   }
@@ -193,7 +209,7 @@ class CpuLog {
     if (!unlimited) {
       remaining--;
       if (remaining == 0) {
-        stop();
+        complete();
       }
     }
   }

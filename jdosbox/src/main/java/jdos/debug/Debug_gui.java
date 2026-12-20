@@ -629,6 +629,11 @@ public class Debug_gui {
     cpuLog.setLifecycleListener(
         () -> Debug_gui.DEBUG_ShowMsg("%s\n", cpuLog.formatStartMessage()),
         () -> Debug_gui.DEBUG_ShowMsg("%s\n", cpuLog.formatStopMessage()));
+    cpuLog.setCompletionListener(() -> {
+      Debug.DEBUG_Pause();
+      Debug_gui.DEBUG_ShowMsg(
+          "DEBUG: CPULOG.TXT completed; debugger paused.\n");
+    });
     JComboBox<CpuLog.LogType> typeField =
         new JComboBox<>(CpuLog.LogType.values());
     if (cpuLog.isActive()) {

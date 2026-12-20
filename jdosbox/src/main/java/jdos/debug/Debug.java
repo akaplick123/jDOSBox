@@ -3,8 +3,11 @@ package jdos.debug;
 import java.io.BufferedOutputStream;
 import java.io.DataOutputStream;
 import java.io.FileOutputStream;
+import java.util.HashSet;
+import java.util.Set;
 import jdos.cpu.CPU_Regs;
 import jdos.cpu.Callback;
+import jdos.gui.Main;
 import jdos.misc.setup.Section;
 
 public class Debug {
@@ -193,6 +196,89 @@ public class Debug {
   static public /*Bitu*/ int cycle_count;
   static public /*Bitu*/ int debugCallback;
 
+  private static volatile boolean debuggerPaused;
+  private static volatile boolean debuggerStopped;
+  private static volatile boolean stepRequested;
+  private static volatile boolean singleStepPending;
+  private static volatile boolean hasBreakpoints;
+  private static final Set<Integer> breakpoints = new HashSet<>();
+
+  public static void DEBUG_Pause() {
+    debuggerPaused = true;
+    debuggerStopped = false;
+    stepRequested = false;
+    singleStepPending = false;
+    Debug_gui.DEBUG_UpdateControls();
+  }
+
+  public static void DEBUG_Resume() {
+    stepRequested = false;
+    singleStepPending = false;
+    debuggerPaused = false;
+    debuggerStopped = false;
+    Debug_gui.DEBUG_UpdateControls();
+  }
+
+  public static void DEBUG_Step() {
+    if (!debuggerStopped) {
+      return;
+    }
+    debuggerPaused = true;
+    stepRequested = true;
+    debuggerStopped = false;
+    Debug_gui.DEBUG_UpdateControls();
+  }
+
+  public static boolean DEBUG_ConsumeSingleStep() {
+    if (!singleStepPending) {
+      return false;
+    }
+    singleStepPending = false;
+    debuggerStopped = false;
+    return true;
+  }
+
+  public static boolean DEBUG_IsPaused() {
+    return debuggerStopped;
+  }
+
+  public static boolean DEBUG_IsPauseRequested() {
+    return debuggerPaused;
+  }
+
+  public static boolean DEBUG_ShouldCheck() {
+    return debuggerPaused || hasBreakpoints;
+  }
+
+  public static boolean DEBUG_WaitIfPaused() {
+    boolean waited = false;
+    while (debuggerPaused) {
+      waited = true;
+      if (!debuggerStopped) {
+        debuggerStopped = true;
+        Debug_gui.DEBUG_UpdateControls();
+        Debug_gui.DEBUG_RefreshScreen();
+      }
+      Main.GFX_Events();
+      if (stepRequested) {
+        stepRequested = false;
+        singleStepPending = true;
+        debuggerStopped = false;
+        Debug_gui.DEBUG_UpdateControls();
+        return true;
+      }
+      if (singleStepPending) {
+        return false;
+      }
+      if (!debuggerPaused) {
+        break;
+      }
+      Main.Delay(10);
+    }
+    debuggerStopped = false;
+    return waited;
+  }
+
   static public void DEBUG_HeavyWriteLogInstruction() {
 
   }
@@ -206,7 +292,38 @@ public class Debug {
   }
 
   static public boolean DEBUG_Breakpoint() {
-    return false;
+    int address = CPU_Regs.reg_csPhys.dword + CPU_Regs.reg_eip;
+    synchronized (breakpoints) {
+      return breakpoints.contains(address);
+    }
+  }
+
+  public static boolean DEBUG_ToggleBreakpoint() {
+    return DEBUG_ToggleBreakpointAt(CPU_Regs.reg_csPhys.dword + CPU_Regs.reg_eip);
+  }
+
+  public static boolean DEBUG_ToggleBreakpointAt(int address) {
+    synchronized (breakpoints) {
+      if (breakpoints.remove(address)) {
+        hasBreakpoints = !breakpoints.isEmpty();
+        if (debuggerStopped) {
+          Debug_gui.DEBUG_RefreshCode();
+        }
+        return false;
+      }
+      breakpoints.add(address);
+      hasBreakpoints = true;
+      if (debuggerStopped) {
+        Debug_gui.DEBUG_RefreshCode();
+      }
+      return true;
+    }
+  }
+
+  public static boolean DEBUG_HasBreakpoint(int address) {
+    synchronized (breakpoints) {
+      return breakpoints.contains(address);
+    }
   }
 
   public static Section.SectionFunction DEBUG_Init = new Section.SectionFunction() {
@@ -221,6 +338,14 @@ public class Debug {
 //	PROGRAMS_MakeFile("DEBUG.COM",DEBUG_ProgramStart);
 //	/* Setup callback */
 //	debugCallback=CALLBACK_Allocate();
+      debuggerPaused = false;
+      debuggerStopped = false;
+      stepRequested = false;
+      singleStepPending = false;
+      synchronized (breakpoints) {
+        breakpoints.clear();
+        hasBreakpoints = false;
+      }
       debugCallback = Callback.CALLBACK_Allocate();
 //	CALLBACK_Setup(debugCallback,DEBUG_EnableDebugger,CB_RETF,"debugger");
 //	/* shutdown function */

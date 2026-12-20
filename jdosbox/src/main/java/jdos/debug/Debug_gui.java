@@ -1,9 +1,13 @@
 package jdos.debug;
 
+import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Font;
 import java.awt.GraphicsEnvironment;
+import java.awt.event.InputEvent;
 import java.awt.event.KeyEvent;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.OutputStream;
@@ -12,16 +16,23 @@ import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Locale;
+import javax.swing.JButton;
+import javax.swing.JComponent;
+import javax.swing.JDesktopPane;
 import javax.swing.JFrame;
+import javax.swing.JInternalFrame;
+import javax.swing.JOptionPane;
+import javax.swing.JPanel;
 import javax.swing.JScrollPane;
+import javax.swing.JTextArea;
+import javax.swing.JToolBar;
 import javax.swing.KeyStroke;
-import javax.swing.JTextPane;
 import javax.swing.SwingUtilities;
-import javax.swing.text.BadLocationException;
-import javax.swing.text.SimpleAttributeSet;
-import javax.swing.text.StyleConstants;
-import javax.swing.text.StyledDocument;
 import jdos.Dosbox;
+import jdos.cpu.CPU;
+import jdos.cpu.CPU_Regs;
+import jdos.hardware.Memory;
+import jdos.hardware.RAM;
 import jdos.misc.Log;
 import jdos.misc.LogSeverity;
 import jdos.misc.LogType;
@@ -39,6 +50,21 @@ public class Debug_gui {
   private static final int SCREEN_COLUMNS = 80;
   private static final int OUTPUT_ROW = 32;
   private static final int OUTPUT_ROWS = SCREEN_ROWS - OUTPUT_ROW;
+  private static final int REGISTERS_PANEL = 0;
+  private static final int DATA_PANEL = 1;
+  private static final int CODE_PANEL = 2;
+  private static final int VARIABLES_PANEL = 3;
+  private static final int OUTPUT_PANEL = 4;
+
+  private enum MemoryView {
+    DATA,
+    CODE,
+    STACK,
+    ES_DI,
+    DS_DX,
+    ES_BX,
+    CUSTOM
+  }
 
   static class _LogGroup {
 
@@ -51,9 +77,19 @@ public class Debug_gui {
   private static final char[][] screen = new char[SCREEN_ROWS][SCREEN_COLUMNS];
   private static int logBuffPos;
   private static OutputStream debuglog;
-  private static JFrame frame;
-  private static volatile JTextPane screenArea;
-  private static SimpleAttributeSet barStyle;
+  private static volatile JFrame frame;
+  private static volatile JTextArea[] panelAreas;
+  private static JDesktopPane desktopPane;
+  private static JButton pauseButton;
+  private static JButton runButton;
+  private static JButton stepButton;
+  private static volatile int displayedCodeAddress;
+  private static MemoryView memoryView = MemoryView.DATA;
+  private static int customMemorySegment;
+  private static int customMemoryOffset;
+  private static int memoryOffsetDelta;
+  private static Color debugBackground;
+  private static Color debugForeground;
 
   static {
     for (int row = 0; row < SCREEN_ROWS; row++) {
@@ -123,7 +159,7 @@ public class Debug_gui {
         logBuff.remove(0);
       }
       logBuffPos = logBuff.size();
-      if (screenArea != null) {
+      if (panelAreas != null && Debug.DEBUG_IsPaused()) {
         DEBUG_RefreshPage(0);
       }
     }
@@ -144,10 +180,13 @@ public class Debug_gui {
       } else if (scroll == Integer.MAX_VALUE) {
         logBuffPos = logBuff.size();
       }
+      if (!Debug.DEBUG_IsPaused()) {
+        return;
+      }
       if (SwingUtilities.isEventDispatchThread()) {
-        renderScreen();
+        renderOutput();
       } else {
-        SwingUtilities.invokeLater(Debug_gui::renderScreen);
+        SwingUtilities.invokeLater(Debug_gui::renderOutput);
       }
     }
   }
@@ -196,24 +235,158 @@ public class Debug_gui {
     addText(2, 52, "C  Z  S  O  A  P  D  I  T ");
   }
 
-  private static void DrawBars() {
-    addText(0, 0, "-----(Register Overview                   )-----                                ");
-    addText(5, 0, "-----(Data Overview   Scroll: page up/down)-----                                ");
-    addText(14, 0, "-----(Code Overview   Scroll: up/down     )-----                                ");
-    addText(26, 0, "-----(Variable Overview                   )-----                                ");
-    addText(31, 0, "-----(Output          Scroll: home/end    )-----                                ");
-  }
+  public static void DEBUG_DrawScreen() {
+    if (panelAreas == null || !Debug.DEBUG_IsPaused()) {
+      return;
+    }
 
-  private static void MakeSubWindows() {
-    DrawBars();
-    Draw_RegisterLayout();
+    synchronized (logBuff) {
+      addText(1, 4, hex(CPU_Regs.reg_eax.dword, 8));
+      addText(2, 4, hex(CPU_Regs.reg_ebx.dword, 8));
+      addText(3, 4, hex(CPU_Regs.reg_ecx.dword, 8));
+      addText(4, 4, hex(CPU_Regs.reg_edx.dword, 8));
+      addText(1, 18, hex(CPU_Regs.reg_esi.dword, 8));
+      addText(2, 18, hex(CPU_Regs.reg_edi.dword, 8));
+      addText(3, 18, hex(CPU_Regs.reg_ebp.dword, 8));
+      addText(4, 18, hex(CPU_Regs.reg_esp.dword, 8));
+
+      addText(1, 31, hex(CPU_Regs.reg_dsVal.dword, 4));
+      addText(1, 41, hex(CPU_Regs.reg_esVal.dword, 4));
+      addText(1, 51, hex(CPU_Regs.reg_fsVal.dword, 4));
+      addText(1, 61, hex(CPU_Regs.reg_gsVal.dword, 4));
+      addText(1, 71, hex(CPU_Regs.reg_ssVal.dword, 4));
+      addText(2, 31, hex(CPU_Regs.reg_csVal.dword, 4));
+      addText(2, 42, hex(CPU_Regs.reg_eip, 8));
+
+      int[] flagMasks = {CPU_Regs.CF, CPU_Regs.ZF, CPU_Regs.SF, CPU_Regs.OF, CPU_Regs.AF,
+          CPU_Regs.PF, CPU_Regs.DF, CPU_Regs.IF, CPU_Regs.TF};
+      for (int i = 0; i < flagMasks.length; i++) {
+        addText(2, 53 + i * 3, (CPU_Regs.flags & flagMasks[i]) == 0 ? "0" : "1");
+      }
+      addText(3, 72, Integer.toHexString((CPU_Regs.flags & CPU_Regs.IOPL) >>> 12));
+      addText(4, 60, Integer.toUnsignedString(Debug.cycle_count));
+      clearRow(27);
+      addText(27, 0, "No debugger variables are registered.");
+
+      drawCode();
+      drawData();
+    }
     renderScreen();
   }
 
+  private static void drawCode() {
+    displayedCodeAddress = CPU_Regs.reg_csPhys.dword + CPU_Regs.reg_eip;
+    for (int line = 0; line < 10; line++) {
+      int row = 15 + line;
+      clearRow(row);
+      long offset = Integer.toUnsignedLong(CPU_Regs.reg_eip) + line * 8L;
+      int address = CPU_Regs.reg_csPhys.dword + (int) offset;
+      StringBuilder text = new StringBuilder();
+      text.append(String.format(Locale.ROOT, "%04X:%08X  ",
+          CPU_Regs.reg_csVal.dword & 0xFFFF, (int) offset));
+      for (int i = 0; i < 8; i++) {
+        text.append(readByte(address + i)).append(' ');
+      }
+      String prefix = Debug.DEBUG_HasBreakpoint(address) ? "*" : line == 0 ? ">" : " ";
+      addText(row, 0, prefix + text);
+    }
+  }
+
+  private static void drawData() {
+    int start;
+    switch (memoryView) {
+      case CODE:
+        start = CPU_Regs.reg_csPhys.dword + CPU_Regs.reg_eip;
+        break;
+      case STACK:
+        int stackOffset = getMemoryRegisterOffset(CPU_Regs.reg_esp.dword);
+        start = CPU_Regs.reg_ssPhys.dword + stackOffset;
+        break;
+      case ES_DI:
+        int diOffset = getMemoryRegisterOffset(CPU_Regs.reg_edi.dword);
+        start = CPU_Regs.reg_esPhys.dword + diOffset;
+        break;
+      case DS_DX:
+        int dxOffset = getMemoryRegisterOffset(CPU_Regs.reg_edx.dword);
+        start = CPU_Regs.reg_dsPhys.dword + dxOffset;
+        break;
+      case ES_BX:
+        int bxOffset = getMemoryRegisterOffset(CPU_Regs.reg_ebx.dword);
+        start = CPU_Regs.reg_esPhys.dword + bxOffset;
+        break;
+      case CUSTOM:
+        start = resolveMemoryAddress(customMemorySegment, customMemoryOffset);
+        break;
+      default:
+        int siOffset = getMemoryRegisterOffset(CPU_Regs.reg_esi.dword);
+        start = CPU_Regs.reg_dsPhys.dword + siOffset;
+        break;
+    }
+    start += memoryOffsetDelta;
+    for (int line = 0; line < 8; line++) {
+      int row = 6 + line;
+      clearRow(row);
+      StringBuilder text = new StringBuilder();
+      text.append(String.format(Locale.ROOT, "%08X  ", start + line * 16));
+      StringBuilder chars = new StringBuilder();
+      for (int i = 0; i < 16; i++) {
+        String value = readByte(start + line * 16 + i);
+        text.append(value).append(' ');
+        int byteValue = "??".equals(value) ? 0 : Integer.parseInt(value, 16);
+        chars.append(byteValue >= 32 && byteValue < 127 ? (char) byteValue : '.');
+      }
+      addText(row, 0, text.append("| ").append(chars).toString());
+    }
+  }
+
+  private static String readByte(int address) {
+    if (RAM.direct == null) {
+      return "??";
+    }
+    try {
+      return String.format(Locale.ROOT, "%02X", Memory.mem_readb(address) & 0xFF);
+    } catch (IndexOutOfBoundsException e) {
+      return "??";
+    }
+  }
+
+  private static int resolveMemoryAddress(int segment, int offset) {
+    if (segment == (CPU_Regs.reg_csVal.dword & 0xFFFF)) {
+      return CPU_Regs.reg_csPhys.dword + offset;
+    }
+    if (CPU.cpu != null && CPU.cpu.pmode && (CPU_Regs.flags & CPU_Regs.VM) == 0) {
+      CPU.Descriptor descriptor = new CPU.Descriptor();
+      if (CPU.cpu.gdt.GetDescriptor(segment, descriptor)) {
+        return descriptor.GetBase() + offset;
+      }
+    }
+    return (segment << 4) + offset;
+  }
+
+  private static int getMemoryRegisterOffset(int value) {
+    if (CPU.cpu != null && CPU.cpu.pmode && (CPU_Regs.flags & CPU_Regs.VM) == 0) {
+      return value;
+    }
+    return value & 0xFFFF;
+  }
+
+  private static String hex(int value, int width) {
+    return String.format(Locale.ROOT, "%0" + width + "X", value);
+  }
+
+  private static void clearRow(int row) {
+    for (int column = 0; column < SCREEN_COLUMNS; column++) {
+      screen[row][column] = ' ';
+    }
+  }
+
+  private static void MakeSubWindows() {
+    Draw_RegisterLayout();
+  }
+
   private static void MakePairs() {
-    barStyle = new SimpleAttributeSet();
-    StyleConstants.setForeground(barStyle, Color.BLACK);
-    StyleConstants.setBackground(barStyle, Color.CYAN);
+    debugBackground = new Color(30, 34, 42);
+    debugForeground = new Color(220, 225, 232);
   }
 
   public static void LOG_StartUp() {
@@ -264,7 +437,6 @@ public class Debug_gui {
   }
 
   public static void DBGUI_StartUp() {
-    Log.setCallback(Debug_gui::LOG);
     Debug.cycle_count = 0;
     MakePairs();
     MakeSubWindows();
@@ -272,24 +444,74 @@ public class Debug_gui {
     if (GraphicsEnvironment.isHeadless()) {
       return;
     }
+    Log.setCallback(Debug_gui::LOG);
     Runnable createWindow = () -> {
       if (frame == null) {
         frame = new JFrame("DOSBox Debugger");
-        screenArea = new JTextPane();
-        screenArea.setEditable(false);
-        screenArea.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 12));
+        frame.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+        JToolBar controls = new JToolBar();
+        controls.setFloatable(false);
+        pauseButton = new JButton("Pause");
+        pauseButton.addActionListener(event -> {
+          Debug.DEBUG_Pause();
+          updateDebuggerControls();
+        });
+        runButton = new JButton("Run");
+        runButton.addActionListener(event -> {
+          Debug.DEBUG_Resume();
+          updateDebuggerControls();
+        });
+        stepButton = new JButton("Step");
+        stepButton.addActionListener(event -> {
+          Debug.DEBUG_Step();
+          updateDebuggerControls();
+        });
+        JButton breakpointButton = new JButton("Toggle breakpoint");
+        breakpointButton.addActionListener(
+            event -> Debug.DEBUG_ToggleBreakpointAt(displayedCodeAddress));
+        controls.add(pauseButton);
+        controls.add(runButton);
+        controls.add(stepButton);
+        controls.add(breakpointButton);
+        frame.add(controls, BorderLayout.NORTH);
+
+        desktopPane = new JDesktopPane();
+        desktopPane.setBackground(new Color(38, 42, 50));
+        panelAreas = new JTextArea[5];
+        panelAreas[REGISTERS_PANEL] =
+            createPanel("Registers", 0, 0, 900, 145, "Pause DOSBox to inspect registers.");
+        panelAreas[VARIABLES_PANEL] =
+            createPanel("Variables", 900, 0, 280, 145, "No debugger variables.");
+        panelAreas[DATA_PANEL] =
+            createMemoryPanel(0, 145, 650, 270, "Pause DOSBox to inspect memory.");
+        panelAreas[CODE_PANEL] =
+            createPanel("Code bytes", 650, 145, 530, 270, "Pause DOSBox to inspect code.");
+        panelAreas[OUTPUT_PANEL] =
+            createPanel("Log output", 0, 425, 1180, 400, "Log output appears while paused.");
         bindScrollKey(KeyEvent.VK_UP, -1);
         bindScrollKey(KeyEvent.VK_DOWN, 1);
         bindScrollKey(KeyEvent.VK_PAGE_UP, -OUTPUT_ROWS);
         bindScrollKey(KeyEvent.VK_PAGE_DOWN, OUTPUT_ROWS);
         bindScrollKey(KeyEvent.VK_HOME, Integer.MIN_VALUE);
         bindScrollKey(KeyEvent.VK_END, Integer.MAX_VALUE);
-        frame.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
-        frame.setContentPane(new JScrollPane(screenArea));
-        frame.setSize(1100, 900);
+        frame.add(desktopPane, BorderLayout.CENTER);
+        frame.addWindowListener(new WindowAdapter() {
+          public void windowClosed(WindowEvent event) {
+            frame = null;
+            panelAreas = null;
+            desktopPane = null;
+            pauseButton = null;
+            runButton = null;
+            stepButton = null;
+            Log.resetCallback();
+            Debug.DEBUG_Resume();
+          }
+        });
+        frame.setSize(1220, 900);
         frame.setLocationByPlatform(true);
       }
-      renderScreen();
+      updateDebuggerControls();
+      DEBUG_RefreshScreen();
       frame.setVisible(true);
     };
     if (SwingUtilities.isEventDispatchThread()) {
@@ -303,6 +525,221 @@ public class Debug_gui {
     DBGUI_StartUp();
   }
 
+  private static JTextArea createPanel(String title, int x, int y, int width, int height,
+      String initialText) {
+    JTextArea area = createTextArea(initialText);
+    JInternalFrame internalFrame = new JInternalFrame(title, true, true, true, true);
+    internalFrame.setContentPane(new JScrollPane(area));
+    internalFrame.setBounds(x, y, width, height);
+    internalFrame.setVisible(true);
+    desktopPane.add(internalFrame);
+    return area;
+  }
+
+  private static JTextArea createMemoryPanel(int x, int y, int width, int height,
+      String initialText) {
+    JTextArea area = createTextArea(initialText);
+    JToolBar quickJumps = new JToolBar();
+    quickJumps.setFloatable(false);
+    JButton codeButton = new JButton("Code");
+    codeButton.setToolTipText("Show memory at CS:EIP");
+    codeButton.addActionListener(event -> setMemoryView(MemoryView.CODE));
+    JButton stackButton = new JButton("Stack pointer");
+    stackButton.setToolTipText("Show memory at SS:SP");
+    stackButton.addActionListener(event -> setMemoryView(MemoryView.STACK));
+    JButton dataButton = new JButton("DS:SI");
+    dataButton.setToolTipText("Jump to DS:SI (Alt+D)");
+    dataButton.addActionListener(event -> setMemoryView(MemoryView.DATA));
+    JButton extraDataButton = new JButton("ES:DI");
+    extraDataButton.setToolTipText("Jump to ES:DI (Alt+E)");
+    extraDataButton.addActionListener(event -> setMemoryView(MemoryView.ES_DI));
+    JButton dxButton = new JButton("DS:DX");
+    dxButton.setToolTipText("Jump to DS:DX (Alt+X)");
+    dxButton.addActionListener(event -> setMemoryView(MemoryView.DS_DX));
+    JButton bxButton = new JButton("ES:BX");
+    bxButton.setToolTipText("Jump to ES:BX (Alt+B)");
+    bxButton.addActionListener(event -> setMemoryView(MemoryView.ES_BX));
+    quickJumps.add(codeButton);
+    quickJumps.add(stackButton);
+    quickJumps.add(dataButton);
+    quickJumps.add(extraDataButton);
+    quickJumps.add(dxButton);
+    quickJumps.add(bxButton);
+
+    JToolBar addressControls = new JToolBar();
+    addressControls.setFloatable(false);
+    JButton previousButton = new JButton("-16");
+    previousButton.setToolTipText("Move back 16 bytes (Page Up)");
+    previousButton.addActionListener(event -> adjustMemoryOffset(-16));
+    JButton nextButton = new JButton("+16");
+    nextButton.setToolTipText("Move forward 16 bytes (Page Down)");
+    nextButton.addActionListener(event -> adjustMemoryOffset(16));
+    JButton goToButton = new JButton("Go to...");
+    goToButton.addActionListener(event -> promptMemoryAddress());
+    addressControls.add(previousButton);
+    addressControls.add(nextButton);
+    addressControls.add(goToButton);
+
+    JPanel content = new JPanel(new BorderLayout());
+    JPanel controls = new JPanel(new BorderLayout());
+    controls.add(quickJumps, BorderLayout.NORTH);
+    controls.add(addressControls, BorderLayout.SOUTH);
+    content.add(controls, BorderLayout.NORTH);
+    content.add(new JScrollPane(area), BorderLayout.CENTER);
+    bindMemoryShortcut(content, area, KeyEvent.VK_D, "memory-ds-si",
+        () -> setMemoryView(MemoryView.DATA));
+    bindMemoryShortcut(content, area, KeyEvent.VK_E, "memory-es-di",
+        () -> setMemoryView(MemoryView.ES_DI));
+    bindMemoryShortcut(content, area, KeyEvent.VK_X, "memory-ds-dx",
+        () -> setMemoryView(MemoryView.DS_DX));
+    bindMemoryShortcut(content, area, KeyEvent.VK_B, "memory-es-bx",
+        () -> setMemoryView(MemoryView.ES_BX));
+    bindMemoryShortcut(content, area, KeyEvent.VK_S, "memory-ss-sp",
+        () -> setMemoryView(MemoryView.STACK));
+    bindMemoryShortcut(content, area, KeyEvent.VK_PAGE_UP, "memory-previous",
+        () -> adjustMemoryOffset(-16));
+    bindMemoryShortcut(content, area, KeyEvent.VK_PAGE_DOWN, "memory-next",
+        () -> adjustMemoryOffset(16));
+
+    JInternalFrame internalFrame = new JInternalFrame("Memory", true, true, true, true);
+    internalFrame.setContentPane(content);
+    internalFrame.setBounds(x, y, width, height);
+    internalFrame.setVisible(true);
+    desktopPane.add(internalFrame);
+    return area;
+  }
+
+  private static JTextArea createTextArea(String initialText) {
+    JTextArea area = new JTextArea(initialText);
+    area.setEditable(false);
+    area.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 13));
+    area.setBackground(debugBackground);
+    area.setForeground(debugForeground);
+    area.setCaretColor(debugForeground);
+    area.setLineWrap(false);
+    return area;
+  }
+
+  private static void promptMemoryAddress() {
+    String input = JOptionPane.showInputDialog(frame,
+        "Enter a real-mode segment:offset address in hex (for example 1234:00AB):",
+        "0000:0000");
+    if (input == null) {
+      return;
+    }
+    String[] parts = input.trim().split(":", -1);
+    if (parts.length != 2 || !parts[0].matches("(?i)[0-9a-f]{1,4}")
+        || !parts[1].matches("(?i)[0-9a-f]{1,4}")) {
+      JOptionPane.showMessageDialog(frame,
+          "Enter an address as segment:offset using up to four hexadecimal digits per value.",
+          "Invalid memory address", JOptionPane.ERROR_MESSAGE);
+      return;
+    }
+    int segment = Integer.parseInt(parts[0], 16);
+    int offset = Integer.parseInt(parts[1], 16);
+    customMemorySegment = segment;
+    customMemoryOffset = offset;
+    setMemoryView(MemoryView.CUSTOM);
+  }
+
+  private static void bindMemoryShortcut(JPanel content, JTextArea area, int keyCode,
+      String actionName, Runnable action) {
+    int modifiers = keyCode == KeyEvent.VK_PAGE_UP || keyCode == KeyEvent.VK_PAGE_DOWN
+        ? 0 : InputEvent.ALT_DOWN_MASK;
+    KeyStroke keyStroke = KeyStroke.getKeyStroke(keyCode, modifiers);
+    content.getInputMap(JComponent.WHEN_ANCESTOR_OF_FOCUSED_COMPONENT)
+        .put(keyStroke, actionName);
+    area.getInputMap(JComponent.WHEN_FOCUSED).put(keyStroke, actionName);
+    javax.swing.AbstractAction shortcut = new javax.swing.AbstractAction() {
+      public void actionPerformed(java.awt.event.ActionEvent event) {
+        action.run();
+      }
+    };
+    content.getActionMap().put(actionName, shortcut);
+    area.getActionMap().put(actionName, shortcut);
+  }
+
+  private static void setMemoryView(MemoryView view) {
+    memoryView = view;
+    memoryOffsetDelta = 0;
+    refreshMemoryPanel();
+  }
+
+  private static void adjustMemoryOffset(int delta) {
+    memoryOffsetDelta += delta;
+    refreshMemoryPanel();
+  }
+
+  private static void refreshMemoryPanel() {
+    if (Debug.DEBUG_IsPaused()) {
+      Runnable refresh = () -> {
+        if (panelAreas != null && Debug.DEBUG_IsPaused()) {
+          synchronized (logBuff) {
+            drawData();
+            updatePanel(DATA_PANEL, screen, 5, 14);
+          }
+        }
+      };
+      if (SwingUtilities.isEventDispatchThread()) {
+        refresh.run();
+      } else {
+        SwingUtilities.invokeLater(refresh);
+      }
+    }
+  }
+
+  private static void updateDebuggerControls() {
+    boolean pauseRequested = Debug.DEBUG_IsPauseRequested();
+    boolean paused = Debug.DEBUG_IsPaused();
+    if (pauseButton != null) {
+      pauseButton.setEnabled(!pauseRequested);
+    }
+    if (runButton != null) {
+      runButton.setEnabled(pauseRequested);
+    }
+    if (stepButton != null) {
+      stepButton.setEnabled(paused);
+    }
+  }
+
+  public static void DEBUG_UpdateControls() {
+    Runnable update = Debug_gui::updateDebuggerControls;
+    if (SwingUtilities.isEventDispatchThread()) {
+      update.run();
+    } else {
+      SwingUtilities.invokeLater(update);
+    }
+  }
+
+  public static void DEBUG_RefreshScreen() {
+    Runnable refresh = () -> {
+      if (Debug.DEBUG_IsPaused()) {
+        DEBUG_DrawScreen();
+      }
+    };
+    if (SwingUtilities.isEventDispatchThread()) {
+      refresh.run();
+    } else {
+      SwingUtilities.invokeLater(refresh);
+    }
+  }
+
+  public static void DEBUG_RefreshCode() {
+    Runnable refresh = () -> {
+      if (panelAreas != null && Debug.DEBUG_IsPaused()) {
+        synchronized (logBuff) {
+          drawCode();
+          updatePanel(CODE_PANEL, screen, 14, 26);
+        }
+      }
+    };
+    if (SwingUtilities.isEventDispatchThread()) {
+      refresh.run();
+    } else {
+      SwingUtilities.invokeLater(refresh);
+    }
+  }
+
   private static void addText(int row, int column, String text) {
     for (int i = 0; i < text.length() && column + i < SCREEN_COLUMNS; i++) {
       screen[row][column + i] = text.charAt(i);
@@ -310,72 +747,92 @@ public class Debug_gui {
   }
 
   private static void renderScreen() {
-    if (screenArea == null) {
+    if (panelAreas == null || !Debug.DEBUG_IsPaused()) {
       return;
     }
     synchronized (logBuff) {
-      char[][] displayed = new char[SCREEN_ROWS][SCREEN_COLUMNS];
-      for (int row = 0; row < SCREEN_ROWS; row++) {
-        System.arraycopy(screen[row], 0, displayed[row], 0, SCREEN_COLUMNS);
-      }
+      char[][] displayed = displayedRows();
+      updatePanel(REGISTERS_PANEL, displayed, 0, 5);
+      updatePanel(DATA_PANEL, displayed, 5, 14);
+      updatePanel(CODE_PANEL, displayed, 14, 26);
+      updatePanel(VARIABLES_PANEL, displayed, 26, 31);
+      updatePanel(OUTPUT_PANEL, displayed, 31, SCREEN_ROWS);
+    }
+  }
 
-      List<String> lines = new ArrayList<>();
-      for (int i = 0; i < logBuffPos; i++) {
-        String[] messageLines = logBuff.get(i).split("\\n", -1);
-        for (int lineIndex = 0; lineIndex < messageLines.length; lineIndex++) {
-          String line = messageLines[lineIndex];
-          if (lineIndex == messageLines.length - 1 && line.isEmpty()) {
-            continue;
-          }
-          if (line.isEmpty()) {
-            lines.add("");
-          } else {
-            for (int start = 0; start < line.length(); start += SCREEN_COLUMNS) {
-              lines.add(line.substring(start, Math.min(start + SCREEN_COLUMNS, line.length())));
-            }
-          }
-        }
-      }
-      int start = Math.max(0, lines.size() - OUTPUT_ROWS);
-      for (int i = start; i < lines.size(); i++) {
-        String line = lines.get(i);
-        int row = OUTPUT_ROW + i - start;
-        for (int column = 0; column < line.length(); column++) {
-          displayed[row][column] = line.charAt(column);
-        }
-      }
+  private static void renderOutput() {
+    if (panelAreas == null || !Debug.DEBUG_IsPaused()) {
+      return;
+    }
+    synchronized (logBuff) {
+      char[][] displayed = displayedRows();
+      updatePanel(OUTPUT_PANEL, displayed, 31, SCREEN_ROWS);
+    }
+  }
 
-      StyledDocument document = screenArea.getStyledDocument();
-      try {
-        document.remove(0, document.getLength());
-        for (int row = 0; row < SCREEN_ROWS; row++) {
-          document.insertString(document.getLength(), new String(displayed[row]) + "\n", null);
+  private static char[][] displayedRows() {
+    char[][] displayed = new char[SCREEN_ROWS][SCREEN_COLUMNS];
+    for (int row = 0; row < SCREEN_ROWS; row++) {
+      System.arraycopy(screen[row], 0, displayed[row], 0, SCREEN_COLUMNS);
+    }
+
+    List<String> lines = new ArrayList<>();
+    for (int i = 0; i < logBuffPos; i++) {
+      String[] messageLines = logBuff.get(i).split("\\n", -1);
+      for (int lineIndex = 0; lineIndex < messageLines.length; lineIndex++) {
+        String line = messageLines[lineIndex];
+        if (lineIndex == messageLines.length - 1 && line.isEmpty()) {
+          continue;
         }
-        if (barStyle != null) {
-          applyBarStyle(document, 0);
-          applyBarStyle(document, 5);
-          applyBarStyle(document, 14);
-          applyBarStyle(document, 26);
-          applyBarStyle(document, 31);
+        if (line.isEmpty()) {
+          lines.add("");
+        } else {
+          for (int start = 0; start < line.length(); start += SCREEN_COLUMNS) {
+            lines.add(line.substring(start, Math.min(start + SCREEN_COLUMNS, line.length())));
+          }
         }
-      } catch (BadLocationException e) {
-        throw new IllegalStateException("Unable to render debugger screen", e);
       }
     }
+    int start = Math.max(0, lines.size() - OUTPUT_ROWS);
+    for (int i = start; i < lines.size(); i++) {
+      String line = lines.get(i);
+      int row = OUTPUT_ROW + i - start;
+      for (int column = 0; column < line.length(); column++) {
+        displayed[row][column] = line.charAt(column);
+      }
+    }
+    return displayed;
+  }
+
+  private static void updatePanel(int panel, char[][] rows, int firstRow, int endRow) {
+    StringBuilder text = new StringBuilder((endRow - firstRow) * (SCREEN_COLUMNS + 1));
+    for (int row = firstRow; row < endRow; row++) {
+      int endColumn = SCREEN_COLUMNS;
+      while (endColumn > 0 && rows[row][endColumn - 1] == ' ') {
+        endColumn--;
+      }
+      text.append(rows[row], 0, endColumn);
+      if (row + 1 < endRow) {
+        text.append('\n');
+      }
+    }
+    JTextArea area = panelAreas[panel];
+    String content = text.toString();
+    if (content.equals(area.getText())) {
+      return;
+    }
+    area.setText(content);
+    area.setCaretPosition(0);
   }
 
   private static void bindScrollKey(int keyCode, int scroll) {
     String actionName = "scroll-" + keyCode;
-    screenArea.getInputMap().put(KeyStroke.getKeyStroke(keyCode, 0), actionName);
-    screenArea.getActionMap().put(actionName, new javax.swing.AbstractAction() {
+    JTextArea outputArea = panelAreas[OUTPUT_PANEL];
+    outputArea.getInputMap().put(KeyStroke.getKeyStroke(keyCode, 0), actionName);
+    outputArea.getActionMap().put(actionName, new javax.swing.AbstractAction() {
       public void actionPerformed(java.awt.event.ActionEvent event) {
         DEBUG_RefreshPage(scroll);
       }
     });
-  }
-
-  private static void applyBarStyle(StyledDocument document, int row) throws BadLocationException {
-    int offset = row * (SCREEN_COLUMNS + 1);
-    document.setCharacterAttributes(offset, SCREEN_COLUMNS, barStyle, false);
   }
 }

@@ -111,6 +111,11 @@ gradle-app.setting
 
 **/build/
 
+# C++ source code files from original DosBox project
+*.cpp
+*.h
+*.am
+
 # Common working directory
 run/
 .dosbox

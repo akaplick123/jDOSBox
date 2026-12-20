@@ -6,6 +6,7 @@ import jdos.Dosbox;
 import jdos.cpu.CPU;
 import jdos.cpu.core_dynamic.Compiler;
 import jdos.cpu.core_dynamic.Loader;
+import jdos.debug.Debug;
 import jdos.dos.Dos_execute;
 import jdos.dos.Dos_programs;
 import jdos.debug.Debug_gui;
@@ -269,6 +270,15 @@ public class MainBase {
     }
   };
 
+  private static final Mapper.MAPPER_Handler ActivateDebugger = new Mapper.MAPPER_Handler() {
+    public void call(boolean pressed) {
+      if (pressed) {
+        Debug_gui.DEBUG_SetupConsole();
+        Debug.DEBUG_Pause();
+      }
+    }
+  };
+
   static final class PRIORITY_LEVELS {
 
     static public final int PRIORITY_LEVEL_PAUSE = 0;
@@ -347,7 +357,8 @@ public class MainBase {
       JavaMapper.MAPPER_AddHandler(SwitchFullScreen, Mapper.MapKeys.MK_return, Mapper.MMOD2,
           "fullscr", "Fullscreen");
       if (Config.C_DEBUG) {
-        /* Pause binds with activate-debugger */
+        JavaMapper.MAPPER_AddHandler(ActivateDebugger, Mapper.MapKeys.MK_pause, Mapper.MMOD2,
+            "debugger", "Debugger");
       } else {
         JavaMapper.MAPPER_AddHandler(PauseDOSBox, Mapper.MapKeys.MK_pause, Mapper.MMOD2, "pause",
             "Pause");

@@ -106,7 +106,24 @@ public class Dosbox {
       /*Bits*/
       int ret;
       while (true) {
+        if (Config.C_DEBUG && Debug.DEBUG_ShouldCheck()) {
+          if (Debug.DEBUG_Breakpoint()) {
+            Debug.DEBUG_Pause();
+          }
+          if (Debug.DEBUG_WaitIfPaused()) {
+            ticksLast = Main.GetTicks();
+            ticksAdded = 0;
+            ticksDone = 0;
+            ticksScheduled = 0;
+          }
+        }
         if (Pic.PIC_RunQueue()) {
+          if (Config.C_DEBUG && Debug.DEBUG_ConsumeSingleStep()) {
+            if (CPU.CPU_Cycles > 1) {
+              CPU.CPU_CycleLeft += CPU.CPU_Cycles - 1;
+            }
+            CPU.CPU_Cycles = 1;
+          }
           ret = CPU.cpudecoder.call();
           if (ret < 0) {
             return 1;

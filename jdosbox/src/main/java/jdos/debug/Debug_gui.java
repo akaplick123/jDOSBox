@@ -165,7 +165,7 @@ public class Debug_gui {
         logBuff.removeFirst();
       }
       logBuffPos = logBuff.size();
-      if (panelAreas != null && Debug.DEBUG_IsPaused()) {
+      if (panelAreas != null) {
         DEBUG_RefreshPage(0);
       }
     }
@@ -185,9 +185,6 @@ public class Debug_gui {
         logBuffPos = 0;
       } else if (scroll == Integer.MAX_VALUE) {
         logBuffPos = logBuff.size();
-      }
-      if (!Debug.DEBUG_IsPaused()) {
-        return;
       }
       if (SwingUtilities.isEventDispatchThread()) {
         renderOutput();
@@ -470,10 +467,13 @@ public class Debug_gui {
         });
         JButton breakpointButton = new JButton("Breakpoints...");
         breakpointButton.addActionListener(event -> showBreakpointsDialog());
+        JButton cpuLogButton = new JButton("CPU Log...");
+        cpuLogButton.addActionListener(event -> showCpuLogDialog());
         controls.add(pauseButton);
         controls.add(runButton);
         controls.add(stepButton);
         controls.add(breakpointButton);
+        controls.add(cpuLogButton);
         frame.add(controls, BorderLayout.NORTH);
 
         desktopPane = new JDesktopPane();
@@ -504,6 +504,7 @@ public class Debug_gui {
             pauseButton = null;
             runButton = null;
             stepButton = null;
+            CpuLog.getInstance().stop();
             Log.resetCallback();
             Debug.DEBUG_Resume();
           }
@@ -619,6 +620,82 @@ public class Debug_gui {
     area.setCaretColor(debugForeground);
     area.setLineWrap(false);
     return area;
+  }
+
+  private static void showCpuLogDialog() {
+    JDialog dialog = new JDialog(frame, "CPU Log", true);
+
+    CpuLog cpuLog = CpuLog.getInstance();
+    cpuLog.setLifecycleListener(
+        () -> Debug_gui.DEBUG_ShowMsg("%s\n", cpuLog.formatStartMessage()),
+        () -> Debug_gui.DEBUG_ShowMsg("%s\n", cpuLog.formatStopMessage()));
+    JComboBox<CpuLog.LogType> typeField =
+        new JComboBox<>(CpuLog.LogType.values());
+    if (cpuLog.isActive()) {
+      typeField.setSelectedItem(cpuLog.getLogType());
+    }
+    JTextField countField = new JTextField("20000");
+
+    JButton startButton = new JButton(
+        cpuLog.isActive() ? "Restart" : "Start");
+    startButton.addActionListener(event -> {
+      int count;
+      try {
+        count = Integer.parseInt(countField.getText().trim());
+        if (count < 0) {
+          throw new NumberFormatException();
+        }
+      } catch (NumberFormatException e) {
+        JOptionPane.showMessageDialog(dialog,
+            "Enter a non-negative instruction count; use 0 for unlimited.",
+            "Invalid instruction count", JOptionPane.ERROR_MESSAGE);
+        return;
+      }
+      CpuLog.LogType type = (CpuLog.LogType) typeField.getSelectedItem();
+      cpuLog.start(type, count);
+      if (cpuLog.getLastError() != null) {
+        JOptionPane.showMessageDialog(dialog,
+            "CPULOG.TXT could not be created: " + cpuLog.getLastError(),
+            "CPU log error", JOptionPane.ERROR_MESSAGE);
+        return;
+      }
+      if (!cpuLog.isActive()) {
+        return;
+      }
+      dialog.dispose();
+    });
+
+    JButton stopButton = new JButton("Stop");
+    stopButton.setEnabled(cpuLog.isActive());
+    stopButton.addActionListener(event -> {
+      cpuLog.stop();
+      dialog.dispose();
+    });
+
+    JButton closeButton = new JButton("Close");
+    closeButton.addActionListener(event -> dialog.dispose());
+
+    JPanel content = new JPanel(new BorderLayout(8, 8));
+    content.setBorder(javax.swing.BorderFactory.createEmptyBorder(10, 10, 10, 10));
+
+    JPanel fields = new JPanel(new GridLayout(2, 2, 8, 8));
+    fields.add(new javax.swing.JLabel("Log type"));
+    fields.add(typeField);
+    fields.add(new javax.swing.JLabel("Instruction count (0 = unlimited)"));
+    fields.add(countField);
+    content.add(fields, BorderLayout.CENTER);
+
+    JPanel buttons = new JPanel(new GridLayout(1, 3, 8, 8));
+    buttons.add(startButton);
+    buttons.add(stopButton);
+    buttons.add(closeButton);
+    content.add(buttons, BorderLayout.SOUTH);
+
+    dialog.setContentPane(content);
+    dialog.setSize(500, 180);
+    dialog.setMinimumSize(new java.awt.Dimension(500, 180));
+    dialog.setLocationRelativeTo(frame);
+    dialog.setVisible(true);
   }
 
   private static void showBreakpointsDialog() {
@@ -889,7 +966,7 @@ public class Debug_gui {
   }
 
   private static void renderOutput() {
-    if (panelAreas == null || !Debug.DEBUG_IsPaused()) {
+    if (panelAreas == null) {
       return;
     }
     synchronized (logBuff) {

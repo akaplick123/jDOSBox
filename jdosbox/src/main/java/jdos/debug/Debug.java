@@ -225,7 +225,6 @@ public class Debug {
   }
 
   static public void DEBUG_HeavyWriteLogInstruction() {
-
   }
 
   static public boolean DEBUG_IntBreakpoint(/*Bit8u*/int intNum) {
@@ -233,7 +232,8 @@ public class Debug {
   }
 
   static public boolean DEBUG_HeavyIsBreakpoint() {
-    return false;
+    CpuLog.getInstance().logCurrentInstruction();
+    return DEBUG_Breakpoint();
   }
 
   static public boolean DEBUG_Breakpoint() {
@@ -416,6 +416,7 @@ public class Debug {
 
   public static Section.SectionFunction DEBUG_Init = new Section.SectionFunction() {
     public void call(Section section) {
+      CpuLog.getInstance().stop();
       debuggerPaused = false;
       debuggerStopped = false;
       stepRequested = false;

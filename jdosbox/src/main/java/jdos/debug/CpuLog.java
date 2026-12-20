@@ -1,0 +1,254 @@
+package jdos.debug;
+
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
+import java.time.Instant;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
+import java.util.Locale;
+import jdos.cpu.CPU_Regs;
+import jdos.hardware.Memory;
+
+class CpuLog {
+  public enum LogType {
+    SHORT,
+    NORMAL,
+    LONG,
+    COVERAGE
+  }
+
+  public static final String FILE_NAME = "CPULOG.TXT";
+
+  private static final CpuLog INSTANCE = new CpuLog();
+
+  private volatile LogType logType = LogType.NORMAL;
+  private volatile int remaining;
+  private volatile boolean unlimited;
+  private volatile OutputStream output;
+  private volatile String lastError;
+  private volatile Runnable onStart;
+  private volatile Runnable onStop;
+  private volatile Instant startTime;
+  private volatile Instant endTime;
+  private volatile long endNanoTime;
+  private volatile long firstLineNanoTime;
+
+  private static final DateTimeFormatter TIME_FORMAT =
+      DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSS");
+
+  private CpuLog() {}
+
+  public static CpuLog getInstance() {
+    return INSTANCE;
+  }
+
+  public void setLifecycleListener(Runnable onStart, Runnable onStop) {
+    this.onStart = onStart;
+    this.onStop = onStop;
+  }
+
+  public synchronized void start(LogType type, int instructionCount) {
+    stop(false);
+    if (instructionCount < 0) {
+      throw new IllegalArgumentException("Instruction count cannot be negative");
+    }
+
+    lastError = null;
+    try {
+      output = new FileOutputStream(FILE_NAME);
+      logType = type;
+      unlimited = instructionCount == 0;
+      remaining = instructionCount;
+      startTime = Instant.now();
+      endTime = null;
+      endNanoTime = 0;
+      firstLineNanoTime = 0;
+      if (onStart != null) {
+        onStart.run();
+      }
+    } catch (IOException e) {
+      output = null;
+      lastError = e.getMessage();
+    }
+  }
+
+  public synchronized void stop() {
+    stop(true);
+  }
+
+  private synchronized void stop(boolean notify) {
+    if (output == null) {
+      return;
+    }
+    try {
+      output.close();
+    } catch (IOException e) {
+      lastError = e.getMessage();
+    } finally {
+      output = null;
+      remaining = 0;
+      unlimited = false;
+      endTime = Instant.now();
+      endNanoTime = System.nanoTime();
+      if (notify && onStop != null) {
+        onStop.run();
+      }
+    }
+  }
+
+  public synchronized boolean isActive() {
+    return output != null;
+  }
+
+  public LogType getLogType() {
+    return logType;
+  }
+
+  public String getLastError() {
+    return lastError;
+  }
+
+  public synchronized String formatStartMessage() {
+    String timestamp = formatTimestamp(startTime);
+    return String.format(Locale.ROOT,
+        "DEBUG: [%s] Starting %s CPU log in %s",
+        timestamp, logType.name(), FILE_NAME);
+  }
+
+  public synchronized String formatStopMessage() {
+    String timestamp = formatTimestamp(endTime);
+    return String.format(Locale.ROOT,
+        "DEBUG: [%s] CPU log %s closed after %s",
+        timestamp, FILE_NAME, formatDuration());
+  }
+
+  private String formatTimestamp(Instant time) {
+    if (time == null) {
+      return "unknown";
+    }
+    return TIME_FORMAT.format(time.atZone(ZoneId.systemDefault()));
+  }
+
+  private String formatDuration() {
+    if (firstLineNanoTime == 0) {
+      return "0 ms";
+    }
+    long elapsedNano = endNanoTime - firstLineNanoTime;
+    if (elapsedNano < 0) {
+      elapsedNano = 0;
+    }
+    long elapsedMillis = elapsedNano / 1_000_000;
+
+    long hours = elapsedMillis / 3_600_000;
+    elapsedMillis %= 3_600_000;
+    long minutes = elapsedMillis / 60_000;
+    elapsedMillis %= 60_000;
+    long seconds = elapsedMillis / 1_000;
+    long millis = elapsedMillis % 1_000;
+
+    if (hours > 0) {
+      return String.format(Locale.ROOT, "%dh %dm %d.%03ds",
+          hours, minutes, seconds, millis);
+    }
+    if (minutes > 0) {
+      return String.format(Locale.ROOT, "%dm %d.%03ds",
+          minutes, seconds, millis);
+    }
+    if (seconds > 0) {
+      return String.format(Locale.ROOT, "%d.%03ds", seconds, millis);
+    }
+    return String.format(Locale.ROOT, "%d ms", millis);
+  }
+
+  public synchronized void logCurrentInstruction() {
+    if (output == null) {
+      return;
+    }
+
+    String line = formatCurrentInstruction();
+    try {
+      output.write(line.getBytes(StandardCharsets.UTF_8));
+      output.flush();
+      if (firstLineNanoTime == 0) {
+        firstLineNanoTime = System.nanoTime();
+      }
+    } catch (IOException e) {
+      lastError = e.getMessage();
+      stop();
+      return;
+    }
+
+    if (!unlimited) {
+      remaining--;
+      if (remaining == 0) {
+        stop();
+      }
+    }
+  }
+
+  private String formatCurrentInstruction() {
+    int segment = CPU_Regs.reg_csVal.dword & 0xFFFF;
+    int offset = CPU_Regs.reg_eip;
+    int address = CPU_Regs.reg_csPhys.dword + offset;
+
+    if (logType == LogType.COVERAGE) {
+      return String.format(Locale.ROOT, "%04X:%08X%n", segment, offset);
+    }
+
+    StringBuilder result = new StringBuilder();
+    result.append(String.format(Locale.ROOT, "%04X:%08X", segment, offset));
+
+    if (logType == LogType.LONG) {
+      result.append("  ");
+      for (int i = 0; i < 16; i++) {
+        try {
+          result.append(String.format(Locale.ROOT, "%02X ",
+              Memory.mem_readb(address + i) & 0xFF));
+        } catch (RuntimeException e) {
+          result.append("?? ");
+        }
+      }
+    }
+
+    result.append(String.format(Locale.ROOT,
+        "  EAX:%08X EBX:%08X ECX:%08X EDX:%08X",
+        CPU_Regs.reg_eax.dword, CPU_Regs.reg_ebx.dword,
+        CPU_Regs.reg_ecx.dword, CPU_Regs.reg_edx.dword));
+    result.append(String.format(Locale.ROOT,
+        " ESI:%08X EDI:%08X EBP:%08X ESP:%08X",
+        CPU_Regs.reg_esi.dword, CPU_Regs.reg_edi.dword,
+        CPU_Regs.reg_ebp.dword, CPU_Regs.reg_esp.dword));
+
+    if (logType != LogType.SHORT) {
+      result.append(String.format(Locale.ROOT,
+          " DS:%04X ES:%04X FS:%04X GS:%04X SS:%04X",
+          CPU_Regs.reg_dsVal.dword & 0xFFFF,
+          CPU_Regs.reg_esVal.dword & 0xFFFF,
+          CPU_Regs.reg_fsVal.dword & 0xFFFF,
+          CPU_Regs.reg_gsVal.dword & 0xFFFF,
+          CPU_Regs.reg_ssVal.dword & 0xFFFF));
+    }
+
+    result.append(String.format(Locale.ROOT,
+        " CF:%d ZF:%d SF:%d OF:%d AF:%d PF:%d IF:%d",
+        (CPU_Regs.flags & CPU_Regs.CF) != 0 ? 1 : 0,
+        (CPU_Regs.flags & CPU_Regs.ZF) != 0 ? 1 : 0,
+        (CPU_Regs.flags & CPU_Regs.SF) != 0 ? 1 : 0,
+        (CPU_Regs.flags & CPU_Regs.OF) != 0 ? 1 : 0,
+        (CPU_Regs.flags & CPU_Regs.AF) != 0 ? 1 : 0,
+        (CPU_Regs.flags & CPU_Regs.PF) != 0 ? 1 : 0,
+        (CPU_Regs.flags & CPU_Regs.IF) != 0 ? 1 : 0));
+
+    if (logType == LogType.LONG) {
+      result.append(String.format(Locale.ROOT,
+          " TF:%d VM:%d FLG:%08X",
+          (CPU_Regs.flags & CPU_Regs.TF) != 0 ? 1 : 0,
+          (CPU_Regs.flags & CPU_Regs.VM) != 0 ? 1 : 0,
+          CPU_Regs.flags));
+    }
+
+    return result + System.lineSeparator();
+  }
+}

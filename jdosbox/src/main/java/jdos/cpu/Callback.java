@@ -3,43 +3,20 @@ package jdos.cpu;
 import jdos.Dosbox;
 import jdos.hardware.Memory;
 import jdos.misc.Log;
-import jdos.misc.setup.Section;
 import jdos.misc.LogSeverity;
 import jdos.misc.LogType;
+import jdos.misc.setup.Section;
 
 public class Callback {
 
   static public int inHandler = 0;
 
-  static public interface Handler {
+  public interface Handler {
 
-    public /*Bitu*/int call();
+    /*Bitu*/int call();
 
-    public String getName();
+    String getName();
   }
-
-  static public final int CB_RETN = 0;
-  static public final int CB_RETF = 1;
-  static public final int CB_RETF8 = 2;
-  static public final int CB_IRET = 3;
-  static public final int CB_IRETD = 4;
-  static public final int CB_IRET_STI = 5;
-  static public final int CB_IRET_EOI_PIC1 = 6;
-  static public final int CB_IRQ0 = 7;
-  static public final int CB_IRQ1 = 8;
-  static public final int CB_IRQ9 = 9;
-  static public final int CB_IRQ12 = 10;
-  static public final int CB_IRQ12_RET = 11;
-  static public final int CB_IRQ6_PCJR = 12;
-  static public final int CB_MOUSE = 13;
-  static public final int CB_INT29 = 14;
-  static public final int CB_INT16 = 15;
-  static public final int CB_HOOKABLE = 16;
-  static public final int CB_TDE_IRET = 17;
-  static public final int CB_IPXESR = 18;
-  static public final int CB_IPXESR_RET = 19;
-  static public final int CB_INT21 = 20;
-  static public final int CB_INT13 = 21;
 
   static public final int CB_MAX = 128;
   static public final int CB_SIZE = 32;
@@ -229,12 +206,14 @@ public class Callback {
     return CallBack_Description[nr];
   }
 
-  public static /*Bitu*/int CALLBACK_SetupExtra(/*Bitu*/int callback, /*Bitu*/int type, /*PhysPt*/
+  public static /*Bitu*/int CALLBACK_SetupExtra(/*Bitu*/int callback, /*Bitu*/
+      CallbackType type, /*PhysPt*/
       int lphysAddress) {
     return CALLBACK_SetupExtra(callback, type, lphysAddress, true);
   }
 
-  public static /*Bitu*/int CALLBACK_SetupExtra(/*Bitu*/int callback, /*Bitu*/int type, /*PhysPt*/
+  public static /*Bitu*/int CALLBACK_SetupExtra(/*Bitu*/int callback, /*Bitu*/
+      CallbackType type, /*PhysPt*/
       int lphysAddress, boolean use_cb/*=true*/) {
     int physAddress = (int) lphysAddress;
     if (callback >= CB_MAX) {
@@ -552,7 +531,8 @@ public class Callback {
     return 0;
   }
 
-  public static boolean CALLBACK_Setup(/*Bitu*/int callback, Handler handler,/*Bitu*/int type,
+  public static boolean CALLBACK_Setup(/*Bitu*/int callback, Handler handler,/*Bitu*/
+      CallbackType type,
       String descr) {
     if (callback >= CB_MAX) {
       return false;
@@ -564,7 +544,7 @@ public class Callback {
   }
 
   public static /*Bitu*/int CALLBACK_Setup(/*Bitu*/int callback, Handler handler,/*Bitu*/
-      int type,/*PhysPt*/int addr, String descr) {
+      CallbackType type,/*PhysPt*/int addr, String descr) {
     if (callback >= CB_MAX) {
       return 0;
     }
@@ -619,7 +599,7 @@ public class Callback {
     installed = false;
   }
 
-  public void Install(Handler handler,/*Bitu*/int type, String description) {
+  public void Install(Handler handler,/*Bitu*/CallbackType type, String description) {
     if (!installed) {
       installed = true;
       m_type = SETUP;
@@ -630,7 +610,8 @@ public class Callback {
     }
   }
 
-  public void Install(Handler handler,/*Bitu*/int type,/*PhysPt*/int addr, String description) {
+  public void Install(Handler handler,/*Bitu*/CallbackType type,/*PhysPt*/int addr,
+      String description) {
     if (!installed) {
       installed = true;
       m_type = SETUP;
@@ -692,9 +673,9 @@ public class Callback {
 
       /* Default handlers for unhandled interrupts that have to be non-null */
       int call_default = CALLBACK_Allocate();
-      CALLBACK_Setup(call_default, default_handler, CB_IRET, "default");
+      CALLBACK_Setup(call_default, default_handler, CallbackType.CB_IRET, "default");
       int call_default2 = CALLBACK_Allocate();
-      CALLBACK_Setup(call_default2, default_handler, CB_IRET, "default");
+      CALLBACK_Setup(call_default2, default_handler, CallbackType.CB_IRET, "default");
 
       /* Only setup default handler for first part of interrupt table */
       for (/*Bit16u*/int ct = 0; ct < 0x60; ct++) {

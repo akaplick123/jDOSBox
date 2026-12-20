@@ -2,6 +2,7 @@ package jdos.ints;
 
 import jdos.cpu.CPU_Regs;
 import jdos.cpu.Callback;
+import jdos.cpu.CallbackType;
 import jdos.dos.Dos;
 import jdos.dos.Dos_memory;
 import jdos.dos.Dos_misc;
@@ -531,7 +532,7 @@ public class XMS extends Module_base {
 
     /* place hookable callback in writable memory area */
     xms_callback = Memory.RealMake(Dos_tables.DOS_GetMemory(0x1) - 1, 0x10);
-    callbackhandler.Install(XMS_Handler, Callback.CB_HOOKABLE, Memory.Real2Phys(xms_callback),
+    callbackhandler.Install(XMS_Handler, CallbackType.CB_HOOKABLE, Memory.Real2Phys(xms_callback),
         "XMS Handler");
     // pseudocode for CB_HOOKABLE:
     //	jump near skip

@@ -4,6 +4,7 @@ import java.io.File;
 import jdos.Dosbox;
 import jdos.cpu.CPU_Regs;
 import jdos.cpu.Callback;
+import jdos.cpu.CallbackType;
 import jdos.dos.Dos;
 import jdos.dos.Dos_MCB;
 import jdos.dos.Dos_PSP;
@@ -381,7 +382,7 @@ public class Shell {
       CPU_Regs.SegSet16CS(Memory.RealSeg(newcsip));
       CPU_Regs.reg_ip(Memory.RealOff(newcsip));
 
-      Callback.CALLBACK_Setup(call_shellstop, shellstop_handler, Callback.CB_IRET, "shell stop");
+      Callback.CALLBACK_Setup(call_shellstop, shellstop_handler, CallbackType.CB_IRET, "shell stop");
       Program.PROGRAMS_MakeFile("COMMAND.COM", SHELL_ProgramStart);
 
       /* Now call up the shell for the first time */

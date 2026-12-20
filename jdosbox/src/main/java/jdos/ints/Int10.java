@@ -3,6 +3,7 @@ package jdos.ints;
 import jdos.Dosbox;
 import jdos.cpu.CPU_Regs;
 import jdos.cpu.Callback;
+import jdos.cpu.CallbackType;
 import jdos.hardware.IO;
 import jdos.hardware.IoHandler;
 import jdos.hardware.Memory;
@@ -1188,7 +1189,7 @@ public class Int10 {
       }
       /* Setup the INT 10 vector */
       call_10 = Callback.CALLBACK_Allocate();
-      Callback.CALLBACK_Setup(call_10, INT10_Handler, Callback.CB_IRET, "Int 10 video");
+      Callback.CALLBACK_Setup(call_10, INT10_Handler, CallbackType.CB_IRET, "Int 10 video");
       Memory.RealSetVec(0x10, Callback.CALLBACK_RealPointer(call_10));
       //Init the 0x40 segment and init the datastructures in the the video rom area
       Int10_memory.INT10_SetupRomMemory();

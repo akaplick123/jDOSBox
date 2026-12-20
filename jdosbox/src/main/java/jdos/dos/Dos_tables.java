@@ -1,6 +1,7 @@
 package jdos.dos;
 
 import jdos.cpu.Callback;
+import jdos.cpu.CallbackType;
 import jdos.hardware.Memory;
 import jdos.misc.Log;
 import jdos.util.Ptr;
@@ -172,7 +173,7 @@ public class Dos_tables {
 
     /* case map routine INT 0x21 0x38 */
     call_casemap = Callback.CALLBACK_Allocate();
-    Callback.CALLBACK_Setup(call_casemap, DOS_CaseMapFunc, Callback.CB_RETF, "DOS CaseMap");
+    Callback.CALLBACK_Setup(call_casemap, DOS_CaseMapFunc, CallbackType.CB_RETF, "DOS CaseMap");
     /* Add it to country structure */
     new Ptr(country_info, 0).writed(0x12, Callback.CALLBACK_RealPointer(call_casemap));
     Dos.dos.tables.country = country_info;

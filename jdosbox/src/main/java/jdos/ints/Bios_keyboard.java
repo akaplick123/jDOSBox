@@ -3,6 +3,7 @@ package jdos.ints;
 import jdos.Dosbox;
 import jdos.cpu.CPU_Regs;
 import jdos.cpu.Callback;
+import jdos.cpu.CallbackType;
 import jdos.hardware.IoHandler;
 import jdos.hardware.Memory;
 import jdos.misc.Log;
@@ -686,11 +687,11 @@ public class Bios_keyboard {
 
     /* Allocate/setup a callback for int 0x16 and for standard IRQ 1 handler */
     call_int16 = Callback.CALLBACK_Allocate();
-    Callback.CALLBACK_Setup(call_int16, INT16_Handler, Callback.CB_INT16, "Keyboard");
+    Callback.CALLBACK_Setup(call_int16, INT16_Handler, CallbackType.CB_INT16, "Keyboard");
     Memory.RealSetVec(0x16, Callback.CALLBACK_RealPointer(call_int16));
 
     call_irq1 = Callback.CALLBACK_Allocate();
-    Callback.CALLBACK_Setup(call_irq1, IRQ1_Handler, Callback.CB_IRQ1,
+    Callback.CALLBACK_Setup(call_irq1, IRQ1_Handler, CallbackType.CB_IRQ1,
         Memory.Real2Phys(Bios.BIOS_DEFAULT_IRQ1_LOCATION()), "IRQ 1 Keyboard");
     Memory.RealSetVec(0x09, Bios.BIOS_DEFAULT_IRQ1_LOCATION());
     // pseudocode for CB_IRQ1:
@@ -710,7 +711,7 @@ public class Bios_keyboard {
 
     if (Dosbox.machine == MachineType.MCH_PCJR) {
       call_irq6 = Callback.CALLBACK_Allocate();
-      Callback.CALLBACK_Setup(call_irq6, null, Callback.CB_IRQ6_PCJR, "PCJr kb irq");
+      Callback.CALLBACK_Setup(call_irq6, null, CallbackType.CB_IRQ6_PCJR, "PCJr kb irq");
       Memory.RealSetVec(0x0e, Callback.CALLBACK_RealPointer(call_irq6));
       // pseudocode for CB_IRQ6_PCJR:
       //	push ax

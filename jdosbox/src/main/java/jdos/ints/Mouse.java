@@ -9,6 +9,7 @@ import jdos.Dosbox;
 import jdos.cpu.CPU;
 import jdos.cpu.CPU_Regs;
 import jdos.cpu.Callback;
+import jdos.cpu.CallbackType;
 import jdos.dos.Dos_tables;
 import jdos.gui.Main;
 import jdos.hardware.IoHandler;
@@ -1581,13 +1582,13 @@ public class Mouse {
       //	/*RealPt*/int i33loc=RealMake(CB_SEG+1,(call_int33*CB_SIZE)-0x10);
       /*RealPt*/
       int i33loc = Memory.RealMake(Dos_tables.DOS_GetMemory(0x1) - 1, 0x10);
-      Callback.CALLBACK_Setup(call_int33, INT33_Handler, Callback.CB_MOUSE,
+      Callback.CALLBACK_Setup(call_int33, INT33_Handler, CallbackType.CB_MOUSE,
           Memory.Real2Phys(i33loc), "Mouse");
       // Wasteland needs low(seg(int33))!=0 and low(ofs(int33))!=0
       Memory.real_writed(0, 0x33 << 2, i33loc);
 
       call_mouse_bd = Callback.CALLBACK_Allocate();
-      Callback.CALLBACK_Setup(call_mouse_bd, MOUSE_BD_Handler, Callback.CB_RETF8,
+      Callback.CALLBACK_Setup(call_mouse_bd, MOUSE_BD_Handler, CallbackType.CB_RETF8,
           Memory.PhysMake(Memory.RealSeg(i33loc), Memory.RealOff(i33loc) + 2), "MouseBD");
       // pseudocode for CB_MOUSE (including the special backdoor entry point):
       //	jump near i33hd
@@ -1599,7 +1600,7 @@ public class Mouse {
 
       // Callback for ps2 irq
       call_int74 = Callback.CALLBACK_Allocate();
-      Callback.CALLBACK_Setup(call_int74, INT74_Handler, Callback.CB_IRQ12, "int 74");
+      Callback.CALLBACK_Setup(call_int74, INT74_Handler, CallbackType.CB_IRQ12, "int 74");
       // pseudocode for CB_IRQ12:
       //	push ds
       //	push es
@@ -1610,7 +1611,7 @@ public class Mouse {
       //		(ps2 callback/user callback inbetween if requested)
 
       int74_ret_callback = Callback.CALLBACK_Allocate();
-      Callback.CALLBACK_Setup(int74_ret_callback, MOUSE_UserInt_CB_Handler, Callback.CB_IRQ12_RET,
+      Callback.CALLBACK_Setup(int74_ret_callback, MOUSE_UserInt_CB_Handler, CallbackType.CB_IRQ12_RET,
           "int 74 ret");
       // pseudocode for CB_IRQ12_RET:
       //	callback MOUSE_UserInt_CB_Handler
@@ -1631,7 +1632,7 @@ public class Mouse {
       useps2callback = false;
       ps2callbackinit = false;
       call_ps2 = Callback.CALLBACK_Allocate();
-      Callback.CALLBACK_Setup(call_ps2, PS2_Handler, Callback.CB_RETF, "ps2 bios callback");
+      Callback.CALLBACK_Setup(call_ps2, PS2_Handler, CallbackType.CB_RETF, "ps2 bios callback");
       ps2_callback = Callback.CALLBACK_RealPointer(call_ps2);
 
       mouse.hidden = 1; //Hide mouse on startup

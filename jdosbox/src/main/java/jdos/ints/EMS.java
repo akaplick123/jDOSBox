@@ -4,6 +4,7 @@ import jdos.Dosbox;
 import jdos.cpu.CPU;
 import jdos.cpu.CPU_Regs;
 import jdos.cpu.Callback;
+import jdos.cpu.CallbackType;
 import jdos.cpu.Paging;
 import jdos.dos.DOS_Device;
 import jdos.dos.Dos_devices;
@@ -1820,7 +1821,7 @@ public class EMS extends Module_base {
     ems_type = 0;
 
     /* Virtual DMA interrupt callback */
-    call_vdma.Install(INT4B_Handler, Callback.CB_IRET, "Int 4b vdma");
+    call_vdma.Install(INT4B_Handler, CallbackType.CB_IRET, "Int 4b vdma");
     call_vdma.Set_RealVec(0x4b);
 
     vcpi.enabled = false;
@@ -1847,7 +1848,7 @@ public class EMS extends Module_base {
     Memory.MEM_BlockWrite(Memory.PhysMake(ems_baseseg, 0xa), emsname, emsname.length() + 1);
 
     call_int67 = Callback.CALLBACK_Allocate();
-    Callback.CALLBACK_Setup(call_int67, INT67_Handler, Callback.CB_IRET,
+    Callback.CALLBACK_Setup(call_int67, INT67_Handler, CallbackType.CB_IRET,
         Memory.PhysMake(ems_baseseg, 4), "Int 67 ems");
     IntRef o = new IntRef(old67_pointer);
     Memory.RealSetVec(0x67, Memory.RealMake(ems_baseseg, 4), o);
@@ -1887,7 +1888,7 @@ public class EMS extends Module_base {
 
     if (ems_type != 2) {
       /* Install a callback that handles VCPI-requests in protected mode requests */
-      call_vcpi.Install(VCPI_PM_Handler, Callback.CB_IRETD, "VCPI PM");
+      call_vcpi.Install(VCPI_PM_Handler, CallbackType.CB_IRETD, "VCPI PM");
       vcpi.pm_interface = (call_vcpi.Get_callback()) * Callback.CB_SIZE;
 
       /* Initialize private data area and set up descriptor tables */
@@ -1899,7 +1900,7 @@ public class EMS extends Module_base {
 
             /* Install v86-callback that handles interrupts occuring
                in v86 mode, including protection fault exceptions */
-      call_v86mon.Install(V86_Monitor, Callback.CB_IRET, "V86 Monitor");
+      call_v86mon.Install(V86_Monitor, CallbackType.CB_IRET, "V86 Monitor");
 
       Memory.mem_writeb(vcpi.private_area + 0x2e00, (/*Bit8u*/short) 0xFE);       //GRP 4
       Memory.mem_writeb(vcpi.private_area + 0x2e01,

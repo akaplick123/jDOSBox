@@ -3,6 +3,7 @@ package jdos.dos;
 import java.util.Vector;
 import jdos.cpu.CPU_Regs;
 import jdos.cpu.Callback;
+import jdos.cpu.CallbackType;
 import jdos.hardware.Memory;
 import jdos.misc.Log;
 import jdos.misc.LogSeverity;
@@ -254,12 +255,12 @@ public class Dos_misc {
     Multiplex = new Vector();
     /* Setup the dos multiplex interrupt */
     call_int2f = Callback.CALLBACK_Allocate();
-    Callback.CALLBACK_Setup(call_int2f, INT2F_Handler, Callback.CB_IRET, "DOS Int 2f");
+    Callback.CALLBACK_Setup(call_int2f, INT2F_Handler, CallbackType.CB_IRET, "DOS Int 2f");
     Memory.RealSetVec(0x2f, Callback.CALLBACK_RealPointer(call_int2f));
     DOS_AddMultiplexHandler(DOS_MultiplexFunctions);
     /* Setup the dos network interrupt */
     call_int2a = Callback.CALLBACK_Allocate();
-    Callback.CALLBACK_Setup(call_int2a, INT2A_Handler, Callback.CB_IRET, "DOS Int 2a");
+    Callback.CALLBACK_Setup(call_int2a, INT2A_Handler, CallbackType.CB_IRET, "DOS Int 2a");
     Memory.RealSetVec(0x2A, Callback.CALLBACK_RealPointer(call_int2a));
   }
 

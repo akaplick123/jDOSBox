@@ -3,6 +3,7 @@ package jdos.ints;
 import jdos.Dosbox;
 import jdos.cpu.CPU_Regs;
 import jdos.cpu.Callback;
+import jdos.cpu.CallbackType;
 import jdos.dos.Dos_DTA;
 import jdos.dos.Dos_files;
 import jdos.dos.DriveManager;
@@ -637,7 +638,7 @@ public class Bios_disk {
 
     /* TODO Start the time correctly */
     call_int13 = Callback.CALLBACK_Allocate();
-    Callback.CALLBACK_Setup(call_int13, INT13_DiskHandler, Callback.CB_INT13, "Int 13 Bios disk");
+    Callback.CALLBACK_Setup(call_int13, INT13_DiskHandler, CallbackType.CB_INT13, "Int 13 Bios disk");
     Memory.RealSetVec(0x13, Callback.CALLBACK_RealPointer(call_int13));
     int i;
     for (i = 0; i < 4; i++) {

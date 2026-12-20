@@ -3,6 +3,7 @@ package jdos.misc;
 import java.util.Vector;
 import jdos.Dosbox;
 import jdos.cpu.Callback;
+import jdos.cpu.CallbackType;
 import jdos.dos.Dos;
 import jdos.dos.Dos_PSP;
 import jdos.dos.Dos_files;
@@ -435,7 +436,7 @@ public abstract class Program {
   public static Section.SectionFunction PROGRAMS_Init = new Section.SectionFunction() {
     public void call(Section section) {
       call_program = Callback.CALLBACK_Allocate();
-      Callback.CALLBACK_Setup(call_program, PROGRAMS_Handler, Callback.CB_RETF, "internal program");
+      Callback.CALLBACK_Setup(call_program, PROGRAMS_Handler, CallbackType.CB_RETF, "internal program");
       PROGRAMS_MakeFile("CONFIG.COM", CONFIG_ProgramStart);
 
       Msg.add("PROGRAM_CONFIG_FILE_ERROR", "Can't open file %s\n");

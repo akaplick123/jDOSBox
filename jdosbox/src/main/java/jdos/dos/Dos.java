@@ -3,6 +3,7 @@ package jdos.dos;
 import jdos.cpu.CPU;
 import jdos.cpu.CPU_Regs;
 import jdos.cpu.Callback;
+import jdos.cpu.CallbackType;
 import jdos.hardware.IO;
 import jdos.hardware.Memory;
 import jdos.hardware.Timer;
@@ -1876,10 +1877,10 @@ public class Dos extends Module_base {
     for (int i = 0; i < callback.length; i++) {
       callback[i] = new Callback();
     }
-    callback[0].Install(DOS_20Handler, Callback.CB_IRET, "DOS Int 20");
+    callback[0].Install(DOS_20Handler, CallbackType.CB_IRET, "DOS Int 20");
     callback[0].Set_RealVec(0x20);
 
-    callback[1].Install(DOS_21Handler, Callback.CB_INT21, "DOS Int 21");
+    callback[1].Install(DOS_21Handler, CallbackType.CB_INT21, "DOS Int 21");
     callback[1].Set_RealVec(0x21);
     //Pseudo code for int 21
     // sti
@@ -1887,19 +1888,19 @@ public class Dos extends Module_base {
     // iret
     // retf  <- int 21 4c jumps here to mimic a retf Cyber
 
-    callback[2].Install(DOS_25Handler, Callback.CB_RETF, "DOS Int 25");
+    callback[2].Install(DOS_25Handler, CallbackType.CB_RETF, "DOS Int 25");
     callback[2].Set_RealVec(0x25);
 
-    callback[3].Install(DOS_26Handler, Callback.CB_RETF, "DOS Int 26");
+    callback[3].Install(DOS_26Handler, CallbackType.CB_RETF, "DOS Int 26");
     callback[3].Set_RealVec(0x26);
 
-    callback[4].Install(DOS_27Handler, Callback.CB_IRET, "DOS Int 27");
+    callback[4].Install(DOS_27Handler, CallbackType.CB_IRET, "DOS Int 27");
     callback[4].Set_RealVec(0x27);
 
-    callback[5].Install(null, Callback.CB_IRET, "DOS Int 28");
+    callback[5].Install(null, CallbackType.CB_IRET, "DOS Int 28");
     callback[5].Set_RealVec(0x28);
 
-    callback[6].Install(null, Callback.CB_INT29, "CON Output Int 29");
+    callback[6].Install(null, CallbackType.CB_INT29, "CON Output Int 29");
     callback[6].Set_RealVec(0x29);
     // pseudocode for CB_INT29:
     //	push ax

@@ -2,6 +2,7 @@ package jdos.hardware.pci;
 
 import jdos.cpu.CPU_Regs;
 import jdos.cpu.Callback;
+import jdos.cpu.CallbackType;
 import jdos.hardware.IoHandler;
 import jdos.hardware.Memory;
 import jdos.misc.Log;
@@ -332,7 +333,7 @@ public class PCI extends Module_base {
       }
     }
 
-    callback_pci.Install(PCI_PM_Handler, Callback.CB_IRETD, "PCI PM");
+    callback_pci.Install(PCI_PM_Handler, CallbackType.CB_IRETD, "PCI PM");
 
     initialized = true;
   }

@@ -10,6 +10,7 @@ import java.net.DatagramSocket;
 import java.net.InetAddress;
 import jdos.cpu.CPU_Regs;
 import jdos.cpu.Callback;
+import jdos.cpu.CallbackType;
 import jdos.dos.Dos_misc;
 import jdos.dos.Dos_system;
 import jdos.dos.Dos_tables;
@@ -1427,10 +1428,10 @@ public class IPX extends Module_base {
 
     Dos_misc.DOS_AddMultiplexHandler(IPX_Multiplex);
 
-    callback_ipx.Install(IPX_Handler, Callback.CB_RETF, "IPX Handler");
+    callback_ipx.Install(IPX_Handler, CallbackType.CB_RETF, "IPX Handler");
     ipx_callback = callback_ipx.Get_RealPointer();
 
-    callback_ipxint.Install(IPX_IntHandler, Callback.CB_IRET, "IPX (int 7a)");
+    callback_ipxint.Install(IPX_IntHandler, CallbackType.CB_IRET, "IPX (int 7a)");
     callback_ipxint.Set_RealVec(0x7a);
 
     callback_esr.Allocate(IPX_ESRHandler, "IPX_ESR");

@@ -6,6 +6,7 @@ import jdos.Dosbox;
 import jdos.cpu.CPU;
 import jdos.cpu.CPU_Regs;
 import jdos.cpu.Callback;
+import jdos.cpu.CallbackType;
 import jdos.dos.Dos;
 import jdos.dos.Dos_programs;
 import jdos.dos.Dos_tables;
@@ -1585,7 +1586,7 @@ public class Bios extends Module_base {
     /* INT 8 Clock IRQ Handler */
     /*Bitu*/
     int call_irq0 = Callback.CALLBACK_Allocate();
-    Callback.CALLBACK_Setup(call_irq0, INT8_Handler, Callback.CB_IRQ0,
+    Callback.CALLBACK_Setup(call_irq0, INT8_Handler, CallbackType.CB_IRQ0,
         Memory.Real2Phys(BIOS_DEFAULT_IRQ0_LOCATION()), "IRQ 0 Clock");
     Memory.RealSetVec(0x08, BIOS_DEFAULT_IRQ0_LOCATION());
     // pseudocode for CB_IRQ0:
@@ -1602,11 +1603,11 @@ public class Bios extends Module_base {
     Memory.mem_writed(BIOS_TIMER, 0);      //Calculate the correct time
 
     /* INT 11 Get equipment list */
-    callback[1].Install(INT11_Handler, Callback.CB_IRET, "Int 11 Equipment");
+    callback[1].Install(INT11_Handler, CallbackType.CB_IRET, "Int 11 Equipment");
     callback[1].Set_RealVec(0x11);
 
     /* INT 12 Memory Size default at 640 kb */
-    callback[2].Install(INT12_Handler, Callback.CB_IRET, "Int 12 Memory");
+    callback[2].Install(INT12_Handler, CallbackType.CB_IRET, "Int 12 Memory");
     callback[2].Set_RealVec(0x12);
     if (Dosbox.IS_TANDY_ARCH()) {
             /* reduce reported memory size for the Tandy (32k graphics memory
@@ -1625,40 +1626,40 @@ public class Bios extends Module_base {
     Bios_disk.BIOS_SetupDisks();
 
     /* INT 14 Serial Ports */
-    callback[3].Install(INT14_Handler, Callback.CB_IRET_STI, "Int 14 COM-port");
+    callback[3].Install(INT14_Handler, CallbackType.CB_IRET_STI, "Int 14 COM-port");
     callback[3].Set_RealVec(0x14);
 
     /* INT 15 Misc Calls */
-    callback[4].Install(INT15_Handler, Callback.CB_IRET, "Int 15 Bios");
+    callback[4].Install(INT15_Handler, CallbackType.CB_IRET, "Int 15 Bios");
     callback[4].Set_RealVec(0x15);
 
     /* INT 16 Keyboard handled in another file */
     Bios_keyboard.BIOS_SetupKeyboard();
 
     /* INT 17 Printer Routines */
-    callback[5].Install(INT17_Handler, Callback.CB_IRET_STI, "Int 17 Printer");
+    callback[5].Install(INT17_Handler, CallbackType.CB_IRET_STI, "Int 17 Printer");
     callback[5].Set_RealVec(0x17);
 
     /* INT 1A TIME and some other functions */
-    callback[6].Install(INT1A_Handler, Callback.CB_IRET_STI, "Int 1a Time");
+    callback[6].Install(INT1A_Handler, CallbackType.CB_IRET_STI, "Int 1a Time");
     callback[6].Set_RealVec(0x1A);
 
     /* INT 1C System Timer tick called from INT 8 */
-    callback[7].Install(INT1C_Handler, Callback.CB_IRET, "Int 1c Timer");
+    callback[7].Install(INT1C_Handler, CallbackType.CB_IRET, "Int 1c Timer");
     callback[7].Set_RealVec(0x1C);
 
     /* IRQ 8 RTC Handler */
-    callback[8].Install(INT70_Handler, Callback.CB_IRET, "Int 70 RTC");
+    callback[8].Install(INT70_Handler, CallbackType.CB_IRET, "Int 70 RTC");
     callback[8].Set_RealVec(0x70);
 
     /* Irq 9 rerouted to irq 2 */
-    callback[9].Install(null, Callback.CB_IRQ9, "irq 9 bios");
+    callback[9].Install(null, CallbackType.CB_IRQ9, "irq 9 bios");
     callback[9].Set_RealVec(0x71);
 
     /* Reboot */
     // This handler is an exit for more than only reboots, since we
     // don't handle these cases
-    callback[10].Install(Reboot_Handler, Callback.CB_IRET, "reboot");
+    callback[10].Install(Reboot_Handler, CallbackType.CB_IRET, "reboot");
 
     // INT 18h: Enter BASIC
     // Non-IBM BIOS would display "NO ROM BASIC" here
@@ -1686,7 +1687,7 @@ public class Bios extends Module_base {
     /* Irq 2 */
     /*Bitu*/
     int call_irq2 = Callback.CALLBACK_Allocate();
-    Callback.CALLBACK_Setup(call_irq2, null, Callback.CB_IRET_EOI_PIC1,
+    Callback.CALLBACK_Setup(call_irq2, null, CallbackType.CB_IRET_EOI_PIC1,
         Memory.Real2Phys(BIOS_DEFAULT_IRQ2_LOCATION()), "irq 2 bios");
     Memory.RealSetVec(0x0a, BIOS_DEFAULT_IRQ2_LOCATION());
 
@@ -1749,8 +1750,8 @@ public class Bios extends Module_base {
         /* install the DAC callback handler */
         tandy_DAC_callback[0] = new Callback();
         tandy_DAC_callback[1] = new Callback();
-        tandy_DAC_callback[0].Install(IRQ_TandyDAC, Callback.CB_IRET, "Tandy DAC IRQ");
-        tandy_DAC_callback[1].Install(null, Callback.CB_TDE_IRET, "Tandy DAC end transfer");
+        tandy_DAC_callback[0].Install(IRQ_TandyDAC, CallbackType.CB_IRET, "Tandy DAC IRQ");
+        tandy_DAC_callback[1].Install(null, CallbackType.CB_TDE_IRET, "Tandy DAC end transfer");
         // pseudocode for CB_TDE_IRET:
         //	push ax
         //	mov ax, 0x91fb

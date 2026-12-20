@@ -1,6 +1,7 @@
 package jdos.ints;
 
 import jdos.cpu.CPU_Regs;
+import jdos.cpu.CallbackType;
 import jdos.hardware.IoHandler;
 import jdos.hardware.Memory;
 import jdos.hardware.VGA;
@@ -721,7 +722,7 @@ public class Int10_vesa {
     callback.setwindow = jdos.cpu.Callback.CALLBACK_Allocate();
     callback.pmPalette = jdos.cpu.Callback.CALLBACK_Allocate();
     callback.pmStart = jdos.cpu.Callback.CALLBACK_Allocate();
-    jdos.cpu.Callback.CALLBACK_Setup(callback.setwindow, VESA_SetWindow, jdos.cpu.Callback.CB_RETF,
+    jdos.cpu.Callback.CALLBACK_Setup(callback.setwindow, VESA_SetWindow, CallbackType.CB_RETF,
         "VESA Real Set Window");
     /* Prepare the pmode interface */
     Int10.int10.rom.pmode_interface = Memory.RealMake(0xc000, Int10.int10.rom.used);
@@ -733,7 +734,7 @@ public class Int10_vesa {
         Int10.int10.rom.pmode_interface_window);
     callback.pmWindow = jdos.cpu.Callback.CALLBACK_Allocate();
     Int10.int10.rom.used += (/*Bit16u*/int) jdos.cpu.Callback.CALLBACK_Setup(callback.pmWindow,
-        VESA_PMSetWindow, jdos.cpu.Callback.CB_RETN, Memory.PhysMake(0xc000, Int10.int10.rom.used),
+        VESA_PMSetWindow, CallbackType.CB_RETN, Memory.PhysMake(0xc000, Int10.int10.rom.used),
         "VESA PM Set Window");
     /* PM Set start call */
     Int10.int10.rom.pmode_interface_start =
@@ -742,7 +743,7 @@ public class Int10_vesa {
         Int10.int10.rom.pmode_interface_start);
     callback.pmStart = jdos.cpu.Callback.CALLBACK_Allocate();
     Int10.int10.rom.used += (/*Bit16u*/int) jdos.cpu.Callback.CALLBACK_Setup(callback.pmStart,
-        VESA_PMSetStart, jdos.cpu.Callback.CB_RETN, Memory.PhysMake(0xc000, Int10.int10.rom.used),
+        VESA_PMSetStart, CallbackType.CB_RETN, Memory.PhysMake(0xc000, Int10.int10.rom.used),
         "VESA PM Set Start");
     /* PM Set Palette call */
     Int10.int10.rom.pmode_interface_palette =
@@ -751,7 +752,7 @@ public class Int10_vesa {
         Int10.int10.rom.pmode_interface_palette);
     callback.pmPalette = jdos.cpu.Callback.CALLBACK_Allocate();
     Int10.int10.rom.used += (/*Bit16u*/int) jdos.cpu.Callback.CALLBACK_Setup(callback.pmPalette,
-        VESA_PMSetPalette, jdos.cpu.Callback.CB_RETN, Memory.PhysMake(0xc000, Int10.int10.rom.used),
+        VESA_PMSetPalette, CallbackType.CB_RETN, Memory.PhysMake(0xc000, Int10.int10.rom.used),
         "VESA PM Set Palette");
     /* Finalize the size and clear the required ports pointer */
     Memory.phys_writew((int) Memory.Real2Phys(Int10.int10.rom.pmode_interface) + 6, 0);

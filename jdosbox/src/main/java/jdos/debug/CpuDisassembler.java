@@ -138,10 +138,14 @@ public final class CpuDisassembler {
   private CpuDisassembler() {}
 
   public static String disassemble(int offset, int[] bytes) {
-    return disassemble(offset, bytes, 0);
+    return disassemble(offset, bytes, 0, false);
   }
 
   public static String disassemble(int offset, int[] bytes, int flags) {
+    return disassemble(offset, bytes, flags, false);
+  }
+
+  public static String disassemble(int offset, int[] bytes, int flags, boolean bit32) {
     if (bytes == null || bytes.length == 0 || bytes[0] < 0) {
       return "??";
     }
@@ -157,6 +161,14 @@ public final class CpuDisassembler {
     }
 
     int opcode = bytes[index];
+    String jump = formatJumpOpcode(opcode, bytes, index + 1, offset, flags);
+    if (jump != null) {
+      if (prefix != null) {
+        return prefix + " " + jump;
+      }
+      return jump;
+    }
+
     String template;
     int operandIndex = index + 1;
     if (opcode == 0x0F && operandIndex < bytes.length) {
@@ -174,11 +186,112 @@ public final class CpuDisassembler {
           : prefix + String.format(Locale.ROOT, " db %02X", opcode);
     }
 
-    String result = formatTemplate(template, bytes, operandIndex, offset, flags);
+    String result = formatTemplate(template, bytes, operandIndex, offset, flags, bit32);
     if (prefix != null) {
       result = prefix + " " + result;
     }
     return result;
+  }
+
+  private static String formatJumpOpcode(int opcode, int[] bytes, int operandIndex,
+      int offset, int flags) {
+    if (opcode == 0xEB) {
+      if (operandIndex >= bytes.length || bytes[operandIndex] < 0) {
+        return "jmp ????";
+      }
+      int displacement = (byte) bytes[operandIndex];
+      int target = (offset + 2 + displacement) & 0xFFFF;
+      int relative = target - (offset + 2);
+      String direction = relative < 0 ? "up" : "down";
+      return formatBranch("jmp", target, relative, direction);
+    }
+
+    if (opcode == 0xE9) {
+      if (operandIndex + 1 >= bytes.length) {
+        return "jmp ????";
+      }
+      int low = bytes[operandIndex] & 0xFF;
+      int high = bytes[operandIndex + 1] & 0xFF;
+      int displacement = (short) (low | high << 8);
+      int target = (offset + 3 + displacement) & 0xFFFF;
+      int relative = target - (offset + 3);
+      String direction = relative < 0 ? "up" : "down";
+      return formatBranch("jmp", target, relative, direction);
+    }
+
+    if (opcode >= 0x70 && opcode <= 0x7F) {
+      String[] names = {
+          "jo", "jno", "jb", "jnc", "je", "jne", "jbe", "ja",
+          "js", "jns", "jp", "jnp", "jl", "jnge", "jle", "jnle"
+      };
+      if (operandIndex >= bytes.length || bytes[operandIndex] < 0) {
+        return names[opcode - 0x70] + " ????";
+      }
+      int displacement = (byte) bytes[operandIndex];
+      int target = (offset + 2 + displacement) & 0xFFFF;
+      boolean jumped = switch (opcode) {
+        case 0x70 -> (flags & 0x800) != 0;
+        case 0x71 -> (flags & 0x800) == 0;
+        case 0x72 -> (flags & 0x1) != 0;
+        case 0x73 -> (flags & 0x1) == 0;
+        case 0x74 -> (flags & 0x40) != 0;
+        case 0x75 -> (flags & 0x40) == 0;
+        case 0x76 -> (flags & 0x40) != 0 || (flags & 0x1) != 0;
+        case 0x77 -> (flags & 0x40) == 0 && (flags & 0x1) == 0;
+        case 0x78 -> (flags & 0x80) != 0;
+        case 0x79 -> (flags & 0x80) == 0;
+        case 0x7A -> (flags & 0x4) != 0;
+        case 0x7B -> (flags & 0x4) == 0;
+        case 0x7C -> ((flags & 0x80) != 0) != ((flags & 0x800) != 0);
+        case 0x7D -> ((flags & 0x80) != 0) == ((flags & 0x800) != 0);
+        case 0x7E -> (flags & 0x40) != 0
+            || (((flags & 0x80) != 0) != ((flags & 0x800) != 0));
+        case 0x7F -> (flags & 0x40) == 0
+            && (((flags & 0x80) != 0) == ((flags & 0x800) != 0));
+        default -> false;
+      };
+      int relative = target - (offset + 2);
+      String status = jumped
+          ? relative < 0 ? "up" : "down"
+          : "no jmp";
+      return formatBranch(names[opcode - 0x70], target, relative, status);
+    }
+
+    if (opcode == 0x0F && operandIndex < bytes.length
+        && bytes[operandIndex] >= 0x80 && bytes[operandIndex] <= 0x8F) {
+      int second = bytes[operandIndex];
+      String[] names = {
+          "jo", "jno", "jb", "jnb", "je", "jne", "jbe", "ja",
+          "js", "jns", "jp", "jnp", "jl", "jge", "jle", "jg"
+      };
+      int displacementIndex = operandIndex + 1;
+      if (displacementIndex + 1 >= bytes.length) {
+        return names[second - 0x80] + " ????";
+      }
+      int low = bytes[displacementIndex] & 0xFF;
+      int high = bytes[displacementIndex + 1] & 0xFF;
+      int displacement = (short) (low | high << 8);
+      int target = (offset + 4 + displacement) & 0xFFFF;
+      int relative = target - (offset + 4);
+      String status = relative < 0 ? "up" : "down";
+      return formatBranch(names[second - 0x80], target, relative, status);
+    }
+
+    return null;
+  }
+
+  private static String formatBranch(String mnemonic, int target, int relative,
+      String status) {
+    String relativeText;
+    if (relative == 0) {
+      relativeText = "$+0";
+    } else if (relative > 0) {
+      relativeText = String.format(Locale.ROOT, "$+%02X", relative);
+    } else {
+      relativeText = String.format(Locale.ROOT, "$-%02X", -relative);
+    }
+    return String.format(Locale.ROOT, "%-4s  %08X (%s)            (%s)",
+        mnemonic, target, relativeText, status);
   }
 
   private static boolean isPrefix(int opcode) {
@@ -205,7 +318,7 @@ public final class CpuDisassembler {
   }
 
   private static String formatTemplate(String template, int[] bytes, int operandIndex,
-      int offset, int flags) {
+      int offset, int flags, boolean bit32) {
     if (template.startsWith("%g")) {
       int group = template.charAt(2) - '0';
       int modrmIndex = operandIndex;
@@ -220,6 +333,21 @@ public final class CpuDisassembler {
       }
 
       String remainder = template.length() > 3 ? template.substring(3).trim() : "";
+      if (remainder.contains("%Ix")) {
+        int immediate = modrmIndex + 1 < bytes.length
+            ? (byte) bytes[modrmIndex + 1] : 0;
+        int immediate16 = immediate & 0xFFFF;
+        return mnemonic + " " + formatModRm(bytes, modrmIndex, false)
+            + String.format(Locale.ROOT, ",%04X", immediate16);
+      }
+      if (remainder.contains("%Iv")) {
+        int low = modrmIndex + 1 < bytes.length
+            ? bytes[modrmIndex + 1] & 0xFF : 0;
+        int high = modrmIndex + 2 < bytes.length
+            ? bytes[modrmIndex + 2] & 0xFF : 0;
+        return mnemonic + " " + formatModRm(bytes, modrmIndex, false)
+            + String.format(Locale.ROOT, ",%04X", low | high << 8);
+      }
       if (remainder.contains("%Eb") || remainder.contains("%Ev")) {
         return mnemonic + " " + formatModRm(bytes, modrmIndex, remainder.contains("%Eb"));
       }
@@ -234,15 +362,35 @@ public final class CpuDisassembler {
 
     String result = template;
     result = replaceBranches(result, bytes, operandIndex, offset, flags);
-    result = result.replace("%eax", "eax").replace("%ecx", "ecx")
-        .replace("%edx", "edx").replace("%ebx", "ebx")
-        .replace("%esp", "esp").replace("%ebp", "ebp")
-        .replace("%esi", "esi").replace("%edi", "edi");
+    result = replaceGeneralRegisterNames(result, bit32);
     result = replaceModRmPlaceholders(result, bytes, operandIndex);
     result = replaceImmediates(result, bytes, operandIndex);
     result = result.replace("%2", "two-byte");
     result = result.replaceAll("%[A-Za-z][A-Za-z0-9]*", "");
     return result.trim();
+  }
+
+  private static String replaceGeneralRegisterNames(String template, boolean bit32) {
+    if (bit32) {
+      return template.replace("%eax", "eax").replace("%ecx", "ecx")
+          .replace("%edx", "edx").replace("%ebx", "ebx")
+          .replace("%esp", "esp").replace("%ebp", "ebp")
+          .replace("%esi", "esi").replace("%edi", "edi")
+          .replace("eax", "eax").replace("ecx", "ecx")
+          .replace("edx", "edx").replace("ebx", "ebx")
+          .replace("esp", "esp").replace("ebp", "ebp")
+          .replace("esi", "esi").replace("edi", "edi");
+    }
+
+    return template
+        .replace("%eax", "ax").replace("%ecx", "cx")
+        .replace("%edx", "dx").replace("%ebx", "bx")
+        .replace("%esp", "sp").replace("%ebp", "bp")
+        .replace("%esi", "si").replace("%edi", "di")
+        .replace("eax", "ax").replace("ecx", "cx")
+        .replace("edx", "dx").replace("ebx", "bx")
+        .replace("esp", "sp").replace("ebp", "bp")
+        .replace("esi", "si").replace("edi", "di");
   }
 
   private static String replaceBranches(String template, int[] bytes, int operandIndex,

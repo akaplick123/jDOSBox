@@ -1,0 +1,52 @@
+package jdos.debug;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import jdos.cpu.CPU_Regs;
+import org.junit.jupiter.api.Test;
+
+class CpuDisassemblerTest {
+
+  @Test
+  void disassemblerUses16BitPushRegisterName() {
+    assertThat(CpuDisassembler.disassemble(0, new int[] {0x53}, 0))
+        .isEqualTo("push bx");
+  }
+
+  @Test
+  void disassemblerPrintsSignExtendedAddImmediate() {
+    assertThat(CpuDisassembler.disassemble(0, new int[] {0x83, 0xC3, 0x3C}, 0))
+        .isEqualTo("add bx,003C");
+  }
+
+  @Test
+  void disassemblerPrintsWordAddImmediate() {
+    assertThat(CpuDisassembler.disassemble(0, new int[] {0x81, 0xC3, 0x3C, 0x00}, 0))
+        .isEqualTo("add bx,003C");
+  }
+
+  @Test
+  void disassemblerPrintsTakenAndNotTakenShortJump() {
+    assertThat(CpuDisassembler.disassemble(0x34,
+        new int[] {0x75, 0xED}, CPU_Regs.ZF))
+        .isEqualTo("jne   00000023 ($-13)            (no jmp)");
+
+    assertThat(CpuDisassembler.disassemble(0x34,
+        new int[] {0x75, 0xED}, 0))
+        .isEqualTo("jne   00000023 ($-13)            (up)");
+  }
+
+  @Test
+  void disassemblerPrintsUnconditionalShortJump() {
+    assertThat(CpuDisassembler.disassemble(0x34,
+        new int[] {0xEB, 0xED}, 0))
+        .isEqualTo("jmp   00000023 ($-13)            (up)");
+  }
+
+  @Test
+  void disassemblerPrintsConditionalNearJump() {
+    assertThat(CpuDisassembler.disassemble(0x100,
+        new int[] {0x0F, 0x85, 0x80, 0xFF}, 0))
+        .isEqualTo("jne   00000084 ($-80)            (up)");
+  }
+}

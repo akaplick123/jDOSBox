@@ -11,8 +11,8 @@ import jdos.cpu.core_dynamic.CodePageHandlerDynRec;
 import jdos.cpu.core_dynamic.Helper;
 import jdos.cpu.core_dynamic.Mod;
 import jdos.misc.Log;
-import jdos.types.LogSeverities;
-import jdos.types.LogTypes;
+import jdos.misc.LogSeverity;
+import jdos.misc.LogType;
 
 public class Decoder extends Helper {
 
@@ -2753,8 +2753,8 @@ public class Decoder extends Helper {
                 }
                 break;
               default:
-                if (Log.level <= LogSeverities.LOG_ERROR) {
-                  Log.log(LogTypes.LOG_CPU, LogSeverities.LOG_ERROR,
+                if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+                  Log.log(LogType.LOG_CPU, LogSeverity.LOG_ERROR,
                       "CPU:GRP5:Illegal Call " + Integer.toString((rm >> 3) & 7, 16));
                 }
                 block.instruction = Inst.ILLEGAL;
@@ -3704,8 +3704,8 @@ public class Decoder extends Helper {
                 }
                 break;
               default:
-                if (Log.level <= LogSeverities.LOG_ERROR) {
-                  Log.log(LogTypes.LOG_CPU, LogSeverities.LOG_ERROR,
+                if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+                  Log.log(LogType.LOG_CPU, LogSeverity.LOG_ERROR,
                       "CPU:GRP5:Illegal Call " + Integer.toString((rm >> 3) & 7, 16));
                 }
                 block.instruction = Inst.ILLEGAL;

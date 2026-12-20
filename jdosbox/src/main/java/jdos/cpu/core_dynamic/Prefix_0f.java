@@ -3,8 +3,8 @@ package jdos.cpu.core_dynamic;
 import jdos.cpu.CPU;
 import jdos.cpu.Instructions;
 import jdos.misc.Log;
-import jdos.types.LogSeverities;
-import jdos.types.LogTypes;
+import jdos.misc.LogSeverity;
+import jdos.misc.LogType;
 
 public class Prefix_0f extends Helper {
 
@@ -189,8 +189,8 @@ public class Prefix_0f extends Helper {
         if (rm < 0xc0) {
           int which = (rm >> 3) & 7;
           rm |= 0xc0;
-          if (Log.level <= LogSeverities.LOG_ERROR) {
-            Log.log(LogTypes.LOG_CPU, LogSeverities.LOG_ERROR,
+          if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+            Log.log(LogType.LOG_CPU, LogSeverity.LOG_ERROR,
                 "MOV XXX,CR" + which + " with non-register");
           }
         }
@@ -207,8 +207,8 @@ public class Prefix_0f extends Helper {
         if (rm < 0xc0) {
           int which = (rm >> 3) & 7;
           rm |= 0xc0;
-          if (Log.level <= LogSeverities.LOG_ERROR) {
-            Log.log(LogTypes.LOG_CPU, LogSeverities.LOG_ERROR,
+          if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+            Log.log(LogType.LOG_CPU, LogSeverity.LOG_ERROR,
                 "MOV XXX,DR" + which + " with non-register");
           }
         }
@@ -225,8 +225,8 @@ public class Prefix_0f extends Helper {
         if (rm < 0xc0) {
           int which = (rm >> 3) & 7;
           rm |= 0xc0;
-          if (Log.level <= LogSeverities.LOG_ERROR) {
-            Log.log(LogTypes.LOG_CPU, LogSeverities.LOG_ERROR,
+          if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+            Log.log(LogType.LOG_CPU, LogSeverity.LOG_ERROR,
                 "MOV XXX,CR" + which + " with non-register");
           }
         }
@@ -243,8 +243,8 @@ public class Prefix_0f extends Helper {
         if (rm < 0xc0) {
           int which = (rm >> 3) & 7;
           rm |= 0xc0;
-          if (Log.level <= LogSeverities.LOG_ERROR) {
-            Log.log(LogTypes.LOG_CPU, LogSeverities.LOG_ERROR,
+          if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+            Log.log(LogType.LOG_CPU, LogSeverity.LOG_ERROR,
                 "MOV DR" + which + ",XXX with non-register");
           }
         }
@@ -261,8 +261,8 @@ public class Prefix_0f extends Helper {
         if (rm < 0xc0) {
           int which = (rm >> 3) & 7;
           rm |= 0xc0;
-          if (Log.level <= LogSeverities.LOG_ERROR) {
-            Log.log(LogTypes.LOG_CPU, LogSeverities.LOG_ERROR,
+          if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+            Log.log(LogType.LOG_CPU, LogSeverity.LOG_ERROR,
                 "MOV XXX,TR" + which + " with non-register");
           }
         }
@@ -279,8 +279,8 @@ public class Prefix_0f extends Helper {
         if (rm < 0xc0) {
           int which = (rm >> 3) & 7;
           rm |= 0xc0;
-          if (Log.level <= LogSeverities.LOG_ERROR) {
-            Log.log(LogTypes.LOG_CPU, LogSeverities.LOG_ERROR,
+          if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+            Log.log(LogType.LOG_CPU, LogSeverity.LOG_ERROR,
                 "MOV TR" + which + ",XXX with non-register");
           }
         }

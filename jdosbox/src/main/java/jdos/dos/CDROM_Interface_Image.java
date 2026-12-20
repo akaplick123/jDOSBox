@@ -15,8 +15,8 @@ import jdos.hardware.Memory;
 import jdos.hardware.Mixer;
 import jdos.misc.Log;
 import jdos.misc.setup.Section;
-import jdos.types.LogSeverities;
-import jdos.types.LogTypes;
+import jdos.misc.LogSeverity;
+import jdos.misc.LogType;
 import jdos.util.BooleanRef;
 import jdos.util.FileIO;
 import jdos.util.FileIOFactory;
@@ -418,7 +418,7 @@ public class CDROM_Interface_Image implements Dos_cdrom.CDROM_Interface {
       player.targetFrame = (int) (start + len);
       int track = GetTrack((int) start) - 1;
       if (track >= 0 && ((Track) tracks.elementAt(track)).attr == 0x40) {
-        Log.log(LogTypes.LOG_MISC, LogSeverities.LOG_WARN,
+        Log.log(LogType.LOG_MISC, LogSeverity.LOG_WARN,
             "Game tries to play the data track. Not doing this");
         player.isPlaying = false;
         //Unclear wether return false should be here.

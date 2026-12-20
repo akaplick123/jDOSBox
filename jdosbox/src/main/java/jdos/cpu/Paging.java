@@ -7,8 +7,8 @@ import jdos.misc.Log;
 import jdos.misc.setup.Config;
 import jdos.misc.setup.Module_base;
 import jdos.misc.setup.Section;
-import jdos.types.LogSeverities;
-import jdos.types.LogTypes;
+import jdos.misc.LogSeverity;
+import jdos.misc.LogType;
 import jdos.util.IntRef;
 
 public class Paging extends Module_base {
@@ -626,8 +626,8 @@ void PrintPageInfo(const char* string, PhysPt lin_addr, bool writing, bool prepa
       Core_full.popState();
 
       pf_queue.used--;
-      if (Log.level <= LogSeverities.LOG_NORMAL) {
-        Log.log(LogTypes.LOG_PAGING, LogSeverities.LOG_NORMAL,
+      if (Log.isEnabled( LogSeverity.LOG_NORMAL)) {
+        Log.log(LogType.LOG_PAGING, LogSeverity.LOG_NORMAL,
             "Left PageFault for " + Long.toString(lin_addr, 16) + " queue " + pf_queue.used);
       }
       Flags.copy(old_lflags);
@@ -1236,7 +1236,7 @@ void PrintPageInfo(const char* string, PhysPt lin_addr, bool writing, bool prepa
       Log.exit("Illegal page");
     }
     if (links.used >= PAGING_LINKS) {
-      Log.log(LogTypes.LOG_PAGING, LogSeverities.LOG_NORMAL,
+      Log.log(LogType.LOG_PAGING, LogSeverity.LOG_NORMAL,
           "Not enough paging links, resetting cache");
       PAGING_ClearTLB();
     }
@@ -1319,7 +1319,7 @@ void PrintPageInfo(const char* string, PhysPt lin_addr, bool writing, bool prepa
     }
 
     if (links.used >= PAGING_LINKS) {
-      Log.log(LogTypes.LOG_PAGING, LogSeverities.LOG_NORMAL,
+      Log.log(LogType.LOG_PAGING, LogSeverity.LOG_NORMAL,
           "Not enough paging links, resetting cache");
       PAGING_ClearTLB();
     }

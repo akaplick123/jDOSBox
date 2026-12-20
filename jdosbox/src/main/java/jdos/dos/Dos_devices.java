@@ -9,8 +9,8 @@ import jdos.ints.Bios_keyboard;
 import jdos.ints.Int10;
 import jdos.ints.Int10_char;
 import jdos.misc.Log;
-import jdos.types.LogSeverities;
-import jdos.types.LogTypes;
+import jdos.misc.LogSeverity;
+import jdos.misc.LogType;
 import jdos.util.IntRef;
 import jdos.util.LongRef;
 import jdos.util.ShortRef;
@@ -115,22 +115,22 @@ public class Dos_devices {
       for (/*Bitu*/int i = 0; i < size.value; i++) {
         data[i] = 0;
       }
-      if (Log.level <= LogSeverities.LOG_NORMAL) {
-        Log.log(LogTypes.LOG_IOCTL, LogSeverities.LOG_NORMAL, GetName() + ":READ");
+      if (Log.isEnabled(LogSeverity.LOG_NORMAL)) {
+        Log.log(LogType.LOG_IOCTL, LogSeverity.LOG_NORMAL, GetName() + ":READ");
       }
       return true;
     }
 
     public boolean Write(byte[] data,/*Bit16u*/IntRef size) {
-      if (Log.level <= LogSeverities.LOG_NORMAL) {
-        Log.log(LogTypes.LOG_IOCTL, LogSeverities.LOG_NORMAL, GetName() + ":WRITE");
+      if (Log.isEnabled(LogSeverity.LOG_NORMAL)) {
+        Log.log(LogType.LOG_IOCTL, LogSeverity.LOG_NORMAL, GetName() + ":WRITE");
       }
       return true;
     }
 
     public boolean Seek(/*Bit32u*/LongRef pos,/*Bit32u*/int type) {
-      if (Log.level <= LogSeverities.LOG_NORMAL) {
-        Log.log(LogTypes.LOG_IOCTL, LogSeverities.LOG_NORMAL, GetName() + ":SEEK");
+      if (Log.isEnabled(LogSeverity.LOG_NORMAL)) {
+        Log.log(LogType.LOG_IOCTL, LogSeverity.LOG_NORMAL, GetName() + ":SEEK");
       }
       return true;
     }
@@ -300,8 +300,8 @@ public class Dos_devices {
             case 'D':/* scrolling DOWN*/
             case 'M':/* scrolling UP*/
             default:
-              if (Log.level <= LogSeverities.LOG_NORMAL) {
-                Log.log(LogTypes.LOG_IOCTL, LogSeverities.LOG_NORMAL,
+              if (Log.isEnabled(LogSeverity.LOG_NORMAL)) {
+                Log.log(LogType.LOG_IOCTL, LogSeverity.LOG_NORMAL,
                     "ANSI: unknown char " + String.valueOf((char) data[count])
                         + " after a esc"); /*prob () */
               }
@@ -343,7 +343,7 @@ public class Dos_devices {
                   ansi.attr |= 0x08;
                   break;
                 case 4: /* underline */
-                  Log.log(LogTypes.LOG_IOCTL, LogSeverities.LOG_NORMAL,
+                  Log.log(LogType.LOG_IOCTL, LogSeverity.LOG_NORMAL,
                       "ANSI:no support for underline yet");
                   break;
                 case 5: /* blinking */
@@ -426,7 +426,7 @@ public class Dos_devices {
           case 'H':/* Cursor Pos*/
             if (!ansi.warned) { //Inform the debugger that ansi is used.
               ansi.warned = true;
-              Log.log(LogTypes.LOG_IOCTL, LogSeverities.LOG_WARN, "ANSI SEQUENCES USED");
+              Log.log(LogType.LOG_IOCTL, LogSeverity.LOG_WARN, "ANSI SEQUENCES USED");
             }
             /* Turn them into positions that are on the screen */
             if (ansi.data[0] == 0) {
@@ -499,8 +499,8 @@ public class Dos_devices {
               ansi.data[0] = 2;
             }
             if (ansi.data[0] != 2) {/* every version behaves like type 2 */
-              if (Log.level <= LogSeverities.LOG_NORMAL) {
-                Log.log(LogTypes.LOG_IOCTL, LogSeverities.LOG_NORMAL,
+              if (Log.isEnabled(LogSeverity.LOG_NORMAL)) {
+                Log.log(LogType.LOG_IOCTL, LogSeverity.LOG_NORMAL,
                     "ANSI: esc[" + ansi.data[0] + "J called : not supported handling as 2");
               }
             }
@@ -511,7 +511,7 @@ public class Dos_devices {
             break;
           case 'h': /* SET   MODE (if code =7 enable linewrap) */
           case 'I': /* RESET MODE */
-            Log.log(LogTypes.LOG_IOCTL, LogSeverities.LOG_NORMAL,
+            Log.log(LogType.LOG_IOCTL, LogSeverity.LOG_NORMAL,
                 "ANSI: set/reset mode called(not supported)");
             ClearAnsi();
             break;
@@ -545,8 +545,8 @@ public class Dos_devices {
           case 'p':/* reassign keys (needs strings) */
           case 'i':/* printer stuff */
           default:
-            if (Log.level <= LogSeverities.LOG_NORMAL) {
-              Log.log(LogTypes.LOG_IOCTL, LogSeverities.LOG_NORMAL,
+            if (Log.isEnabled(LogSeverity.LOG_NORMAL)) {
+              Log.log(LogType.LOG_IOCTL, LogSeverity.LOG_NORMAL,
                   "ANSI: unhandled char " + String.valueOf((char) data[count]) + " in esc[");
             }
             ClearAnsi();

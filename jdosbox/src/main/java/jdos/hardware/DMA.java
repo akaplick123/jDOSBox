@@ -5,8 +5,8 @@ import jdos.cpu.Paging;
 import jdos.misc.Log;
 import jdos.misc.setup.Module_base;
 import jdos.misc.setup.Section;
-import jdos.types.LogSeverities;
-import jdos.types.LogTypes;
+import jdos.misc.LogSeverity;
+import jdos.misc.LogType;
 
 public class DMA extends Module_base {
 
@@ -373,8 +373,8 @@ public class DMA extends Module_base {
           }
           return ret;
         default:
-          if (Log.level <= LogSeverities.LOG_NORMAL) {
-            Log.log(LogTypes.LOG_DMACONTROL, LogSeverities.LOG_NORMAL,
+          if (Log.isEnabled(LogSeverity.LOG_NORMAL)) {
+            Log.log(LogType.LOG_DMACONTROL, LogSeverity.LOG_NORMAL,
                 "Trying to read undefined DMA port " + Integer.toString(reg, 16));
           }
           break;

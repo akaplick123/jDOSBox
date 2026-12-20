@@ -252,13 +252,13 @@ public class IPX extends Module_base {
         ECBSerialNumber++;
         ECBAmount++;
 
-        Log.log_msg(StringHelper.sprintf(
+        Log.log_msgf(
             "ECB: SN%7d created.   Number of ECBs: %3d, ESR %4x:%4x, ECB %4x:%4x",
             SerialNumber,
             ECBAmount,
             Memory.real_readw(Memory.RealSeg(ECBAddr), Memory.RealOff(ECBAddr) + 6),
             Memory.real_readw(Memory.RealSeg(ECBAddr), Memory.RealOff(ECBAddr) + 4),
-            segment, offset));
+            segment, offset);
       }
 
       isInESRList = false;
@@ -416,8 +416,8 @@ public class IPX extends Module_base {
     public void close() {
       if (Config.IPX_DEBUGMSG) {
         ECBAmount--;
-        Log.log_msg(StringHelper.sprintf("ECB: SN%7d destroyed. Remaining ECBs: %3d",
-            SerialNumber, ECBAmount));
+        Log.log_msgf("ECB: SN%7d destroyed. Remaining ECBs: %3d",
+            SerialNumber, ECBAmount);
       }
 
       if (isInESRList) {
@@ -560,12 +560,12 @@ public class IPX extends Module_base {
     switch (CPU_Regs.reg_ebx.word()) {
       case 0x0000:  // Open socket
         OpenSocket();
-        Log.log_msg(StringHelper.sprintf("IPX: Open socket %4x",
-            swapByte(CPU_Regs.reg_edx.word())));
+        Log.log_msgf("IPX: Open socket %4x",
+            swapByte(CPU_Regs.reg_edx.word()));
         break;
       case 0x0001:  // Close socket
-        Log.log_msg(StringHelper.sprintf("IPX: Close socket %4x",
-            swapByte(CPU_Regs.reg_edx.word())));
+        Log.log_msgf("IPX: Close socket %4x",
+            swapByte(CPU_Regs.reg_edx.word()));
         CloseSocket();
         break;
       case 0x0002:  // get local target
@@ -655,10 +655,10 @@ public class IPX extends Module_base {
         break;
       case 0x0009:    // Get internetwork address
       {
-        Log.log_msg(StringHelper.sprintf("IPX: Get internetwork address %2x:%2x:%2x:%2x:%2x:%2x",
+        Log.log_msgf("IPX: Get internetwork address %2x:%2x:%2x:%2x:%2x:%2x",
             (localIpxAddr.netnode[5] & 0xFF), (localIpxAddr.netnode[4] & 0xFF),
             (localIpxAddr.netnode[3] & 0xFF), (localIpxAddr.netnode[2] & 0xFF),
-            (localIpxAddr.netnode[1] & 0xFF), (localIpxAddr.netnode[0] & 0xFF)));
+            (localIpxAddr.netnode[1] & 0xFF), (localIpxAddr.netnode[0] & 0xFF));
 
         //Bit8u * addrptr = (Bit8u *)&localIpxAddr;
         byte[] addrptr = localIpxAddr.toByteArray();
@@ -690,8 +690,8 @@ public class IPX extends Module_base {
         break;
 
       default:
-        Log.log_msg(StringHelper.sprintf("Unhandled IPX function: %4x",
-            CPU_Regs.reg_ebx.word()));
+        Log.log_msgf("Unhandled IPX function: %4x",
+            CPU_Regs.reg_ebx.word());
         break;
     }
   }
@@ -1094,17 +1094,16 @@ public class IPX extends Module_base {
         }
       }
 
-      Log.log_msg(
-          StringHelper.sprintf("IPX: Connected to server.  IPX address is %d:%d:%d:%d:%d:%d",
+      Log.log_msgf("IPX: Connected to server.  IPX address is %d:%d:%d:%d:%d:%d",
               (localIpxAddr.netnode[0] & 0xFF), (localIpxAddr.netnode[1] & 0xFF),
               (localIpxAddr.netnode[2] & 0xFF), (localIpxAddr.netnode[3] & 0xFF),
-              (localIpxAddr.netnode[4] & 0xFF), (localIpxAddr.netnode[5] & 0xFF)));
+              (localIpxAddr.netnode[4] & 0xFF), (localIpxAddr.netnode[5] & 0xFF));
 
       incomingPacket.connected = true;
       Timer.TIMER_AddTickHandler(IPX_ClientLoop);
       return true;
     } catch (Exception e) {
-      e.printStackTrace();
+      e.printStackTrace(System.err);
     }
     return false;
   }

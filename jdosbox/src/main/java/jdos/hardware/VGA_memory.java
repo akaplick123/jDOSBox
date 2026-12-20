@@ -4,8 +4,8 @@ import jdos.Dosbox;
 import jdos.cpu.Paging;
 import jdos.misc.Log;
 import jdos.misc.setup.Section;
-import jdos.types.LogSeverities;
-import jdos.types.LogTypes;
+import jdos.misc.LogSeverity;
+import jdos.misc.LogType;
 import jdos.types.MachineType;
 import jdos.types.SVGACards;
 import jdos.util.Ptr;
@@ -83,8 +83,8 @@ public class VGA_memory {
             VGA.ExpandTable[val] & VGA.vga.config.full_bit_mask);
         break;
       default:
-        if (Log.level <= LogSeverities.LOG_NORMAL) {
-          Log.log(LogTypes.LOG_VGAMISC, LogSeverities.LOG_NORMAL,
+        if (Log.isEnabled(LogSeverity.LOG_NORMAL)) {
+          Log.log(LogType.LOG_VGAMISC, LogSeverity.LOG_NORMAL,
               "VGA:Unsupported write mode " + VGA.vga.config.write_mode);
         }
         full = 0;

@@ -7,8 +7,8 @@ import jdos.hardware.Memory;
 import jdos.misc.Log;
 import jdos.misc.setup.Section;
 import jdos.misc.setup.Section_prop;
-import jdos.types.LogSeverities;
-import jdos.types.LogTypes;
+import jdos.misc.LogSeverity;
+import jdos.misc.LogType;
 
 public class FPU {
 
@@ -1448,8 +1448,8 @@ public class FPU {
         }
         break;
       case 0x01: /* UNKNOWN */
-        if (Log.level <= LogSeverities.LOG_WARN) {
-          Log.log(LogTypes.LOG_FPU, LogSeverities.LOG_WARN,
+        if (Log.isEnabled(LogSeverity.LOG_WARN)) {
+          Log.log(LogType.LOG_FPU, LogSeverity.LOG_WARN,
               "ESC EA 1:Unhandled group " + group + " subfunction " + sub);
         }
         break;
@@ -1490,8 +1490,8 @@ public class FPU {
         }
         break;
       default:
-        if (Log.level <= LogSeverities.LOG_WARN) {
-          Log.log(LogTypes.LOG_FPU, LogSeverities.LOG_WARN,
+        if (Log.isEnabled(LogSeverity.LOG_WARN)) {
+          Log.log(LogType.LOG_FPU, LogSeverity.LOG_WARN,
               "ESC EA 1:Unhandled group " + group + " subfunction " + sub);
         }
         break;
@@ -1546,8 +1546,8 @@ public class FPU {
             break;
           case 0x02:       /* UNKNOWN */
           case 0x03:       /* ILLEGAL */
-            if (Log.level <= LogSeverities.LOG_WARN) {
-              Log.log(LogTypes.LOG_FPU, LogSeverities.LOG_WARN,
+            if (Log.isEnabled(LogSeverity.LOG_WARN)) {
+              Log.log(LogType.LOG_FPU, LogSeverity.LOG_WARN,
                   "ESC 1:Unhandled group " + group + " subfunction " + sub);
             }
             break;
@@ -1565,8 +1565,8 @@ public class FPU {
             break;
           case 0x06:       /* FTSTP (cyrix)*/
           case 0x07:       /* UNKNOWN */
-            if (Log.level <= LogSeverities.LOG_WARN) {
-              Log.log(LogTypes.LOG_FPU, LogSeverities.LOG_WARN,
+            if (Log.isEnabled(LogSeverity.LOG_WARN)) {
+              Log.log(LogType.LOG_FPU, LogSeverity.LOG_WARN,
                   "ESC 1:Unhandled group " + group + " subfunction " + sub);
             }
             break;
@@ -1617,8 +1617,8 @@ public class FPU {
             }
             break;
           case 0x07:       /* ILLEGAL */
-            if (Log.level <= LogSeverities.LOG_WARN) {
-              Log.log(LogTypes.LOG_FPU, LogSeverities.LOG_WARN,
+            if (Log.isEnabled(LogSeverity.LOG_WARN)) {
+              Log.log(LogType.LOG_FPU, LogSeverity.LOG_WARN,
                   "ESC 1:Unhandled group " + group + " subfunction " + sub);
             }
             break;
@@ -1675,8 +1675,8 @@ public class FPU {
             }
             break;
           default:
-            if (Log.level <= LogSeverities.LOG_WARN) {
-              Log.log(LogTypes.LOG_FPU, LogSeverities.LOG_WARN,
+            if (Log.isEnabled(LogSeverity.LOG_WARN)) {
+              Log.log(LogType.LOG_FPU, LogSeverity.LOG_WARN,
                   "ESC 1:Unhandled group " + group + " subfunction " + sub);
             }
             break;
@@ -1733,16 +1733,16 @@ public class FPU {
             }
             break;
           default:
-            if (Log.level <= LogSeverities.LOG_WARN) {
-              Log.log(LogTypes.LOG_FPU, LogSeverities.LOG_WARN,
+            if (Log.isEnabled(LogSeverity.LOG_WARN)) {
+              Log.log(LogType.LOG_FPU, LogSeverity.LOG_WARN,
                   "ESC 1:Unhandled group " + group + " subfunction " + sub);
             }
             break;
         }
         break;
       default:
-        if (Log.level <= LogSeverities.LOG_WARN) {
-          Log.log(LogTypes.LOG_FPU, LogSeverities.LOG_WARN,
+        if (Log.isEnabled(LogSeverity.LOG_WARN)) {
+          Log.log(LogType.LOG_FPU, LogSeverity.LOG_WARN,
               "ESC 1:Unhandled group " + group + " subfunction " + sub);
         }
     }
@@ -1850,16 +1850,16 @@ public class FPU {
             }
             break;
           default:
-            if (Log.level <= LogSeverities.LOG_WARN) {
-              Log.log(LogTypes.LOG_FPU, LogSeverities.LOG_WARN,
+            if (Log.isEnabled(LogSeverity.LOG_WARN)) {
+              Log.log(LogType.LOG_FPU, LogSeverity.LOG_WARN,
                   "ESC 2:Unhandled group " + group + " subfunction " + sub);
             }
             break;
         }
         break;
       default:
-        if (Log.level <= LogSeverities.LOG_WARN) {
-          Log.log(LogTypes.LOG_FPU, LogSeverities.LOG_WARN,
+        if (Log.isEnabled(LogSeverity.LOG_WARN)) {
+          Log.log(LogType.LOG_FPU, LogSeverity.LOG_WARN,
               "ESC 2:Unhandled group " + group + " subfunction " + sub);
         }
         break;
@@ -1912,8 +1912,8 @@ public class FPU {
         }
         break;
       default:
-        if (Log.level <= LogSeverities.LOG_WARN) {
-          Log.log(LogTypes.LOG_FPU, LogSeverities.LOG_WARN,
+        if (Log.isEnabled(LogSeverity.LOG_WARN)) {
+          Log.log(LogType.LOG_FPU, LogSeverity.LOG_WARN,
               "ESC 3 EA:Unhandled group " + group + " subfunction " + sub);
         }
     }
@@ -1955,8 +1955,8 @@ public class FPU {
         switch (sub) {
           case 0x00:                //FNENI
           case 0x01:                //FNDIS
-            if (Log.level <= LogSeverities.LOG_ERROR) {
-              Log.log(LogTypes.LOG_FPU, LogSeverities.LOG_ERROR,
+            if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+              Log.log(LogType.LOG_FPU, LogSeverity.LOG_ERROR,
                   "8087 only fpu code used esc 3: group 4: subfuntion :" + sub);
             }
             break;
@@ -1990,8 +1990,8 @@ public class FPU {
         }
         break;
       default:
-        if (Log.level <= LogSeverities.LOG_WARN) {
-          Log.log(LogTypes.LOG_FPU, LogSeverities.LOG_WARN,
+        if (Log.isEnabled(LogSeverity.LOG_WARN)) {
+          Log.log(LogType.LOG_FPU, LogSeverity.LOG_WARN,
               "ESC 3:Unhandled group " + group + " subfunction " + sub);
         }
         break;
@@ -2171,8 +2171,8 @@ public class FPU {
         }
         break;
       default:
-        if (Log.level <= LogSeverities.LOG_WARN) {
-          Log.log(LogTypes.LOG_FPU, LogSeverities.LOG_WARN,
+        if (Log.isEnabled(LogSeverity.LOG_WARN)) {
+          Log.log(LogType.LOG_FPU, LogSeverity.LOG_WARN,
               "ESC 5 EA:Unhandled group " + group + " subfunction " + sub);
         }
     }
@@ -2223,8 +2223,8 @@ public class FPU {
         }
         break;
       default:
-        if (Log.level <= LogSeverities.LOG_WARN) {
-          Log.log(LogTypes.LOG_FPU, LogSeverities.LOG_WARN,
+        if (Log.isEnabled(LogSeverity.LOG_WARN)) {
+          Log.log(LogType.LOG_FPU, LogSeverity.LOG_WARN,
               "ESC 5:Unhandled group " + group + " subfunction " + sub);
         }
         break;
@@ -2320,8 +2320,8 @@ public class FPU {
         break;  /* TODO IS THIS ALLRIGHT ????????? */
       case 0x03:  /*FCOMPP*/
         if (sub != 1) {
-          if (Log.level <= LogSeverities.LOG_WARN) {
-            Log.log(LogTypes.LOG_FPU, LogSeverities.LOG_WARN,
+          if (Log.isEnabled(LogSeverity.LOG_WARN)) {
+            Log.log(LogType.LOG_FPU, LogSeverity.LOG_WARN,
                 "ESC 6:Unhandled group " + group + " subfunction " + sub);
           }
           return;
@@ -2418,8 +2418,8 @@ public class FPU {
         }
         break;
       default:
-        if (Log.level <= LogSeverities.LOG_WARN) {
-          Log.log(LogTypes.LOG_FPU, LogSeverities.LOG_WARN,
+        if (Log.isEnabled(LogSeverity.LOG_WARN)) {
+          Log.log(LogType.LOG_FPU, LogSeverity.LOG_WARN,
               "ESC 7 EA:Unhandled group " + group + " subfunction " + sub);
         }
         break;
@@ -2463,8 +2463,8 @@ public class FPU {
             }
             break;
           default:
-            if (Log.level <= LogSeverities.LOG_WARN) {
-              Log.log(LogTypes.LOG_FPU, LogSeverities.LOG_WARN,
+            if (Log.isEnabled(LogSeverity.LOG_WARN)) {
+              Log.log(LogType.LOG_FPU, LogSeverity.LOG_WARN,
                   "ESC 7:Unhandled group " + group + " subfunction " + sub);
             }
             break;
@@ -2483,8 +2483,8 @@ public class FPU {
         }
         break;
       default:
-        if (Log.level <= LogSeverities.LOG_WARN) {
-          Log.log(LogTypes.LOG_FPU, LogSeverities.LOG_WARN,
+        if (Log.isEnabled(LogSeverity.LOG_WARN)) {
+          Log.log(LogType.LOG_FPU, LogSeverity.LOG_WARN,
               "ESC 7:Unhandled group " + group + " subfunction " + sub);
         }
         break;

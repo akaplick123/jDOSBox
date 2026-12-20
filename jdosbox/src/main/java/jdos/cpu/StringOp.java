@@ -4,8 +4,8 @@ import jdos.cpu.core_normal.Prefix_helpers;
 import jdos.hardware.IO;
 import jdos.hardware.Memory;
 import jdos.misc.Log;
-import jdos.types.LogSeverities;
-import jdos.types.LogTypes;
+import jdos.misc.LogSeverity;
+import jdos.misc.LogType;
 
 public class StringOp extends Prefix_helpers {
 
@@ -364,8 +364,8 @@ public class StringOp extends Prefix_helpers {
         }
         break;
         default:
-          if (Log.level <= LogSeverities.LOG_ERROR) {
-            Log.log(LogTypes.LOG_CPU, LogSeverities.LOG_ERROR, "Unhandled string op " + type);
+          if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+            Log.log(LogType.LOG_CPU, LogSeverity.LOG_ERROR, "Unhandled string op " + type);
           }
           Log.exit("Unhandled string op " + type);
       }
@@ -684,8 +684,8 @@ public class StringOp extends Prefix_helpers {
         }
         break;
         default:
-          if (Log.level <= LogSeverities.LOG_ERROR) {
-            Log.log(LogTypes.LOG_CPU, LogSeverities.LOG_ERROR, "Unhandled string op " + type);
+          if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+            Log.log(LogType.LOG_CPU, LogSeverity.LOG_ERROR, "Unhandled string op " + type);
           }
           Log.exit("Unhandled string op " + type);
       }

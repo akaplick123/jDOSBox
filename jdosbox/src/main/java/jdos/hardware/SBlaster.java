@@ -8,8 +8,8 @@ import jdos.misc.setup.Module_base;
 import jdos.misc.setup.Section;
 import jdos.misc.setup.Section_prop;
 import jdos.shell.AutoexecObject;
-import jdos.types.LogSeverities;
-import jdos.types.LogTypes;
+import jdos.misc.LogSeverity;
+import jdos.misc.LogType;
 import jdos.util.IntRef;
 import jdos.util.ShortRef;
 import jdos.util.StringHelper;
@@ -273,8 +273,8 @@ public class SBlaster extends Module_base {
   }
 
   private static void SB_RaiseIRQ(/*SB_IRQS*/int type) {
-    if (Log.level <= LogSeverities.LOG_NORMAL) {
-      Log.log(LogTypes.LOG_SB, LogSeverities.LOG_NORMAL, "Raising IRQ");
+    if (Log.isEnabled(LogSeverity.LOG_NORMAL)) {
+      Log.log(LogType.LOG_SB, LogSeverity.LOG_NORMAL, "Raising IRQ");
     }
     switch (type) {
       case SB_IRQ_8:
@@ -312,8 +312,8 @@ public class SBlaster extends Module_base {
           GenerateDMASound(sb.dma.min);
           sb.mode = MODE_DMA_MASKED;
           //			DSP_ChangeMode(MODE_DMA_MASKED);
-          if (Log.level <= LogSeverities.LOG_NORMAL) {
-            Log.log(LogTypes.LOG_SB, LogSeverities.LOG_NORMAL,
+          if (Log.isEnabled(LogSeverity.LOG_NORMAL)) {
+            Log.log(LogType.LOG_SB, LogSeverity.LOG_NORMAL,
                 "DMA masked,stopping output, left " + chan.currcnt);
           }
         }
@@ -322,8 +322,8 @@ public class SBlaster extends Module_base {
           DSP_ChangeMode(MODE_DMA);
           //			sb.mode=MODE_DMA;
           CheckDMAEnd();
-          if (Log.level <= LogSeverities.LOG_NORMAL) {
-            Log.log(LogTypes.LOG_SB, LogSeverities.LOG_NORMAL,
+          if (Log.isEnabled(LogSeverity.LOG_NORMAL)) {
+            Log.log(LogType.LOG_SB, LogSeverity.LOG_NORMAL,
                 "DMA unmasked,starting output, auto " + chan.autoinit + " block " + chan.basecnt);
           }
         }
@@ -358,7 +358,7 @@ public class SBlaster extends Module_base {
     int samp = sample + scale.value;
 
     if ((samp < 0) || (samp > 63)) {
-      Log.log(LogTypes.LOG_SB, LogSeverities.LOG_ERROR, "Bad ADPCM-4 sample");
+      Log.log(LogType.LOG_SB, LogSeverity.LOG_ERROR, "Bad ADPCM-4 sample");
       if (samp < 0) {
         samp = 0;
       }
@@ -398,7 +398,7 @@ public class SBlaster extends Module_base {
     /*Bits*/
     int samp = sample + scale.value;
     if ((samp < 0) || (samp > 23)) {
-      Log.log(LogTypes.LOG_SB, LogSeverities.LOG_ERROR, "Bad ADPCM-2 sample");
+      Log.log(LogType.LOG_SB, LogSeverity.LOG_ERROR, "Bad ADPCM-2 sample");
       if (samp < 0) {
         samp = 0;
       }
@@ -441,7 +441,7 @@ public class SBlaster extends Module_base {
     /*Bits*/
     int samp = sample + scale.value;
     if ((samp < 0) || (samp > 39)) {
-      Log.log(LogTypes.LOG_SB, LogSeverities.LOG_ERROR, "Bad ADPCM-3 sample");
+      Log.log(LogType.LOG_SB, LogSeverity.LOG_ERROR, "Bad ADPCM-3 sample");
       if (samp < 0) {
         samp = 0;
       }
@@ -617,13 +617,13 @@ public class SBlaster extends Module_base {
         SB_RaiseIRQ(SB_IRQ_8);
       }
       if (!sb.dma.autoinit) {
-        Log.log(LogTypes.LOG_SB, LogSeverities.LOG_NORMAL, "Single cycle transfer ended");
+        Log.log(LogType.LOG_SB, LogSeverity.LOG_NORMAL, "Single cycle transfer ended");
         sb.mode = MODE_NONE;
         sb.dma.mode = DSP_DMA_NONE;
       } else {
         sb.dma.left = sb.dma.total;
         if (sb.dma.left == 0) {
-          Log.log(LogTypes.LOG_SB, LogSeverities.LOG_NORMAL, "Auto-init transfer with 0 size");
+          Log.log(LogType.LOG_SB, LogSeverity.LOG_NORMAL, "Auto-init transfer with 0 size");
           sb.mode = MODE_NONE;
         }
       }
@@ -675,15 +675,15 @@ public class SBlaster extends Module_base {
       int bigger = (sb.dma.left > sb.dma.min) ? sb.dma.min : sb.dma.left;
       float delay = (bigger * 1000.0f) / sb.dma.rate;
       Pic.PIC_AddEvent(DMA_Silent_Event, delay, bigger);
-      if (Log.level <= LogSeverities.LOG_NORMAL) {
-        Log.log(LogTypes.LOG_SB, LogSeverities.LOG_NORMAL,
+      if (Log.isEnabled(LogSeverity.LOG_NORMAL)) {
+        Log.log(LogType.LOG_SB, LogSeverity.LOG_NORMAL,
             "Silent DMA Transfer scheduling IRQ in " + StringHelper.format(delay, 3)
                 + " milliseconds");
       }
     } else if (sb.dma.left < sb.dma.min) {
       float delay = (sb.dma.left * 1000.0f) / sb.dma.rate;
-      if (Log.level <= LogSeverities.LOG_NORMAL) {
-        Log.log(LogTypes.LOG_SB, LogSeverities.LOG_NORMAL,
+      if (Log.isEnabled(LogSeverity.LOG_NORMAL)) {
+        Log.log(LogType.LOG_SB, LogSeverity.LOG_NORMAL,
             "Short transfer scheduling IRQ in " + StringHelper.format(delay, 3) + " milliseconds");
       }
       Pic.PIC_AddEvent(END_DMA_Event, delay, sb.dma.left);
@@ -740,8 +740,8 @@ public class SBlaster extends Module_base {
         sb.dma.mul = (1 << SB_SH);
         break;
       default:
-        if (Log.level <= LogSeverities.LOG_ERROR) {
-          Log.log(LogTypes.LOG_SB, LogSeverities.LOG_ERROR, "DSP:Illegal transfer mode " + mode);
+        if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+          Log.log(LogType.LOG_SB, LogSeverity.LOG_ERROR, "DSP:Illegal transfer mode " + mode);
         }
         return;
     }
@@ -755,8 +755,8 @@ public class SBlaster extends Module_base {
     Pic.PIC_RemoveEvents(END_DMA_Event);
     sb.dma.chan.Register_Callback(DSP_DMA_CallBack);
     if (Config.C_DEBUG) {
-      if (Log.level <= LogSeverities.LOG_NORMAL) {
-        Log.log(LogTypes.LOG_SB, LogSeverities.LOG_NORMAL,
+      if (Log.isEnabled(LogSeverity.LOG_NORMAL)) {
+        Log.log(LogType.LOG_SB, LogSeverity.LOG_NORMAL,
             "DMA Transfer:" + type + " " + (sb.dma.stereo ? "Stereo" : "Mono") + " " + (
                 sb.dma.autoinit ? "Auto-Init" : "Single-Cycle") + " freq " + freq + " rate "
                 + sb.dma.rate + " size " + sb.dma.total);
@@ -814,7 +814,7 @@ public class SBlaster extends Module_base {
       sb.dsp.out.data[start] = (short) val;
       sb.dsp.out.used++;
     } else {
-      Log.log(LogTypes.LOG_SB, LogSeverities.LOG_ERROR, "DSP:Data Output buffer full");
+      Log.log(LogType.LOG_SB, LogSeverity.LOG_ERROR, "DSP:Data Output buffer full");
     }
   }
 
@@ -827,7 +827,7 @@ public class SBlaster extends Module_base {
   };
 
   private static void DSP_Reset() {
-    Log.log(LogTypes.LOG_SB, LogSeverities.LOG_ERROR, "DSP:Reset");
+    Log.log(LogType.LOG_SB, LogSeverity.LOG_ERROR, "DSP:Reset");
     Pic.PIC_DeActivateIRQ(sb.hw.irq);
 
     DSP_ChangeMode(MODE_NONE);
@@ -903,8 +903,8 @@ public class SBlaster extends Module_base {
 
   static private boolean DSP_SB16_ONLY() {
     if (sb.type != SBT_16) {
-      if (Log.level <= LogSeverities.LOG_ERROR) {
-        Log.log(LogTypes.LOG_SB, LogSeverities.LOG_ERROR,
+      if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+        Log.log(LogType.LOG_SB, LogSeverity.LOG_ERROR,
             "DSP:Command " + Integer.toString(sb.dsp.cmd, 16) + " requires SB16");
       }
       return true;
@@ -914,8 +914,8 @@ public class SBlaster extends Module_base {
 
   static private boolean DSP_SB2_ABOVE() {
     if (sb.type <= SBT_1) {
-      if (Log.level <= LogSeverities.LOG_ERROR) {
-        Log.log(LogTypes.LOG_SB, LogSeverities.LOG_ERROR,
+      if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+        Log.log(LogType.LOG_SB, LogSeverity.LOG_ERROR,
             "DSP:Command " + Integer.toString(sb.dsp.cmd, 16) + " requires SB2 or above");
       }
       return true;
@@ -934,8 +934,8 @@ public class SBlaster extends Module_base {
           } else {
             ASP_init_in_progress = false;
           }
-          if (Log.level <= LogSeverities.LOG_NORMAL) {
-            Log.log(LogTypes.LOG_SB, LogSeverities.LOG_NORMAL,
+          if (Log.isEnabled(LogSeverity.LOG_NORMAL)) {
+            Log.log(LogType.LOG_SB, LogSeverity.LOG_NORMAL,
                 "DSP Unhandled SB16ASP command " + Integer.toString(sb.dsp.cmd, 16)
                     + " (set mode register to " + Integer.toString(sb.dsp.in.data[0], 16) + ")");
           }
@@ -952,15 +952,15 @@ public class SBlaster extends Module_base {
         }
         break;
       case 0x05:  /* SB16 ASP set codec parameter */
-        if (Log.level <= LogSeverities.LOG_NORMAL) {
-          Log.log(LogTypes.LOG_SB, LogSeverities.LOG_NORMAL,
+        if (Log.isEnabled(LogSeverity.LOG_NORMAL)) {
+          Log.log(LogType.LOG_SB, LogSeverity.LOG_NORMAL,
               "DSP Unhandled SB16ASP command " + Integer.toString(sb.dsp.cmd, 16)
                   + " (set codec parameter)");
         }
         break;
       case 0x08:  /* SB16 ASP get version */
-        if (Log.level <= LogSeverities.LOG_NORMAL) {
-          Log.log(LogTypes.LOG_SB, LogSeverities.LOG_NORMAL,
+        if (Log.isEnabled(LogSeverity.LOG_NORMAL)) {
+          Log.log(LogType.LOG_SB, LogSeverity.LOG_NORMAL,
               "DSP Unhandled SB16ASP command " + Integer.toString(sb.dsp.cmd, 16) + " sub "
                   + Integer.toString(sb.dsp.in.data[0], 16));
         }
@@ -970,16 +970,16 @@ public class SBlaster extends Module_base {
               DSP_AddData(0x18);  // version ID (??)
               break;
             default:
-              if (Log.level <= LogSeverities.LOG_NORMAL) {
-                Log.log(LogTypes.LOG_SB, LogSeverities.LOG_NORMAL,
+              if (Log.isEnabled(LogSeverity.LOG_NORMAL)) {
+                Log.log(LogType.LOG_SB, LogSeverity.LOG_NORMAL,
                     "DSP Unhandled SB16ASP command " + Integer.toString(sb.dsp.cmd, 16) + " sub "
                         + Integer.toString(sb.dsp.in.data[0], 16));
               }
               break;
           }
         } else {
-          if (Log.level <= LogSeverities.LOG_NORMAL) {
-            Log.log(LogTypes.LOG_SB, LogSeverities.LOG_NORMAL,
+          if (Log.isEnabled(LogSeverity.LOG_NORMAL)) {
+            Log.log(LogType.LOG_SB, LogSeverity.LOG_NORMAL,
                 "DSP Unhandled SB16ASP command " + Integer.toString(sb.dsp.cmd, 16) + " sub "
                     + Integer.toString(sb.dsp.in.data[0], 16));
           }
@@ -990,8 +990,8 @@ public class SBlaster extends Module_base {
 //			Log.log(LogTypes.LOG_SB,LogSeverities.LOG_NORMAL,"SB16 ASP set register %X := %X",sb.dsp.in.data[0],sb.dsp.in.data[1]);
           ASP_regs[sb.dsp.in.data[0]] = sb.dsp.in.data[1];
         } else {
-          if (Log.level <= LogSeverities.LOG_NORMAL) {
-            Log.log(LogTypes.LOG_SB, LogSeverities.LOG_NORMAL,
+          if (Log.isEnabled(LogSeverity.LOG_NORMAL)) {
+            Log.log(LogType.LOG_SB, LogSeverity.LOG_NORMAL,
                 "DSP Unhandled SB16ASP command " + Integer.toString(sb.dsp.cmd, 16)
                     + " (set register)");
           }
@@ -1005,8 +1005,8 @@ public class SBlaster extends Module_base {
 //			Log.log(LogTypes.LOG_SB,LogSeverities.LOG_NORMAL,"SB16 ASP get register %X == %X",sb.dsp.in.data[0],ASP_regs[sb.dsp.in.data[0]]);
           DSP_AddData(ASP_regs[sb.dsp.in.data[0]]);
         } else {
-          if (Log.level <= LogSeverities.LOG_NORMAL) {
-            Log.log(LogTypes.LOG_SB, LogSeverities.LOG_NORMAL,
+          if (Log.isEnabled(LogSeverity.LOG_NORMAL)) {
+            Log.log(LogType.LOG_SB, LogSeverity.LOG_NORMAL,
                 "DSP Unhandled SB16ASP command " + Integer.toString(sb.dsp.cmd, 16)
                     + " (get register)");
           }
@@ -1022,8 +1022,8 @@ public class SBlaster extends Module_base {
       case 0x24:  /* Singe Cycle 8-Bit DMA ADC */
         sb.dma.left = sb.dma.total = 1 + sb.dsp.in.data[0] + (sb.dsp.in.data[1] << 8);
         sb.dma.sign = false;
-        if (Log.level <= LogSeverities.LOG_ERROR) {
-          Log.log(LogTypes.LOG_SB, LogSeverities.LOG_ERROR,
+        if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+          Log.log(LogType.LOG_SB, LogSeverity.LOG_ERROR,
               "DSP:Faked ADC for " + sb.dma.total + " bytes");
         }
         DMA.GetDMAChannel(sb.hw.dma8).Register_Callback(DSP_ADC_CallBack);
@@ -1223,7 +1223,7 @@ public class SBlaster extends Module_base {
         }
         break;
       case 0xe2:  /* Weird DMA identification write routine */ {
-        Log.log(LogTypes.LOG_SB, LogSeverities.LOG_NORMAL, "DSP Function 0xe2");
+        Log.log(LogType.LOG_SB, LogSeverity.LOG_NORMAL, "DSP Function 0xe2");
         for (/*Bitu*/int i = 0; i < 8; i++) {
           if (((sb.dsp.in.data[0] >> i) & 0x01) != 0) {
             sb.e2.value += E2_incr_table[sb.e2.count % 4][i];
@@ -1263,8 +1263,8 @@ public class SBlaster extends Module_base {
         break;
       case 0x30:
       case 0x31:
-        if (Log.level <= LogSeverities.LOG_ERROR) {
-          Log.log(LogTypes.LOG_SB, LogSeverities.LOG_ERROR,
+        if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+          Log.log(LogType.LOG_SB, LogSeverity.LOG_ERROR,
               "DSP:Unimplemented MIDI I/O command " + Integer.toString(sb.dsp.cmd, 16));
         }
         break;
@@ -1275,8 +1275,8 @@ public class SBlaster extends Module_base {
         if (DSP_SB2_ABOVE()) {
           break;
         }
-        if (Log.level <= LogSeverities.LOG_ERROR) {
-          Log.log(LogTypes.LOG_SB, LogSeverities.LOG_ERROR,
+        if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+          Log.log(LogType.LOG_SB, LogSeverity.LOG_ERROR,
               "DSP:Unimplemented MIDI UART command " + Integer.toString(sb.dsp.cmd, 16));
         }
         break;
@@ -1285,8 +1285,8 @@ public class SBlaster extends Module_base {
         if (DSP_SB2_ABOVE()) {
           break;
         }
-        if (Log.level <= LogSeverities.LOG_ERROR) {
-          Log.log(LogTypes.LOG_SB, LogSeverities.LOG_ERROR,
+        if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+          Log.log(LogType.LOG_SB, LogSeverity.LOG_ERROR,
               "DSP:Unimplemented auto-init DMA ADPCM command " + Integer.toString(sb.dsp.cmd, 16));
         }
         break;
@@ -1298,15 +1298,15 @@ public class SBlaster extends Module_base {
       case 0x99: /* Documented only for DSP 2.x and 3.x */
       case 0xa0:
       case 0xa8: /* Documented only for DSP 3.x */
-        if (Log.level <= LogSeverities.LOG_ERROR) {
-          Log.log(LogTypes.LOG_SB, LogSeverities.LOG_ERROR,
+        if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+          Log.log(LogType.LOG_SB, LogSeverity.LOG_ERROR,
               "DSP:Unimplemented input command " + Integer.toString(sb.dsp.cmd, 16));
         }
         break;
       case 0xf9:  /* SB16 ASP ??? */
         if (sb.type == SBT_16) {
-          if (Log.level <= LogSeverities.LOG_ERROR) {
-            Log.log(LogTypes.LOG_SB, LogSeverities.LOG_NORMAL,
+          if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+            Log.log(LogType.LOG_SB, LogSeverity.LOG_NORMAL,
                 "SB16 ASP unknown function " + Integer.toString(sb.dsp.in.data[0], 16));
           }
           // just feed it what it expects
@@ -1343,15 +1343,15 @@ public class SBlaster extends Module_base {
               break;
           }
         } else {
-          if (Log.level <= LogSeverities.LOG_ERROR) {
-            Log.log(LogTypes.LOG_SB, LogSeverities.LOG_NORMAL,
+          if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+            Log.log(LogType.LOG_SB, LogSeverity.LOG_NORMAL,
                 "SB16 ASP unknown function " + Integer.toString(sb.dsp.cmd, 16));
           }
         }
         break;
       default:
-        if (Log.level <= LogSeverities.LOG_ERROR) {
-          Log.log(LogTypes.LOG_SB, LogSeverities.LOG_ERROR,
+        if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+          Log.log(LogType.LOG_SB, LogSeverity.LOG_ERROR,
               "DSP:Unhandled (undocumented) command " + Integer.toString(sb.dsp.cmd, 16));
         }
         break;
@@ -1466,8 +1466,8 @@ public class SBlaster extends Module_base {
     switch (sb.mixer.index) {
       case 0x00:    /* Reset */
         CTMIXER_Reset();
-        if (Log.level <= LogSeverities.LOG_WARN) {
-          Log.log(LogTypes.LOG_SB, LogSeverities.LOG_WARN,
+        if (Log.isEnabled(LogSeverity.LOG_WARN)) {
+          Log.log(LogType.LOG_SB, LogSeverity.LOG_WARN,
               "Mixer reset value " + Integer.toString(val, 16));
         }
         break;
@@ -1485,8 +1485,8 @@ public class SBlaster extends Module_base {
         SETPROVOL(sb.mixer.fm, (val & 0xf) | (val << 4));
         CTMIXER_UpdateVolumes();
         if ((val & 0x60) != 0) {
-          if (Log.level <= LogSeverities.LOG_WARN) {
-            Log.log(LogTypes.LOG_SB, LogSeverities.LOG_WARN,
+          if (Log.isEnabled(LogSeverity.LOG_WARN)) {
+            Log.log(LogType.LOG_SB, LogSeverity.LOG_WARN,
                 "Turned FM one channel off. not implemented " + Integer.toString(val, 16));
           }
         }
@@ -1508,8 +1508,8 @@ public class SBlaster extends Module_base {
         sb.mixer.stereo = (val & 0x2) > 0;
         sb.mixer.filtered = (val & 0x20) > 0;
         DSP_ChangeStereo(sb.mixer.stereo);
-        if (Log.level <= LogSeverities.LOG_WARN) {
-          Log.log(LogTypes.LOG_SB, LogSeverities.LOG_WARN,
+        if (Log.isEnabled(LogSeverity.LOG_WARN)) {
+          Log.log(LogType.LOG_SB, LogSeverity.LOG_WARN,
               "Mixer set to " + (sb.dma.stereo ? "STEREO" : "MONO"));
         }
         break;
@@ -1622,8 +1622,8 @@ public class SBlaster extends Module_base {
         } else if ((val & 0x80) != 0) {
           sb.hw.dma16 = 7;
         }
-        if (Log.level <= LogSeverities.LOG_NORMAL) {
-          Log.log(LogTypes.LOG_SB, LogSeverities.LOG_NORMAL,
+        if (Log.isEnabled(LogSeverity.LOG_NORMAL)) {
+          Log.log(LogType.LOG_SB, LogSeverity.LOG_NORMAL,
               "Mixer select dma8:" + Integer.toString(sb.hw.dma8, 16) + " dma16:"
                   + Integer.toString(sb.hw.dma16, 16));
         }
@@ -1636,8 +1636,8 @@ public class SBlaster extends Module_base {
                 && sb.mixer.index <= 0x47)) /* New SB16 registers */ {
           sb.mixer.unhandled[sb.mixer.index] = val;
         }
-        if (Log.level <= LogSeverities.LOG_WARN) {
-          Log.log(LogTypes.LOG_SB, LogSeverities.LOG_WARN,
+        if (Log.isEnabled(LogSeverity.LOG_WARN)) {
+          Log.log(LogType.LOG_SB, LogSeverity.LOG_WARN,
               "MIXER:Write " + Integer.toString(val, 16) + " to unhandled index "
                   + Integer.toString(sb.mixer.index, 16));
         }
@@ -1790,8 +1790,8 @@ public class SBlaster extends Module_base {
         } else {
           ret = 0xa;
         }
-        if (Log.level <= LogSeverities.LOG_WARN) {
-          Log.log(LogTypes.LOG_SB, LogSeverities.LOG_WARN,
+        if (Log.isEnabled(LogSeverity.LOG_WARN)) {
+          Log.log(LogType.LOG_SB, LogSeverity.LOG_WARN,
               "MIXER:Read from unhandled index " + Integer.toString(sb.mixer.index, 16));
         }
     }
@@ -1837,8 +1837,8 @@ public class SBlaster extends Module_base {
         case DSP_RESET:
           return 0xff;
         default:
-          if (Log.level <= LogSeverities.LOG_NORMAL) {
-            Log.log(LogTypes.LOG_SB, LogSeverities.LOG_NORMAL,
+          if (Log.isEnabled(LogSeverity.LOG_NORMAL)) {
+            Log.log(LogType.LOG_SB, LogSeverity.LOG_NORMAL,
                 "Unhandled read from SB Port " + Integer.toString(port, 16));
           }
           break;
@@ -1865,8 +1865,8 @@ public class SBlaster extends Module_base {
           CTMIXER_Write(val8);
           break;
         default:
-          if (Log.level <= LogSeverities.LOG_NORMAL) {
-            Log.log(LogTypes.LOG_SB, LogSeverities.LOG_NORMAL,
+          if (Log.isEnabled(LogSeverity.LOG_NORMAL)) {
+            Log.log(LogType.LOG_SB, LogSeverity.LOG_NORMAL,
                 "Unhandled write to SB Port " + Integer.toString(port, 16));
           }
           break;

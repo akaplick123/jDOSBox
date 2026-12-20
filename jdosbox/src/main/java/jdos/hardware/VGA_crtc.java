@@ -2,8 +2,8 @@ package jdos.hardware;
 
 import jdos.Dosbox;
 import jdos.misc.Log;
-import jdos.types.LogSeverities;
-import jdos.types.LogTypes;
+import jdos.misc.LogSeverity;
+import jdos.misc.LogType;
 import jdos.types.MachineType;
 import jdos.types.SVGACards;
 
@@ -375,8 +375,8 @@ public class VGA_crtc {
           if (VGA.svga.write_p3d5 != null) {
             VGA.svga.write_p3d5.call(VGA.vga.crtc.index, val, iolen);
           } else {
-            if (Log.level <= LogSeverities.LOG_NORMAL) {
-              Log.log(LogTypes.LOG_VGAMISC, LogSeverities.LOG_NORMAL,
+            if (Log.isEnabled(LogSeverity.LOG_NORMAL)) {
+              Log.log(LogType.LOG_VGAMISC, LogSeverity.LOG_NORMAL,
                   "VGA:CRTC:Write to unknown index " + Integer.toString(VGA.vga.crtc.index, 16));
             }
           }
@@ -443,8 +443,8 @@ public class VGA_crtc {
           if (VGA.svga.read_p3d5 != null) {
             return VGA.svga.read_p3d5.call(VGA.vga.crtc.index, iolen);
           } else {
-            if (Log.level <= LogSeverities.LOG_NORMAL) {
-              Log.log(LogTypes.LOG_VGAMISC, LogSeverities.LOG_NORMAL,
+            if (Log.isEnabled(LogSeverity.LOG_NORMAL)) {
+              Log.log(LogType.LOG_VGAMISC, LogSeverity.LOG_NORMAL,
                   "VGA:CRTC:Read from unknown index " + Integer.toString(VGA.vga.crtc.index, 16));
             }
             return 0x0;

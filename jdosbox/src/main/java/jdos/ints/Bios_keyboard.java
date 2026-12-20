@@ -6,8 +6,8 @@ import jdos.cpu.Callback;
 import jdos.hardware.IoHandler;
 import jdos.hardware.Memory;
 import jdos.misc.Log;
-import jdos.types.LogSeverities;
-import jdos.types.LogTypes;
+import jdos.misc.LogSeverity;
+import jdos.misc.LogType;
 import jdos.types.MachineType;
 import jdos.util.IntRef;
 
@@ -620,8 +620,8 @@ public class Bios_keyboard {
             IoHandler.IO_Write(0x60,
                 (CPU_Regs.reg_ebx.high() & 3) << 5 | (CPU_Regs.reg_ebx.low() & 0x1f));
           } else {
-            if (Log.level <= LogSeverities.LOG_ERROR) {
-              Log.log(LogTypes.LOG_BIOS, LogSeverities.LOG_ERROR,
+            if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+              Log.log(LogType.LOG_BIOS, LogSeverity.LOG_ERROR,
                   "INT16:Unhandled Typematic Rate Call " + Integer.toString(CPU_Regs.reg_eax.low(),
                       16) + " BX=" + Integer.toString(CPU_Regs.reg_ebx.word(), 16));
             }
@@ -643,11 +643,11 @@ public class Bios_keyboard {
           break;
         case 0x55:
           /* Weird call used by some dos apps */
-          Log.log(LogTypes.LOG_BIOS, LogSeverities.LOG_NORMAL, "INT16:55:Word TSR compatible call");
+          Log.log(LogType.LOG_BIOS, LogSeverity.LOG_NORMAL, "INT16:55:Word TSR compatible call");
           break;
         default:
-          if (Log.level <= LogSeverities.LOG_ERROR) {
-            Log.log(LogTypes.LOG_BIOS, LogSeverities.LOG_ERROR,
+          if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+            Log.log(LogType.LOG_BIOS, LogSeverity.LOG_ERROR,
                 "INT16:Unhandled call " + Integer.toString(CPU_Regs.reg_eax.high(), 16));
           }
           break;

@@ -10,8 +10,8 @@ import jdos.hardware.IO;
 import jdos.hardware.Memory;
 import jdos.hardware.Pic;
 import jdos.misc.Log;
-import jdos.types.LogSeverities;
-import jdos.types.LogTypes;
+import jdos.misc.LogSeverity;
+import jdos.misc.LogType;
 
 public class Prefix_66 extends Prefix_0f {
 
@@ -1161,7 +1161,7 @@ public class Prefix_66 extends Prefix_0f {
             val = CPU_Regs.reg_gsVal.dword;
             break;
           default:
-            Log.log(LogTypes.LOG_CPU, LogSeverities.LOG_ERROR, "CPU:8c:Illegal RM Byte");
+            Log.log(LogType.LOG_CPU, LogSeverity.LOG_ERROR, "CPU:8c:Illegal RM Byte");
             return ILLEGAL_OPCODE;
         }
         if (rm >= 0xc0) {
@@ -2028,8 +2028,8 @@ public class Prefix_66 extends Prefix_0f {
             }
             break;
           default:
-            if (Log.level <= LogSeverities.LOG_ERROR) {
-              Log.log(LogTypes.LOG_CPU, LogSeverities.LOG_ERROR,
+            if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+              Log.log(LogType.LOG_CPU, LogSeverity.LOG_ERROR,
                   "CPU:66:GRP5:Illegal call " + Integer.toString(which, 16));
             }
             return ILLEGAL_OPCODE;

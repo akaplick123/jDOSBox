@@ -5,8 +5,8 @@ import java.util.Comparator;
 import java.util.Vector;
 import jdos.misc.Cross;
 import jdos.misc.Log;
-import jdos.types.LogSeverities;
-import jdos.types.LogTypes;
+import jdos.misc.LogSeverity;
+import jdos.misc.LogType;
 import jdos.util.BooleanRef;
 import jdos.util.HomeDirectory;
 import jdos.util.IntRef;
@@ -256,7 +256,7 @@ public class DOS_Drive_Cache {
 
     if (local_findcounter == MAX_OPENDIRS) { //Here is the reset from above.
       // no free slot found...
-      Log.log(LogTypes.LOG_DOSMISC, LogSeverities.LOG_ERROR,
+      Log.log(LogType.LOG_DOSMISC, LogSeverity.LOG_ERROR,
           "DIRCACHE: FindFirst/Next: All slots full. Resetting");
       // Clear the internal list then.
       dirFindFirstID = 0;
@@ -301,8 +301,8 @@ public class DOS_Drive_Cache {
   public boolean FindNext(/*Bit16u*/int id, StringRef result) {
     // out of range ?
     if ((id >= MAX_OPENDIRS) || dirFindFirst[id] == null) {
-      if (Log.level <= LogSeverities.LOG_ERROR) {
-        Log.log(LogTypes.LOG_DOSMISC, LogSeverities.LOG_ERROR,
+      if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+        Log.log(LogType.LOG_DOSMISC, LogSeverity.LOG_ERROR,
             "DIRCACHE: FindFirst/Next failure : ID out of range: " + Integer.toString(id, 16));
       }
       return false;
@@ -462,8 +462,8 @@ public class DOS_Drive_Cache {
     if (label == null) {
       label = "";
     }
-    if (Log.level <= LogSeverities.LOG_NORMAL) {
-      Log.log(LogTypes.LOG_DOSMISC, LogSeverities.LOG_NORMAL,
+    if (Log.isEnabled(LogSeverity.LOG_NORMAL)) {
+      Log.log(LogType.LOG_DOSMISC, LogSeverity.LOG_NORMAL,
           "DIRCACHE: Set volume label to " + label);
     }
   }
@@ -902,7 +902,7 @@ public class DOS_Drive_Cache {
         return i;
       }
     }
-    Log.log(LogTypes.LOG_FILES, LogSeverities.LOG_NORMAL, "DIRCACHE: Too many open directories!");
+    Log.log(LogType.LOG_FILES, LogSeverity.LOG_NORMAL, "DIRCACHE: Too many open directories!");
     dir.id = 0;
     return 0;
   }

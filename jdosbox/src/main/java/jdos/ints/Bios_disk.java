@@ -11,8 +11,8 @@ import jdos.hardware.Cmos;
 import jdos.hardware.Memory;
 import jdos.misc.Log;
 import jdos.sdl.JavaMapper;
-import jdos.types.LogSeverities;
-import jdos.types.LogTypes;
+import jdos.misc.LogSeverity;
+import jdos.misc.LogType;
 import jdos.types.MachineType;
 import jdos.util.FileIO;
 import jdos.util.LongRef;
@@ -358,24 +358,24 @@ public class Bios_disk {
 
   static boolean driveInactive(/*Bitu*/int driveNum) {
     if (driveNum >= (2 + MAX_HDD_IMAGES)) {
-      if (Log.level <= LogSeverities.LOG_ERROR) {
-        Log.log(LogTypes.LOG_BIOS, LogSeverities.LOG_ERROR, "Disk " + driveNum + " non-existant");
+      if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+        Log.log(LogType.LOG_BIOS, LogSeverity.LOG_ERROR, "Disk " + driveNum + " non-existant");
       }
       last_status = 0x01;
       Callback.CALLBACK_SCF(true);
       return true;
     }
     if (imageDiskList[driveNum] == null) {
-      if (Log.level <= LogSeverities.LOG_ERROR) {
-        Log.log(LogTypes.LOG_BIOS, LogSeverities.LOG_ERROR, "Disk " + driveNum + " not active");
+      if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+        Log.log(LogType.LOG_BIOS, LogSeverity.LOG_ERROR, "Disk " + driveNum + " not active");
       }
       last_status = 0x01;
       Callback.CALLBACK_SCF(true);
       return true;
     }
     if (!imageDiskList[driveNum].active) {
-      if (Log.level <= LogSeverities.LOG_ERROR) {
-        Log.log(LogTypes.LOG_BIOS, LogSeverities.LOG_ERROR, "Disk " + driveNum + " not active");
+      if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+        Log.log(LogType.LOG_BIOS, LogSeverity.LOG_ERROR, "Disk " + driveNum + " not active");
       }
       last_status = 0x01;
       Callback.CALLBACK_SCF(true);
@@ -568,13 +568,13 @@ public class Bios_disk {
               0), tmpsize = new LongRef(0);
           imageDiskList[drivenum].Get_Geometry(tmpheads, tmpcyl, tmpsect, tmpsize);
           if (tmpcyl.value == 0) {
-            Log.log(LogTypes.LOG_BIOS, LogSeverities.LOG_ERROR,
+            Log.log(LogType.LOG_BIOS, LogSeverity.LOG_ERROR,
                 "INT13 DrivParm: cylinder count zero!");
           } else {
             tmpcyl.value--;    // cylinder count . max cylinder
           }
           if (tmpheads.value == 0) {
-            Log.log(LogTypes.LOG_BIOS, LogSeverities.LOG_ERROR, "INT13 DrivParm: head count zero!");
+            Log.log(LogType.LOG_BIOS, LogSeverity.LOG_ERROR, "INT13 DrivParm: head count zero!");
           } else {
             tmpheads.value--;  // head count . max head
           }
@@ -613,8 +613,8 @@ public class Bios_disk {
           Callback.CALLBACK_SCF(false);
           break;
         default:
-          if (Log.level <= LogSeverities.LOG_ERROR) {
-            Log.log(LogTypes.LOG_BIOS, LogSeverities.LOG_ERROR,
+          if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+            Log.log(LogType.LOG_BIOS, LogSeverity.LOG_ERROR,
                 "INT13: Function " + Integer.toString(CPU_Regs.reg_eax.high(), 16)
                     + " called on drive " + Integer.toString(CPU_Regs.reg_edx.low(), 16)
                     + " (dos drive " + drivenum + ")");

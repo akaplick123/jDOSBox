@@ -10,8 +10,8 @@ import jdos.misc.setup.Config;
 import jdos.misc.setup.Module_base;
 import jdos.misc.setup.Section;
 import jdos.misc.setup.Section_prop;
-import jdos.types.LogSeverities;
-import jdos.types.LogTypes;
+import jdos.misc.LogSeverity;
+import jdos.misc.LogType;
 import jdos.types.MachineType;
 import jdos.util.IntRef;
 import jdos.util.Ptr;
@@ -207,13 +207,13 @@ public class Memory extends Module_base {
 
     public /*Bitu*/int readb(/*PhysPt*/int addr) {
       if (Config.C_DEBUG) {
-        Log.log_msg(StringHelper.sprintf("Illegal read from %x, CS:IP %8x:%8x",
-            addr, CPU_Regs.reg_csVal.dword, CPU_Regs.reg_eip));
+        Log.log_msgf("Illegal read from %x, CS:IP %8x:%8x",
+            addr, CPU_Regs.reg_csVal.dword, CPU_Regs.reg_eip);
       } else {
         if (r_lcount < 1000) {
           r_lcount++;
-          Log.log_msg(StringHelper.sprintf("Illegal read from %x, CS:IP %8x:%8x",
-              addr, CPU_Regs.reg_csVal.dword, CPU_Regs.reg_eip));
+          Log.log_msgf("Illegal read from %x, CS:IP %8x:%8x",
+              addr, CPU_Regs.reg_csVal.dword, CPU_Regs.reg_eip);
         }
       }
       return 0;
@@ -223,14 +223,14 @@ public class Memory extends Module_base {
 
     public void writeb(/*PhysPt*/int addr,/*Bitu*/int val) {
       if (Config.C_DEBUG) {
-        Log.log_msg(StringHelper.sprintf("Illegal write to %x, CS:IP %8x:%8x",
-            addr, CPU_Regs.reg_csVal.dword, CPU_Regs.reg_eip));
+        Log.log_msgf("Illegal write to %x, CS:IP %8x:%8x",
+            addr, CPU_Regs.reg_csVal.dword, CPU_Regs.reg_eip);
       } else {
 
         if (w_lcount < 1000) {
           w_lcount++;
-          Log.log_msg(StringHelper.sprintf("Illegal write to %x, CS:IP %8x:%8x",
-              addr, CPU_Regs.reg_csVal.dword, CPU_Regs.reg_eip));
+          Log.log_msgf("Illegal write to %x, CS:IP %8x:%8x",
+              addr, CPU_Regs.reg_csVal.dword, CPU_Regs.reg_eip);
         }
       }
     }
@@ -258,22 +258,22 @@ public class Memory extends Module_base {
     }
 
     public void writeb(/*PhysPt*/int addr,/*Bitu*/int val) {
-      if (Log.level <= LogSeverities.LOG_ERROR) {
-        Log.log(LogTypes.LOG_CPU, LogSeverities.LOG_ERROR,
+      if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+        Log.log(LogType.LOG_CPU, LogSeverity.LOG_ERROR,
             "Write " + Integer.toString(val, 16) + " to rom at " + Integer.toString(addr, 16));
       }
     }
 
     public void writew(/*PhysPt*/int addr,/*Bitu*/int val) {
-      if (Log.level <= LogSeverities.LOG_ERROR) {
-        Log.log(LogTypes.LOG_CPU, LogSeverities.LOG_ERROR,
+      if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+        Log.log(LogType.LOG_CPU, LogSeverity.LOG_ERROR,
             "Write " + Integer.toString(val, 16) + " to rom at " + Integer.toString(addr, 16));
       }
     }
 
     public void writed(/*PhysPt*/int addr,/*Bitu*/int val) {
-      if (Log.level <= LogSeverities.LOG_ERROR) {
-        Log.log(LogTypes.LOG_CPU, LogSeverities.LOG_ERROR,
+      if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+        Log.log(LogType.LOG_CPU, LogSeverity.LOG_ERROR,
             "Write " + Integer.toString(val, 16) + " to rom at " + Integer.toString(addr, 16));
       }
     }

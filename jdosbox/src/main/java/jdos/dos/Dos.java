@@ -11,8 +11,8 @@ import jdos.ints.Bios;
 import jdos.misc.Log;
 import jdos.misc.setup.Module_base;
 import jdos.misc.setup.Section;
-import jdos.types.LogSeverities;
-import jdos.types.LogTypes;
+import jdos.misc.LogSeverity;
+import jdos.misc.LogType;
 import jdos.util.IntRef;
 import jdos.util.LongRef;
 import jdos.util.ShortRef;
@@ -663,8 +663,8 @@ public class Dos extends Module_base {
           } else {
             CPU_Regs.reg_eax.low(0xff);
           }
-          if (Log.level <= LogSeverities.LOG_NORMAL) {
-            Log.log(LogTypes.LOG_FCB, LogSeverities.LOG_NORMAL,
+          if (Log.isEnabled(LogSeverity.LOG_NORMAL)) {
+            Log.log(LogType.LOG_FCB, LogSeverity.LOG_NORMAL,
                 "DOS:0x0f FCB-fileopen used, result:al=" + CPU_Regs.reg_eax.low());
           }
           break;
@@ -674,8 +674,8 @@ public class Dos extends Module_base {
           } else {
             CPU_Regs.reg_eax.low(0xff);
           }
-          if (Log.level <= LogSeverities.LOG_NORMAL) {
-            Log.log(LogTypes.LOG_FCB, LogSeverities.LOG_NORMAL,
+          if (Log.isEnabled(LogSeverity.LOG_NORMAL)) {
+            Log.log(LogType.LOG_FCB, LogSeverity.LOG_NORMAL,
                 "DOS:0x10 FCB-fileclose used, result:al=" + CPU_Regs.reg_eax.low());
           }
           break;
@@ -685,8 +685,8 @@ public class Dos extends Module_base {
           } else {
             CPU_Regs.reg_eax.low(0xFF);
           }
-          if (Log.level <= LogSeverities.LOG_NORMAL) {
-            Log.log(LogTypes.LOG_FCB, LogSeverities.LOG_NORMAL,
+          if (Log.isEnabled(LogSeverity.LOG_NORMAL)) {
+            Log.log(LogType.LOG_FCB, LogSeverity.LOG_NORMAL,
                 "DOS:0x11 FCB-FindFirst used, result:al=" + CPU_Regs.reg_eax.low());
           }
           break;
@@ -696,8 +696,8 @@ public class Dos extends Module_base {
           } else {
             CPU_Regs.reg_eax.low(0xFF);
           }
-          if (Log.level <= LogSeverities.LOG_NORMAL) {
-            Log.log(LogTypes.LOG_FCB, LogSeverities.LOG_NORMAL,
+          if (Log.isEnabled(LogSeverity.LOG_NORMAL)) {
+            Log.log(LogType.LOG_FCB, LogSeverity.LOG_NORMAL,
                 "DOS:0x12 FCB-FindNext used, result:al=" + CPU_Regs.reg_eax.low());
           }
           break;
@@ -708,24 +708,24 @@ public class Dos extends Module_base {
           } else {
             CPU_Regs.reg_eax.low(0xFF);
           }
-          if (Log.level <= LogSeverities.LOG_NORMAL) {
-            Log.log(LogTypes.LOG_FCB, LogSeverities.LOG_NORMAL,
+          if (Log.isEnabled(LogSeverity.LOG_NORMAL)) {
+            Log.log(LogType.LOG_FCB, LogSeverity.LOG_NORMAL,
                 "DOS:0x16 FCB-Delete used, result:al=" + CPU_Regs.reg_eax.low());
           }
           break;
         case 0x14:    /* Sequential read from FCB */
           CPU_Regs.reg_eax.low(
               Dos_files.DOS_FCBRead((int) CPU_Regs.reg_dsVal.dword, CPU_Regs.reg_edx.word(), 0));
-          if (Log.level <= LogSeverities.LOG_NORMAL) {
-            Log.log(LogTypes.LOG_FCB, LogSeverities.LOG_NORMAL,
+          if (Log.isEnabled(LogSeverity.LOG_NORMAL)) {
+            Log.log(LogType.LOG_FCB, LogSeverity.LOG_NORMAL,
                 "DOS:0x14 FCB-Read used, result:al=" + CPU_Regs.reg_eax.low());
           }
           break;
         case 0x15:    /* Sequential write to FCB */
           CPU_Regs.reg_eax.low(
               Dos_files.DOS_FCBWrite((int) CPU_Regs.reg_dsVal.dword, CPU_Regs.reg_edx.word(), 0));
-          if (Log.level <= LogSeverities.LOG_NORMAL) {
-            Log.log(LogTypes.LOG_FCB, LogSeverities.LOG_NORMAL,
+          if (Log.isEnabled(LogSeverity.LOG_NORMAL)) {
+            Log.log(LogType.LOG_FCB, LogSeverity.LOG_NORMAL,
                 "DOS:0x15 FCB-Write used, result:al=" + CPU_Regs.reg_eax.low());
           }
           break;
@@ -735,8 +735,8 @@ public class Dos extends Module_base {
           } else {
             CPU_Regs.reg_eax.low(0xFF);
           }
-          if (Log.level <= LogSeverities.LOG_NORMAL) {
-            Log.log(LogTypes.LOG_FCB, LogSeverities.LOG_NORMAL,
+          if (Log.isEnabled(LogSeverity.LOG_NORMAL)) {
+            Log.log(LogType.LOG_FCB, LogSeverity.LOG_NORMAL,
                 "DOS:0x16 FCB-Create used, result:al=" + CPU_Regs.reg_eax.low());
           }
           break;
@@ -779,8 +779,8 @@ public class Dos extends Module_base {
           CPU_Regs.reg_eax.low(
               Dos_files.DOS_FCBRandomRead((int) CPU_Regs.reg_dsVal.dword, CPU_Regs.reg_edx.word(),
                   toRead, true));
-          if (Log.level <= LogSeverities.LOG_NORMAL) {
-            Log.log(LogTypes.LOG_FCB, LogSeverities.LOG_NORMAL,
+          if (Log.isEnabled(LogSeverity.LOG_NORMAL)) {
+            Log.log(LogType.LOG_FCB, LogSeverity.LOG_NORMAL,
                 "DOS:0x21 FCB-Random read used, result:al=" + CPU_Regs.reg_eax.low());
           }
           break;
@@ -790,8 +790,8 @@ public class Dos extends Module_base {
           CPU_Regs.reg_eax.low(
               Dos_files.DOS_FCBRandomWrite((int) CPU_Regs.reg_dsVal.dword, CPU_Regs.reg_edx.word(),
                   toWrite, true));
-          if (Log.level <= LogSeverities.LOG_NORMAL) {
-            Log.log(LogTypes.LOG_FCB, LogSeverities.LOG_NORMAL,
+          if (Log.isEnabled(LogSeverity.LOG_NORMAL)) {
+            Log.log(LogType.LOG_FCB, LogSeverity.LOG_NORMAL,
                 "DOS:0x22 FCB-Random write used, result:al=" + CPU_Regs.reg_eax.low());
           }
           break;
@@ -813,8 +813,8 @@ public class Dos extends Module_base {
               Dos_files.DOS_FCBRandomRead((int) CPU_Regs.reg_dsVal.dword, CPU_Regs.reg_edx.word(),
                   toRead, false));
           CPU_Regs.reg_ecx.word(toRead.value);
-          if (Log.level <= LogSeverities.LOG_NORMAL) {
-            Log.log(LogTypes.LOG_FCB, LogSeverities.LOG_NORMAL,
+          if (Log.isEnabled(LogSeverity.LOG_NORMAL)) {
+            Log.log(LogType.LOG_FCB, LogSeverity.LOG_NORMAL,
                 "DOS:0x27 FCB-Random(block) read used, result:al=" + CPU_Regs.reg_eax.low());
           }
           break;
@@ -825,8 +825,8 @@ public class Dos extends Module_base {
               Dos_files.DOS_FCBRandomWrite((int) CPU_Regs.reg_dsVal.dword, CPU_Regs.reg_edx.word(),
                   toWrite, false));
           CPU_Regs.reg_ecx.word(toWrite.value);
-          if (Log.level <= LogSeverities.LOG_NORMAL) {
-            Log.log(LogTypes.LOG_FCB, LogSeverities.LOG_NORMAL,
+          if (Log.isEnabled(LogSeverity.LOG_NORMAL)) {
+            Log.log(LogType.LOG_FCB, LogSeverity.LOG_NORMAL,
                 "DOS:0x28 FCB-Random(block) write used, result:al=" + CPU_Regs.reg_eax.low());
           }
           break;
@@ -842,8 +842,8 @@ public class Dos extends Module_base {
                   (short) CPU_Regs.reg_eax.low(), string, difference));
           CPU_Regs.reg_esi.word(CPU_Regs.reg_esi.word() + difference.value);
         }
-        if (Log.level <= LogSeverities.LOG_NORMAL) {
-          Log.log(LogTypes.LOG_FCB, LogSeverities.LOG_NORMAL,
+        if (Log.isEnabled(LogSeverity.LOG_NORMAL)) {
+          Log.log(LogType.LOG_FCB, LogSeverity.LOG_NORMAL,
               "DOS:29:FCB Parse Filename, result:al=" + CPU_Regs.reg_eax.low());
         }
         break;
@@ -931,7 +931,7 @@ public class Dos extends Module_base {
           overhead();
           break;
         case 0x2d:    /* Set System Time */
-          Log.log(LogTypes.LOG_DOSMISC, LogSeverities.LOG_ERROR,
+          Log.log(LogType.LOG_DOSMISC, LogSeverity.LOG_ERROR,
               "DOS:Set System Time not supported");
           //Check input parameters nonetheless
           if (CPU_Regs.reg_ecx.high() > 23 || CPU_Regs.reg_ecx.low() > 59
@@ -989,7 +989,7 @@ public class Dos extends Module_base {
             CPU_Regs.reg_eax.low(0x00);
             CPU_Regs.SegSet16DS(dos.tables.dpb);
             CPU_Regs.reg_ebx.word(drive);//Faking only the first entry (that is the driveletter)
-            Log.log(LogTypes.LOG_DOSMISC, LogSeverities.LOG_ERROR, "Get drive parameter block.");
+            Log.log(LogType.LOG_DOSMISC, LogSeverity.LOG_ERROR, "Get drive parameter block.");
           } else {
             CPU_Regs.reg_eax.low(0xff);
           }
@@ -1012,8 +1012,8 @@ public class Dos extends Module_base {
             case 3: /* Get cpsw */
               /* Fallthrough */
             case 4: /* Set cpsw */
-              if (Log.level <= LogSeverities.LOG_ERROR) {
-                Log.log(LogTypes.LOG_DOSMISC, LogSeverities.LOG_ERROR,
+              if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+                Log.log(LogType.LOG_DOSMISC, LogSeverity.LOG_ERROR,
                     "Someone playing with cpsw " + Integer.toString(CPU_Regs.reg_eax.word(), 16));
               }
               break;
@@ -1027,8 +1027,8 @@ public class Dos extends Module_base {
               CPU_Regs.reg_edx.high(0x10);                /* Dos in HMA */
               break;
             default:
-              if (Log.level <= LogSeverities.LOG_ERROR) {
-                Log.log(LogTypes.LOG_DOSMISC, LogSeverities.LOG_ERROR,
+              if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+                Log.log(LogType.LOG_DOSMISC, LogSeverity.LOG_ERROR,
                     "Weird 0x33 call " + Integer.toString(CPU_Regs.reg_eax.low(), 16));
               }
               CPU_Regs.reg_eax.low(0xff);
@@ -1091,7 +1091,7 @@ public class Dos extends Module_base {
               CPU_Regs.reg_eax.low(0);
               break;
           }
-          Log.log(LogTypes.LOG_MISC, LogSeverities.LOG_ERROR,
+          Log.log(LogType.LOG_MISC, LogSeverity.LOG_ERROR,
               "DOS:0x37:Call for not supported switchchar");
           break;
         case 0x38:          /* Set Country Code */
@@ -1104,7 +1104,7 @@ public class Dos extends Module_base {
             Callback.CALLBACK_SCF(false);
             break;
           } else {        /* Set country code */
-            Log.log(LogTypes.LOG_MISC, LogSeverities.LOG_ERROR,
+            Log.log(LogType.LOG_MISC, LogSeverity.LOG_ERROR,
                 "DOS:Setting country code not supported");
           }
           Callback.CALLBACK_SCF(true);
@@ -1130,8 +1130,8 @@ public class Dos extends Module_base {
           } else {
             CPU_Regs.reg_eax.word(dos.errorcode);
             Callback.CALLBACK_SCF(true);
-            if (Log.level <= LogSeverities.LOG_NORMAL) {
-              Log.log(LogTypes.LOG_MISC, LogSeverities.LOG_NORMAL,
+            if (Log.isEnabled(LogSeverity.LOG_NORMAL)) {
+              Log.log(LogType.LOG_MISC, LogSeverity.LOG_NORMAL,
                   "Remove dir failed on " + name1 + " with error " + Integer.toString(
                       dos.errorcode));
             }
@@ -1259,8 +1259,8 @@ public class Dos extends Module_base {
               break;
             }
             case 0x01:        /* Set */
-              if (Log.level <= LogSeverities.LOG_ERROR) {
-                Log.log(LogTypes.LOG_MISC, LogSeverities.LOG_ERROR,
+              if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+                Log.log(LogType.LOG_MISC, LogSeverity.LOG_ERROR,
                     "DOS:Set File Attributes for " + name1 + " not supported");
               }
               if (Dos_files.DOS_SetFileAttr(name1, CPU_Regs.reg_ecx.word())) {
@@ -1272,8 +1272,8 @@ public class Dos extends Module_base {
               }
               break;
             default:
-              if (Log.level <= LogSeverities.LOG_ERROR) {
-                Log.log(LogTypes.LOG_MISC, LogSeverities.LOG_ERROR,
+              if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+                Log.log(LogType.LOG_MISC, LogSeverity.LOG_ERROR,
                     "DOS:0x43:Illegal subfunction " + Integer.toString(CPU_Regs.reg_eax.low(), 16));
               }
               CPU_Regs.reg_eax.word(1);
@@ -1361,8 +1361,8 @@ public class Dos extends Module_base {
         case 0x4b:          /* EXEC Load and/or execute program */ {
           String name1 = Memory.MEM_StrCopy(CPU_Regs.reg_dsPhys.dword + CPU_Regs.reg_edx.word(),
               256);
-          if (Log.level <= LogSeverities.LOG_ERROR) {
-            Log.log(LogTypes.LOG_EXEC, LogSeverities.LOG_ERROR,
+          if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+            Log.log(LogType.LOG_EXEC, LogSeverity.LOG_ERROR,
                 "Execute " + name1 + " " + CPU_Regs.reg_eax.low());
           }
           if (!Dos_execute.DOS_Execute(name1, CPU_Regs.reg_esPhys.dword + CPU_Regs.reg_ebx.word(),
@@ -1413,7 +1413,7 @@ public class Dos extends Module_base {
           int addr = dos_infoblock.GetPointer();
           CPU_Regs.SegSet16ES(Memory.RealSeg(addr));
           CPU_Regs.reg_ebx.word(Memory.RealOff(addr));
-          Log.log(LogTypes.LOG_DOSMISC, LogSeverities.LOG_NORMAL,
+          Log.log(LogType.LOG_DOSMISC, LogSeverity.LOG_NORMAL,
               "Call is made for list of lists - let's hope for the best");
           break;
         }
@@ -1455,12 +1455,12 @@ public class Dos extends Module_base {
               Callback.CALLBACK_SCF(true);
             }
           } else if (CPU_Regs.reg_eax.low() == 0x01) {
-            Log.log(LogTypes.LOG_DOSMISC, LogSeverities.LOG_ERROR,
+            Log.log(LogType.LOG_DOSMISC, LogSeverity.LOG_ERROR,
                 "DOS:57:Set File Date Time Faked");
             Callback.CALLBACK_SCF(false);
           } else {
-            if (Log.level <= LogSeverities.LOG_ERROR) {
-              Log.log(LogTypes.LOG_DOSMISC, LogSeverities.LOG_ERROR,
+            if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+              Log.log(LogType.LOG_DOSMISC, LogSeverity.LOG_ERROR,
                   "DOS:57:Unsupported subtion " + Integer.toString(CPU_Regs.reg_eax.low(), 16));
             }
           }
@@ -1491,8 +1491,8 @@ public class Dos extends Module_base {
               }
               break;
             default:
-              if (Log.level <= LogSeverities.LOG_ERROR) {
-                Log.log(LogTypes.LOG_DOSMISC, LogSeverities.LOG_ERROR,
+              if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+                Log.log(LogType.LOG_DOSMISC, LogSeverity.LOG_ERROR,
                     "DOS:58:Not Supported Set//Get memory allocation call " + Integer.toString(
                         CPU_Regs.reg_eax.low(), 16));
               }
@@ -1558,7 +1558,7 @@ public class Dos extends Module_base {
             CPU_Regs.reg_esi.word(DOS_SDA_OFS);
             CPU_Regs.reg_ecx.word(0x80);  // swap if in dos
             CPU_Regs.reg_edx.word(0x1a);  // swap always
-            Log.log(LogTypes.LOG_DOSMISC, LogSeverities.LOG_ERROR,
+            Log.log(LogType.LOG_DOSMISC, LogSeverity.LOG_ERROR,
                 "Get SDA, Let's hope for the best!");
           }
           break;
@@ -1594,12 +1594,12 @@ public class Dos extends Module_base {
           }
           break;
         case 0x64:          /* Set device driver lookahead flag */
-          Log.log(LogTypes.LOG_DOSMISC, LogSeverities.LOG_NORMAL, "set driver look ahead flag");
+          Log.log(LogType.LOG_DOSMISC, LogSeverity.LOG_NORMAL, "set driver look ahead flag");
           break;
         case
             0x65:          /* Get extented country information and a lot of other useless shit*/ { /* Todo maybe fully support this for now we set it standard for USA */
-          if (Log.level <= LogSeverities.LOG_ERROR) {
-            Log.log(LogTypes.LOG_DOSMISC, LogSeverities.LOG_ERROR,
+          if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+            Log.log(LogType.LOG_DOSMISC, LogSeverity.LOG_ERROR,
                 "DOS:65:Extended country information call " + Integer.toString(
                     CPU_Regs.reg_eax.word(), 16));
           }
@@ -1691,14 +1691,14 @@ public class Dos extends Module_base {
         }
         case 0x66:          /* Get/Set global code page table  */
           if (CPU_Regs.reg_eax.low() == 1) {
-            Log.log(LogTypes.LOG_DOSMISC, LogSeverities.LOG_ERROR,
+            Log.log(LogType.LOG_DOSMISC, LogSeverity.LOG_ERROR,
                 "Getting global code page table");
             CPU_Regs.reg_ebx.word(dos.loaded_codepage);
             CPU_Regs.reg_edx.word(dos.loaded_codepage);
             Callback.CALLBACK_SCF(false);
             break;
           }
-          Log.log(LogTypes.LOG_DOSMISC, LogSeverities.LOG_NORMAL,
+          Log.log(LogType.LOG_DOSMISC, LogSeverity.LOG_NORMAL,
               "DOS:Setting code page table is not supported");
           break;
         case 0x67:          /* Set handle count */
@@ -1720,11 +1720,11 @@ public class Dos extends Module_base {
         case 0x69:          /* Get/Set disk serial number */ {
           switch (CPU_Regs.reg_eax.low()) {
             case 0x00:        /* Get */
-              Log.log(LogTypes.LOG_DOSMISC, LogSeverities.LOG_ERROR, "DOS:Get Disk serial number");
+              Log.log(LogType.LOG_DOSMISC, LogSeverity.LOG_ERROR, "DOS:Get Disk serial number");
               Callback.CALLBACK_SCF(true);
               break;
             case 0x01:
-              Log.log(LogTypes.LOG_DOSMISC, LogSeverities.LOG_ERROR, "DOS:Set Disk serial number");
+              Log.log(LogType.LOG_DOSMISC, LogSeverity.LOG_ERROR, "DOS:Set Disk serial number");
             default:
               Log.exit(
                   "DOS:Illegal Get Serial Number call " + Integer.toString(CPU_Regs.reg_eax.low(),
@@ -1751,8 +1751,8 @@ public class Dos extends Module_base {
         case 0x71:          /* Unknown probably 4dos detection */
           CPU_Regs.reg_eax.word(0x7100);
           Callback.CALLBACK_SCF(true);
-          if (Log.level <= LogSeverities.LOG_NORMAL) {
-            Log.log(LogTypes.LOG_DOSMISC, LogSeverities.LOG_NORMAL,
+          if (Log.isEnabled(LogSeverity.LOG_NORMAL)) {
+            Log.log(LogType.LOG_DOSMISC, LogSeverity.LOG_NORMAL,
                 "DOS:Windows long file name support call " + Integer.toString(
                     CPU_Regs.reg_eax.low(), 16));
           }
@@ -1768,8 +1768,8 @@ public class Dos extends Module_base {
         case 0xEF:                  /* Used in Ancient Art Of War CGA */
         case 0x5e:          /* More Network Functions */
         default:
-          if (Log.level <= LogSeverities.LOG_ERROR) {
-            Log.log(LogTypes.LOG_DOSMISC, LogSeverities.LOG_ERROR,
+          if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+            Log.log(LogType.LOG_DOSMISC, LogSeverity.LOG_ERROR,
                 "DOS:Unhandled call " + Integer.toString(CPU_Regs.reg_eax.high(), 16) + " al="
                     + Integer.toString(CPU_Regs.reg_eax.low(), 16) + ". Set al to default of 0");
           }
@@ -1824,8 +1824,8 @@ public class Dos extends Module_base {
       } else {
         CPU_Regs.SETFLAGBIT(CPU_Regs.CF, false);
         if ((CPU_Regs.reg_ecx.word() != 1) || (CPU_Regs.reg_edx.word() != 1)) {
-          if (Log.level <= LogSeverities.LOG_NORMAL) {
-            Log.log(LogTypes.LOG_DOSMISC, LogSeverities.LOG_NORMAL,
+          if (Log.isEnabled(LogSeverity.LOG_NORMAL)) {
+            Log.log(LogType.LOG_DOSMISC, LogSeverity.LOG_NORMAL,
                 "int 25 called but not as diskdetection drive " + Integer.toString(
                     CPU_Regs.reg_eax.low(), 16));
           }
@@ -1843,7 +1843,7 @@ public class Dos extends Module_base {
     }
 
     public /*Bitu*/int call() {
-      Log.log(LogTypes.LOG_DOSMISC, LogSeverities.LOG_NORMAL, "int 26 called: hope for the best!");
+      Log.log(LogType.LOG_DOSMISC, LogSeverity.LOG_NORMAL, "int 26 called: hope for the best!");
       if (Dos_files.Drives[CPU_Regs.reg_eax.low()] == null) {
         CPU_Regs.reg_eax.word(0x8002);
         CPU_Regs.SETFLAGBIT(CPU_Regs.CF, true);

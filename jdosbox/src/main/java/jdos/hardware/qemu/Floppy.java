@@ -28,10 +28,10 @@ package jdos.hardware.qemu;
 import jdos.hardware.IoHandler;
 import jdos.hardware.Pic;
 import jdos.misc.Log;
+import jdos.misc.LogSeverity;
 import jdos.misc.setup.Section;
 import jdos.misc.setup.Section_prop;
-import jdos.types.LogSeverities;
-import jdos.types.LogTypes;
+import jdos.misc.LogType;
 import jdos.util.FileIO;
 import jdos.util.IntRef;
 import jdos.util.Ptr;
@@ -947,8 +947,8 @@ public class Floppy {
   /* Set an error: unimplemented/unknown command */
   static private final HandlerCallback fdctrl_unimplemented = new HandlerCallback() {
     public void call(FDCtrl fdctrl, int direction) {
-      if (Log.level <= LogSeverities.LOG_ERROR) {
-        Log.log(LogTypes.LOG_FLOPPY, LogSeverities.LOG_ERROR,
+      if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+        Log.log(LogType.LOG_FLOPPY, LogSeverity.LOG_ERROR,
             "fdc: unimplemented command 0x" + Integer.toHexString(fdctrl.fifo[0] & 0xFF));
       }
       fdctrl.fifo[0] = (byte) FD_SR0_INVCMD;
@@ -1153,8 +1153,8 @@ public class Floppy {
   /* Prepare a transfer of deleted data */
   static private final HandlerCallback fdctrl_start_transfer_del = new HandlerCallback() {
     public void call(FDCtrl fdctrl, int direction) {
-      if (Log.level <= LogSeverities.LOG_ERROR) {
-        Log.log(LogTypes.LOG_FLOPPY, LogSeverities.LOG_ERROR,
+      if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+        Log.log(LogType.LOG_FLOPPY, LogSeverity.LOG_ERROR,
             "fdctrl_start_transfer_del() unimplemented");
       }
 
@@ -1940,15 +1940,15 @@ public class Floppy {
     if (drive.bs != null) {
       if (Block.bdrv_get_on_error(drive.bs, false)
           != Block.BlockErrorAction.BLOCK_ERR_STOP_ENOSPC) {
-        if (Log.level <= LogSeverities.LOG_ERROR) {
-          Log.log(LogTypes.LOG_FLOPPY, LogSeverities.LOG_ERROR,
+        if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+          Log.log(LogType.LOG_FLOPPY, LogSeverity.LOG_ERROR,
               "fdc doesn't support drive option werror");
         }
         return;
       }
       if (Block.bdrv_get_on_error(drive.bs, true) != Block.BlockErrorAction.BLOCK_ERR_REPORT) {
-        if (Log.level <= LogSeverities.LOG_ERROR) {
-          Log.log(LogTypes.LOG_FLOPPY, LogSeverities.LOG_ERROR,
+        if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+          Log.log(LogType.LOG_FLOPPY, LogSeverity.LOG_ERROR,
               "fdc doesn't support drive option rerror");
         }
         return;

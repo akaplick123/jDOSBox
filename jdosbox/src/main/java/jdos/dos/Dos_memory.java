@@ -5,8 +5,8 @@ import jdos.cpu.CPU;
 import jdos.cpu.Callback;
 import jdos.hardware.Memory;
 import jdos.misc.Log;
-import jdos.types.LogSeverities;
-import jdos.types.LogTypes;
+import jdos.misc.LogSeverity;
+import jdos.misc.LogType;
 import jdos.types.MachineType;
 import jdos.util.IntRef;
 import jdos.util.StringRef;
@@ -75,8 +75,8 @@ public class Dos_memory {
         umb_mcb.SetPt(umb_start);
       }
     } else if (umb_start != 0xffff) {
-      if (Log.level <= LogSeverities.LOG_ERROR) {
-        Log.log(LogTypes.LOG_DOSMISC, LogSeverities.LOG_ERROR,
+      if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+        Log.log(LogType.LOG_DOSMISC, LogSeverity.LOG_ERROR,
             "Corrupt UMB chain: " + Integer.toString(umb_start, 16));
       }
     }
@@ -114,8 +114,8 @@ public class Dos_memory {
         mcb_segment = umb_start;
       }
     } else if (umb_start != 0xffff) {
-      if (Log.level <= LogSeverities.LOG_ERROR) {
-        Log.log(LogTypes.LOG_DOSMISC, LogSeverities.LOG_ERROR,
+      if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+        Log.log(LogType.LOG_DOSMISC, LogSeverity.LOG_ERROR,
             "Corrupt UMB chain: " + Integer.toString(umb_start, 16));
       }
     }
@@ -236,8 +236,8 @@ public class Dos_memory {
 
   static public boolean DOS_ResizeMemory(/*Bit16u*/int segment,/*Bit16u*/IntRef blocks) {
     if (segment < Dos.DOS_MEM_START + 1) {
-      if (Log.level <= LogSeverities.LOG_ERROR) {
-        Log.log(LogTypes.LOG_DOSMISC, LogSeverities.LOG_ERROR,
+      if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+        Log.log(LogType.LOG_DOSMISC, LogSeverity.LOG_ERROR,
             "Program resizes " + Integer.toString(segment, 16) + ", take care");
       }
     }
@@ -314,8 +314,8 @@ public class Dos_memory {
   static public boolean DOS_FreeMemory(/*Bit16u*/int segment) {
     //TODO Check if allowed to free this segment
     if (segment < Dos.DOS_MEM_START + 1) {
-      if (Log.level <= LogSeverities.LOG_ERROR) {
-        Log.log(LogTypes.LOG_DOSMISC, LogSeverities.LOG_ERROR,
+      if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+        Log.log(LogType.LOG_DOSMISC, LogSeverity.LOG_ERROR,
             "Program tried to free " + Integer.toString(segment, 16) + " ---ERROR");
       }
       Dos.DOS_SetError(Dos.DOSERR_MB_ADDRESS_INVALID);
@@ -382,8 +382,8 @@ public class Dos_memory {
     int umb_start = Dos.dos_infoblock.GetStartOfUMBChain();
     if (umb_start != UMB_START_SEG) {
       if (umb_start != 0xffff) {
-        if (Log.level <= LogSeverities.LOG_ERROR) {
-          Log.log(LogTypes.LOG_DOSMISC, LogSeverities.LOG_ERROR,
+        if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+          Log.log(LogType.LOG_DOSMISC, LogSeverity.LOG_ERROR,
               "Corrupt UMB chain: " + Integer.toString(umb_start, 16));
         }
       }
@@ -435,8 +435,8 @@ public class Dos_memory {
     }
 
     public /*Bitu*/int call() {
-      if (Log.level <= LogSeverities.LOG_ERROR) {
-        Log.log(LogTypes.LOG_CPU, LogSeverities.LOG_ERROR,
+      if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+        Log.log(LogType.LOG_CPU, LogSeverity.LOG_ERROR,
             "DOS rerouted Interrupt Called " + Integer.toString(CPU.lastint, 16));
       }
       return Callback.CBRET_NONE;

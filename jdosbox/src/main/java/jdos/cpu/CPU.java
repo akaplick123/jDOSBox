@@ -14,8 +14,8 @@ import jdos.misc.setup.Prop_multival;
 import jdos.misc.setup.Section;
 import jdos.misc.setup.Section_prop;
 import jdos.sdl.JavaMapper;
-import jdos.types.LogSeverities;
-import jdos.types.LogTypes;
+import jdos.misc.LogSeverity;
+import jdos.misc.LogType;
 import jdos.util.IntRef;
 
 public class CPU extends Module_base {
@@ -1227,8 +1227,8 @@ public class CPU extends Module_base {
     CPU_SetSegGeneralFS((int) new_fs);
     CPU_SetSegGeneralGS((int) new_gs);
     if (!cpu_tss.SetSelector(new_tss_selector)) {
-      if (Log.level <= LogSeverities.LOG_NORMAL) {
-        Log.log(LogTypes.LOG_CPU, LogSeverities.LOG_NORMAL,
+      if (Log.isEnabled(LogSeverity.LOG_NORMAL)) {
+        Log.log(LogType.LOG_CPU, LogSeverity.LOG_NORMAL,
             "TaskSwitch: set tss selector " + Integer.toString(new_tss_selector, 16) + " failed");
       }
     }
@@ -1240,8 +1240,8 @@ public class CPU extends Module_base {
 
   static boolean doexception(int port) {
     cpu.mpl = 3;
-    if (Log.level <= LogSeverities.LOG_NORMAL) {
-      Log.log(LogTypes.LOG_CPU, LogSeverities.LOG_NORMAL,
+    if (Log.isEnabled(LogSeverity.LOG_NORMAL)) {
+      Log.log(LogType.LOG_CPU, LogSeverity.LOG_NORMAL,
           "IO Exception port " + Integer.toString(port, 16));
     }
     return CPU_PrepareException(EXCEPTION_GP, 0);
@@ -1290,8 +1290,8 @@ public class CPU extends Module_base {
   static private boolean CPU_CHECK_COND(boolean cond, String msg, int exc, int sel) {
     if (cond) {
       // Log.exit(msg+" "+exc+" "+sel);
-      if (Log.level <= LogSeverities.LOG_WARN) {
-        Log.log(LogTypes.LOG_CPU, LogSeverities.LOG_WARN, msg);
+      if (Log.isEnabled( LogSeverity.LOG_WARN)) {
+        Log.log(LogType.LOG_CPU, LogSeverity.LOG_WARN, msg);
       }
       CPU_Exception(exc, sel);
       return true;
@@ -1314,7 +1314,7 @@ public class CPU extends Module_base {
       switch (num) {
         case 0xcd:
           if (Config.C_HEAVY_DEBUG) {
-            Log.log(LogTypes.LOG_CPU, LogSeverities.LOG_ERROR,
+            Log.log(LogType.LOG_CPU, LogSeverity.LOG_ERROR,
                 "Call to interrupt 0xCD this is BAD");
             Debug.DEBUG_HeavyWriteLogInstruction();
             Log.exit("Call to interrupt 0xCD this is BAD");
@@ -1563,8 +1563,8 @@ public class CPU extends Module_base {
           CPU_Regs.SETFLAGBIT(CPU_Regs.TF, false);
           CPU_Regs.SETFLAGBIT(CPU_Regs.NT, false);
           CPU_Regs.SETFLAGBIT(CPU_Regs.VM, false);
-          if (Log.level <= LogSeverities.LOG_NORMAL) {
-            Log.log(LogTypes.LOG_CPU, LogSeverities.LOG_NORMAL,
+          if (Log.isEnabled( LogSeverity.LOG_NORMAL)) {
+            Log.log(LogType.LOG_CPU, LogSeverity.LOG_NORMAL,
                 "INT:Gate to " + Integer.toString(gate_sel, 16) + ":" + Long.toString(gate_off, 16)
                     + " big " + cs_desc_temp_1.Big() + " " + ((gate_temp_1.Type() & 0x8) != 0
                     ? "386" : "286"));
@@ -1679,7 +1679,7 @@ public class CPU extends Module_base {
           return;
         }
         if (cpu_tss.desc.IsBusy() == 0) {
-          Log.log(LogTypes.LOG_CPU, LogSeverities.LOG_ERROR, "TASK Iret:TSS not busy");
+          Log.log(LogType.LOG_CPU, LogSeverity.LOG_ERROR, "TASK Iret:TSS not busy");
         }
         /*Bitu*/
         int back_link = cpu_tss.Get_back();
@@ -1727,8 +1727,8 @@ public class CPU extends Module_base {
           CPU_Regs.reg_esp.dword = n_esp;
           cpu.code.big = false;
           CPU_Regs.SegSet16CS(n_cs_sel);
-          if (Log.level <= LogSeverities.LOG_NORMAL) {
-            Log.log(LogTypes.LOG_CPU, LogSeverities.LOG_NORMAL,
+          if (Log.isEnabled( LogSeverity.LOG_NORMAL)) {
+            Log.log(LogType.LOG_CPU, LogSeverity.LOG_NORMAL,
                 "IRET:Back to V86: CS:" + Integer.toString(CPU_Regs.reg_csVal.dword, 16) + " IP "
                     + Integer.toString(CPU_Regs.reg_eip, 16) + " SS:" + Integer.toString(
                     CPU_Regs.reg_ssVal.dword, 16) + " SP " + Integer.toString(
@@ -1898,8 +1898,8 @@ public class CPU extends Module_base {
         // borland extender, zrdx
         CPU_CheckSegments();
 
-        if (Log.level <= LogSeverities.LOG_NORMAL) {
-          Log.log(LogTypes.LOG_CPU, LogSeverities.LOG_NORMAL,
+        if (Log.isEnabled( LogSeverity.LOG_NORMAL)) {
+          Log.log(LogType.LOG_CPU, LogSeverity.LOG_NORMAL,
               "IRET:Outer level:" + Integer.toString(n_cs_sel, 16) + ":" + Long.toString(n_eip, 16)
                   + " big " + cpu.code.big);
         }
@@ -1942,8 +1942,8 @@ public class CPU extends Module_base {
               selector & 0xfffc)) {
             return;
           }
-          if (Log.level <= LogSeverities.LOG_NORMAL) {
-            Log.log(LogTypes.LOG_CPU, LogSeverities.LOG_NORMAL,
+          if (Log.isEnabled(LogSeverity.LOG_NORMAL)) {
+            Log.log(LogType.LOG_CPU, LogSeverity.LOG_NORMAL,
                 "JMP:Code:NC to " + Integer.toString(selector, 16) + ":" + Integer.toString(offset,
                     16) + " big " + desc_3.Big());
           }
@@ -1964,8 +1964,8 @@ public class CPU extends Module_base {
         case DESC_CODE_N_C_NA:
         case DESC_CODE_R_C_A:
         case DESC_CODE_R_C_NA:
-          if (Log.level <= LogSeverities.LOG_NORMAL) {
-            Log.log(LogTypes.LOG_CPU, LogSeverities.LOG_NORMAL,
+          if (Log.isEnabled(LogSeverity.LOG_NORMAL)) {
+            Log.log(LogType.LOG_CPU, LogSeverity.LOG_NORMAL,
                 "JMP:Code:C to " + Integer.toString(selector, 16) + ":" + Integer.toString(offset,
                     16) + " big " + desc_3.Big());
           }
@@ -1995,8 +1995,8 @@ public class CPU extends Module_base {
               selector & 0xfffc)) {
             return;
           }
-          if (Log.level <= LogSeverities.LOG_NORMAL) {
-            Log.log(LogTypes.LOG_CPU, LogSeverities.LOG_NORMAL,
+          if (Log.isEnabled(LogSeverity.LOG_NORMAL)) {
+            Log.log(LogType.LOG_CPU, LogSeverity.LOG_NORMAL,
                 "JMP:TSS to " + Integer.toString(selector, 16));
           }
           CPU_SwitchTask(selector, TSwitchType.TSwitch_JMP, oldeip);
@@ -2056,8 +2056,8 @@ public class CPU extends Module_base {
               selector & 0xfffc)) {
             return;
           }
-          if (Log.level <= LogSeverities.LOG_NORMAL) {
-            Log.log(LogTypes.LOG_CPU, LogSeverities.LOG_NORMAL,
+          if (Log.isEnabled(LogSeverity.LOG_NORMAL)) {
+            Log.log(LogType.LOG_CPU, LogSeverity.LOG_NORMAL,
                 "CALL:CODE:NC to " + Integer.toString(selector, 16) + ":" + Long.toString(offset,
                     16));
           }
@@ -2091,8 +2091,8 @@ public class CPU extends Module_base {
               selector & 0xfffc)) {
             return;
           }
-          if (Log.level <= LogSeverities.LOG_NORMAL) {
-            Log.log(LogTypes.LOG_CPU, LogSeverities.LOG_NORMAL,
+          if (Log.isEnabled(LogSeverity.LOG_NORMAL)) {
+            Log.log(LogType.LOG_CPU, LogSeverity.LOG_NORMAL,
                 "CALL:CODE:C to " + Integer.toString(selector, 16) + ":" + Long.toString(offset,
                     16));
           }
@@ -2317,8 +2317,8 @@ public class CPU extends Module_base {
             return;
           }
 
-          if (Log.level <= LogSeverities.LOG_NORMAL) {
-            Log.log(LogTypes.LOG_CPU, LogSeverities.LOG_NORMAL,
+          if (Log.isEnabled(LogSeverity.LOG_NORMAL)) {
+            Log.log(LogType.LOG_CPU, LogSeverity.LOG_NORMAL,
                 "CALL:TSS to " + Integer.toString(selector, 16));
           }
           CPU_SwitchTask(selector, TSwitchType.TSwitch_CALL_INT, oldeip);
@@ -2581,14 +2581,14 @@ public class CPU extends Module_base {
 
   static public boolean CPU_LLDT( /*Bitu*/int selector) {
     if (!cpu.gdt.LLDT(selector)) {
-      if (Log.level <= LogSeverities.LOG_ERROR) {
-        Log.log(LogTypes.LOG_CPU, LogSeverities.LOG_ERROR,
+      if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+        Log.log(LogType.LOG_CPU, LogSeverity.LOG_ERROR,
             "LLDT failed, selector=" + Integer.toString(selector, 16));
       }
       return true;
     }
-    if (Log.level <= LogSeverities.LOG_NORMAL) {
-      Log.log(LogTypes.LOG_CPU, LogSeverities.LOG_NORMAL,
+    if (Log.isEnabled(LogSeverity.LOG_NORMAL)) {
+      Log.log(LogType.LOG_CPU, LogSeverity.LOG_NORMAL,
           "LDT Set to " + Integer.toString(selector, 16));
     }
     return false;
@@ -2607,8 +2607,8 @@ public class CPU extends Module_base {
     }
 
     if ((selector & 4) != 0 || (!cpu.gdt.GetDescriptor(selector, desc_6))) {
-      if (Log.level <= LogSeverities.LOG_ERROR) {
-        Log.log(LogTypes.LOG_CPU, LogSeverities.LOG_ERROR,
+      if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+        Log.log(LogType.LOG_CPU, LogSeverity.LOG_ERROR,
             "LTR failed, selector=" + Integer.toString(selector, 16));
       }
       return CPU_PrepareException(EXCEPTION_GP, selector);
@@ -2616,8 +2616,8 @@ public class CPU extends Module_base {
 
     if ((desc_6.Type() == DESC_286_TSS_A) || (desc_6.Type() == DESC_386_TSS_A)) {
       if (desc_6.saved.seg.p() == 0) {
-        if (Log.level <= LogSeverities.LOG_ERROR) {
-          Log.log(LogTypes.LOG_CPU, LogSeverities.LOG_ERROR,
+        if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+          Log.log(LogType.LOG_CPU, LogSeverity.LOG_ERROR,
               "LTR failed, selector=" + Integer.toString(selector, 16) + " (not present)");
         }
         return CPU_PrepareException(EXCEPTION_NP, selector);
@@ -2629,8 +2629,8 @@ public class CPU extends Module_base {
       cpu_tss.SaveSelector();
     } else {
       /* Descriptor was no available TSS descriptor */
-      if (Log.level <= LogSeverities.LOG_NORMAL) {
-        Log.log(LogTypes.LOG_CPU, LogSeverities.LOG_NORMAL,
+      if (Log.isEnabled(LogSeverity.LOG_NORMAL)) {
+        Log.log(LogType.LOG_CPU, LogSeverity.LOG_NORMAL,
             "LTR failed, selector=" + Integer.toString(selector, 16) + " (type=" + Integer.toString(
                 desc_6.Type(), 16) + ")");
       }
@@ -2640,8 +2640,8 @@ public class CPU extends Module_base {
   }
 
   static public void CPU_LGDT( /*Bitu*/int limit, /*Bitu*/int base) {
-    if (Log.level <= LogSeverities.LOG_NORMAL) {
-      Log.log(LogTypes.LOG_CPU, LogSeverities.LOG_NORMAL,
+    if (Log.isEnabled(LogSeverity.LOG_NORMAL)) {
+      Log.log(LogType.LOG_CPU, LogSeverity.LOG_NORMAL,
           "GDT Set to base:" + Long.toString(base, 16) + " limit:" + Integer.toString(limit, 16));
     }
     cpu.gdt.SetLimit(limit);
@@ -2649,8 +2649,8 @@ public class CPU extends Module_base {
   }
 
   static public void CPU_LIDT( /*Bitu*/int limit, /*Bitu*/int base) {
-    if (Log.level <= LogSeverities.LOG_NORMAL) {
-      Log.log(LogTypes.LOG_CPU, LogSeverities.LOG_NORMAL,
+    if (Log.isEnabled(LogSeverity.LOG_NORMAL)) {
+      Log.log(LogType.LOG_CPU, LogSeverity.LOG_NORMAL,
           "IDT Set to base:" + Long.toString(base, 16) + " limit:" + Integer.toString(limit, 16));
     }
     cpu.idt.SetLimit(limit);
@@ -2692,8 +2692,8 @@ public class CPU extends Module_base {
         cpu.cr0 = value;
         if ((value & CR0_PROTECTION) != 0) {
           cpu.pmode = true;
-          if (Log.level <= LogSeverities.LOG_NORMAL) {
-            Log.log(LogTypes.LOG_CPU, LogSeverities.LOG_NORMAL, "Protected mode");
+          if (Log.isEnabled(LogSeverity.LOG_NORMAL)) {
+            Log.log(LogType.LOG_CPU, LogSeverity.LOG_NORMAL, "Protected mode");
           }
           Paging.PAGING_Enable((value & CR0_PAGING) != 0);
 
@@ -2728,8 +2728,8 @@ public class CPU extends Module_base {
             Log.log_msg("Paging requested without PE=1");
           }
           Paging.PAGING_Enable(false);
-          if (Log.level <= LogSeverities.LOG_NORMAL) {
-            Log.log(LogTypes.LOG_CPU, LogSeverities.LOG_NORMAL, "Real mode");
+          if (Log.isEnabled(LogSeverity.LOG_NORMAL)) {
+            Log.log(LogType.LOG_CPU, LogSeverity.LOG_NORMAL, "Real mode");
           }
         }
         break;
@@ -2747,37 +2747,37 @@ public class CPU extends Module_base {
         cpu.cr4 = value;
         cpu.cr4 = (cpu.cr4 & ~0x5f) | (value & 0x5f);
         if ((cpu.cr4 & CR4_VIRTUAL8086_MODE_EXTENSIONS) != 0) {
-          if (Log.level <= LogSeverities.LOG_WARN) {
-            Log.log(LogTypes.LOG_CPU, LogSeverities.LOG_WARN,
+          if (Log.isEnabled(LogSeverity.LOG_WARN)) {
+            Log.log(LogType.LOG_CPU, LogSeverity.LOG_WARN,
                 "Virtual-8086 mode extensions enabled in the processor");
           }
         }
         if ((cpu.cr4 & CR4_PROTECTED_MODE_VIRTUAL_INTERRUPTS) != 0) {
-          if (Log.level <= LogSeverities.LOG_WARN) {
-            Log.log(LogTypes.LOG_CPU, LogSeverities.LOG_WARN,
+          if (Log.isEnabled(LogSeverity.LOG_WARN)) {
+            Log.log(LogType.LOG_CPU, LogSeverity.LOG_WARN,
                 "Protected mode virtual interrupts enabled in the processor");
           }
         }
         if ((cpu.cr4 & CR4_OS_SUPPORT_UNMASKED_SIMD_EXCEPTIONS) != 0) {
-          if (Log.level <= LogSeverities.LOG_WARN) {
-            Log.log(LogTypes.LOG_CPU, LogSeverities.LOG_WARN,
+          if (Log.isEnabled(LogSeverity.LOG_WARN)) {
+            Log.log(LogType.LOG_CPU, LogSeverity.LOG_WARN,
                 "SIMD instruction support modified in the processor");
           }
         }
         if ((cpu.cr4 & CR4_OS_SUPPORT_FXSAVE_FXSTORE) != 0) {
-          if (Log.level <= LogSeverities.LOG_WARN) {
-            Log.log(LogTypes.LOG_CPU, LogSeverities.LOG_WARN,
+          if (Log.isEnabled(LogSeverity.LOG_WARN)) {
+            Log.log(LogType.LOG_CPU, LogSeverity.LOG_WARN,
                 "FXSave and FXRStore enabled in the processor");
           }
         }
         if ((cpu.cr4 & CR4_DEBUGGING_EXTENSIONS) != 0) {
-          if (Log.level <= LogSeverities.LOG_NORMAL) {
-            Log.log(LogTypes.LOG_CPU, LogSeverities.LOG_WARN, "Debugging extensions enabled");
+          if (Log.isEnabled(LogSeverity.LOG_NORMAL)) {
+            Log.log(LogType.LOG_CPU, LogSeverity.LOG_WARN, "Debugging extensions enabled");
           }
         }
         if ((cpu.cr4 & CR4_TIME_STAMP_DISABLE) != 0) {
-          if (Log.level <= LogSeverities.LOG_WARN) {
-            Log.log(LogTypes.LOG_CPU, LogSeverities.LOG_WARN, "Timestamp restricted to CPL0");
+          if (Log.isEnabled(LogSeverity.LOG_WARN)) {
+            Log.log(LogType.LOG_CPU, LogSeverity.LOG_WARN, "Timestamp restricted to CPL0");
           }
         }
         if ((cpu.cr4 & CR4_PHYSICAL_ADDRESS_EXTENSION) != 0) {
@@ -2786,8 +2786,8 @@ public class CPU extends Module_base {
         Paging.PAGING_EnableGlobal((cpu.cr4 & CR4_PAGE_GLOBAL_ENABLE) != 0);
         break;
       default:
-        if (Log.level <= LogSeverities.LOG_ERROR) {
-          Log.log(LogTypes.LOG_CPU, LogSeverities.LOG_ERROR,
+        if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+          Log.log(LogType.LOG_CPU, LogSeverity.LOG_ERROR,
               "Unhandled MOV CR" + cr + "," + Integer.toString(value, 16));
         }
         break;
@@ -2828,8 +2828,8 @@ public class CPU extends Module_base {
       case 4:
         return cpu.cr4;
       default:
-        if (Log.level <= LogSeverities.LOG_ERROR) {
-          Log.log(LogTypes.LOG_CPU, LogSeverities.LOG_ERROR, "Unhandled MOV XXX, CR" + cr);
+        if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+          Log.log(LogType.LOG_CPU, LogSeverity.LOG_ERROR, "Unhandled MOV XXX, CR" + cr);
         }
         break;
     }
@@ -2874,8 +2874,8 @@ public class CPU extends Module_base {
         }
         break;
       default:
-        if (Log.level <= LogSeverities.LOG_ERROR) {
-          Log.log(LogTypes.LOG_CPU, LogSeverities.LOG_ERROR,
+        if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+          Log.log(LogType.LOG_CPU, LogSeverity.LOG_ERROR,
               "Unhandled MOV DR" + dr + "," + Integer.toString(value, 16));
         }
         break;
@@ -2904,8 +2904,8 @@ public class CPU extends Module_base {
         retvalue.dword = cpu.drx[7];
         break;
       default:
-        if (Log.level <= LogSeverities.LOG_ERROR) {
-          Log.log(LogTypes.LOG_CPU, LogSeverities.LOG_ERROR, "Unhandled MOV XXX, DR" + dr);
+        if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+          Log.log(LogType.LOG_CPU, LogSeverity.LOG_ERROR, "Unhandled MOV XXX, DR" + dr);
         }
         retvalue.dword = 0;
         break;
@@ -2925,8 +2925,8 @@ public class CPU extends Module_base {
         cpu.trx[tr] = value;
         return false;
       default:
-        if (Log.level <= LogSeverities.LOG_ERROR) {
-          Log.log(LogTypes.LOG_CPU, LogSeverities.LOG_ERROR,
+        if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+          Log.log(LogType.LOG_CPU, LogSeverity.LOG_ERROR,
               "Unhandled MOV TR" + tr + "," + Long.toString(value, 16));
         }
         break;
@@ -2946,8 +2946,8 @@ public class CPU extends Module_base {
         retvalue.dword = cpu.trx[tr];
         return false;
       default:
-        if (Log.level <= LogSeverities.LOG_ERROR) {
-          Log.log(LogTypes.LOG_CPU, LogSeverities.LOG_ERROR, "Unhandled MOV XXX, TR" + tr);
+        if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+          Log.log(LogType.LOG_CPU, LogSeverity.LOG_ERROR, "Unhandled MOV XXX, TR" + tr);
         }
         break;
     }
@@ -3642,8 +3642,8 @@ public class CPU extends Module_base {
         CPU_Regs.reg_eax.dword = 0;
         break;
       default:
-        if (Log.level <= LogSeverities.LOG_ERROR) {
-          Log.log(LogTypes.LOG_CPU, LogSeverities.LOG_ERROR,
+        if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+          Log.log(LogType.LOG_CPU, LogSeverity.LOG_ERROR,
               "Unhandled CPUID Function " + Integer.toString(CPU_Regs.reg_eax.dword, 16));
         }
         CPU_Regs.reg_eax.dword = 0;

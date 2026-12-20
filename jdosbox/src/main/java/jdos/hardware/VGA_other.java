@@ -6,8 +6,8 @@ import jdos.gui.Render;
 import jdos.ints.Int10_memory;
 import jdos.misc.Log;
 import jdos.sdl.JavaMapper;
-import jdos.types.LogSeverities;
-import jdos.types.LogTypes;
+import jdos.misc.LogSeverity;
+import jdos.misc.LogType;
 import jdos.types.MachineType;
 import jdos.util.Ptr;
 
@@ -114,8 +114,8 @@ public class VGA_other {
           VGA.vga.other.lightpen |= (/*Bit8u*/short) val;
           break;
         default:
-          if (Log.level <= LogSeverities.LOG_NORMAL) {
-            Log.log(LogTypes.LOG_VGAMISC, LogSeverities.LOG_NORMAL,
+          if (Log.isEnabled(LogSeverity.LOG_NORMAL)) {
+            Log.log(LogType.LOG_VGAMISC, LogSeverity.LOG_NORMAL,
                 "MC6845:Write " + Integer.toString(val, 16) + " to illegal index "
                     + Integer.toString(VGA.vga.other.index, 16));
           }
@@ -165,8 +165,8 @@ public class VGA_other {
         case 0x11:  /* Light Pen Low */
           return (/*Bit8u*/short) (VGA.vga.other.lightpen & 0xff);
         default:
-          if (Log.level <= LogSeverities.LOG_NORMAL) {
-            Log.log(LogTypes.LOG_VGAMISC, LogSeverities.LOG_NORMAL,
+          if (Log.isEnabled(LogSeverity.LOG_NORMAL)) {
+            Log.log(LogType.LOG_VGAMISC, LogSeverity.LOG_NORMAL,
                 "MC6845:Read from illegal index " + Integer.toString(VGA.vga.other.index, 16));
           }
       }
@@ -517,8 +517,8 @@ public class VGA_other {
             VGA.vga.attr.disabled |= 1;
           }
         } else {
-          if (Log.level <= LogSeverities.LOG_NORMAL) {
-            Log.log(LogTypes.LOG_VGAMISC, LogSeverities.LOG_NORMAL,
+          if (Log.isEnabled(LogSeverity.LOG_NORMAL)) {
+            Log.log(LogType.LOG_VGAMISC, LogSeverity.LOG_NORMAL,
                 "Unhandled Write " + Integer.toString(val, 16) + " to tandy reg "
                     + Integer.toString(VGA.vga.tandy.reg_index, 16));
           }
@@ -551,8 +551,8 @@ public class VGA_other {
         if ((VGA.vga.tandy.reg_index & 0xf0) == 0x10) { // color palette
           VGA.vga.attr.palette[VGA.vga.tandy.reg_index - 0x10] = (short) (val & 0xf);
           tandy_update_palette();
-        } else if (Log.level <= LogSeverities.LOG_NORMAL) {
-          Log.log(LogTypes.LOG_VGAMISC, LogSeverities.LOG_NORMAL,
+        } else if (Log.isEnabled(LogSeverity.LOG_NORMAL)) {
+          Log.log(LogType.LOG_VGAMISC, LogSeverity.LOG_NORMAL,
               "Unhandled Write " + Integer.toString(val, 16) + " to tandy reg " + Integer.toString(
                   VGA.vga.tandy.reg_index, 16));
         }

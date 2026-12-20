@@ -1048,8 +1048,8 @@ public class VGA_xga {
         if ((val & 0x100) == 0) {
           xga.waitcmd.wait = false;
           if (XGA_SHOW_COMMAND_TRACE) {
-            Log.log_msg(StringHelper.sprintf("XGA: Draw immediate rect: xy(%3d/%3d), len(%3d/%3d)",
-                xga.curx, xga.cury, xga.MAPcount, xga.MIPcount));
+            Log.log_msgf("XGA: Draw immediate rect: xy(%3d/%3d), len(%3d/%3d)",
+                xga.curx, xga.cury, xga.MAPcount, xga.MIPcount);
           }
           XGA_DrawRectangle(val);
 
@@ -1071,11 +1071,10 @@ public class VGA_xga {
           xga.waitcmd.datasize = 0;
 
           if (XGA_SHOW_COMMAND_TRACE) {
-            Log.log_msg(StringHelper.sprintf(
-                "XGA: Draw wait rect, w/h(%3d/%3d), x/y1(%3d/%3d), x/y2(%3d/%3d), %4x",
+            Log.log_msgf("XGA: Draw wait rect, w/h(%3d/%3d), x/y1(%3d/%3d), x/y2(%3d/%3d), %4x",
                 xga.MAPcount + 1, xga.MIPcount + 1, xga.curx, xga.cury,
                 (xga.curx + xga.MAPcount) & 0x0fff,
-                (xga.cury + xga.MIPcount + 1) & 0x0fff, val & 0xffff));
+                (xga.cury + xga.MIPcount + 1) & 0x0fff, val & 0xffff);
           }
         }
         break;
@@ -1087,10 +1086,9 @@ public class VGA_xga {
         break;
       case 7: /* Pattern fill */
         if (XGA_SHOW_COMMAND_TRACE) {
-          Log.log_msg(
-              StringHelper.sprintf("XGA: Pattern fill: src(%3d/%3d), dest(%3d/%3d), fill(%3d/%3d)",
+          Log.log_msgf("XGA: Pattern fill: src(%3d/%3d), dest(%3d/%3d), fill(%3d/%3d)",
                   xga.curx, xga.cury, xga.destx, xga.desty, xga.MAPcount,
-                  xga.MIPcount));
+                  xga.MIPcount);
         }
         XGA_DrawPattern(val);
         break;

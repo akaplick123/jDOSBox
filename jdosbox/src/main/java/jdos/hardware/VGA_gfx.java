@@ -2,8 +2,8 @@ package jdos.hardware;
 
 import jdos.Dosbox;
 import jdos.misc.Log;
-import jdos.types.LogSeverities;
-import jdos.types.LogTypes;
+import jdos.misc.LogSeverity;
+import jdos.misc.LogType;
 
 public class VGA_gfx {
 
@@ -175,15 +175,15 @@ public class VGA_gfx {
             break;
           }
           if (VGA.vga.gfx.index == 9 && !index9warned) {
-            if (Log.level <= LogSeverities.LOG_NORMAL) {
-              Log.log(LogTypes.LOG_VGAMISC, LogSeverities.LOG_NORMAL,
+            if (Log.isEnabled(LogSeverity.LOG_NORMAL)) {
+              Log.log(LogType.LOG_VGAMISC, LogSeverity.LOG_NORMAL,
                   "VGA:3CF:Write " + Integer.toString(val, 16) + " to illegal index 9");
             }
             index9warned = true;
             break;
           }
-          if (Log.level <= LogSeverities.LOG_NORMAL) {
-            Log.log(LogTypes.LOG_VGAMISC, LogSeverities.LOG_NORMAL,
+          if (Log.isEnabled(LogSeverity.LOG_NORMAL)) {
+            Log.log(LogType.LOG_VGAMISC, LogSeverity.LOG_NORMAL,
                 "VGA:3CF:Write " + Integer.toString(val, 16) + " to illegal index "
                     + Integer.toString(VGA.vga.gfx.index, 16));
           }
@@ -217,8 +217,8 @@ public class VGA_gfx {
           if (VGA.svga.read_p3cf != null) {
             return VGA.svga.read_p3cf.call(VGA.vga.gfx.index, iolen);
           }
-          if (Log.level <= LogSeverities.LOG_NORMAL) {
-            Log.log(LogTypes.LOG_VGAMISC, LogSeverities.LOG_NORMAL,
+          if (Log.isEnabled(LogSeverity.LOG_NORMAL)) {
+            Log.log(LogType.LOG_VGAMISC, LogSeverity.LOG_NORMAL,
                 "Reading from illegal index " + Integer.toString(VGA.vga.gfx.index, 16)
                     + " in port " + Integer.toString(port, 16));
           }

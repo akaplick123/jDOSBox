@@ -4,8 +4,8 @@ import jdos.hardware.IoHandler;
 import jdos.hardware.Memory;
 import jdos.hardware.VGA;
 import jdos.misc.Log;
-import jdos.types.LogSeverities;
-import jdos.types.LogTypes;
+import jdos.misc.LogSeverity;
+import jdos.misc.LogType;
 import jdos.util.IntRef;
 
 public class Int10_misc {
@@ -88,8 +88,8 @@ public class Int10_misc {
         col_count = 256;
         break;
       default:
-        if (Log.level <= LogSeverities.LOG_ERROR) {
-          Log.log(LogTypes.LOG_INT10, LogSeverities.LOG_ERROR,
+        if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+          Log.log(LogType.LOG_INT10, LogSeverity.LOG_ERROR,
               "Get Func State illegal mode type " + Int10_modes.CurMode.type);
         }
     }
@@ -161,8 +161,8 @@ public class Int10_misc {
         port.value = 0x3CA;
         break;
       default:
-        if (Log.level <= LogSeverities.LOG_ERROR) {
-          Log.log(LogTypes.LOG_INT10, LogSeverities.LOG_ERROR,
+        if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+          Log.log(LogType.LOG_INT10, LogSeverity.LOG_ERROR,
               "unknown RIL port selection " + Integer.toString(dx, 16));
         }
         break;
@@ -188,7 +188,7 @@ public class Int10_misc {
       if (port.value == 0x3c0) {
         IoHandler.IO_Read(Memory.real_readw(Int10.BIOSMEM_SEG, Int10.BIOSMEM_CRTC_ADDRESS) + 6);
       }
-      Log.log(LogTypes.LOG_INT10, LogSeverities.LOG_NORMAL, "EGA RIL read used with multi-reg");
+      Log.log(LogType.LOG_INT10, LogSeverity.LOG_NORMAL, "EGA RIL read used with multi-reg");
     }
     return bl;
   }
@@ -214,7 +214,7 @@ public class Int10_misc {
         IoHandler.IO_Write(port.value + 1, bh);
       }
       bl = bh;//Not sure
-      Log.log(LogTypes.LOG_INT10, LogSeverities.LOG_NORMAL, "EGA RIL write used with multi-reg");
+      Log.log(LogType.LOG_INT10, LogSeverity.LOG_NORMAL, "EGA RIL write used with multi-reg");
     }
     return bl;
   }
@@ -227,8 +227,8 @@ public class Int10_misc {
     IntRef regs = new IntRef(0);
     EGA_RIL(dx, port, regs);
     if (regs.value == 0) {
-      if (Log.level <= LogSeverities.LOG_ERROR) {
-        Log.log(LogTypes.LOG_INT10, LogSeverities.LOG_ERROR,
+      if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+        Log.log(LogType.LOG_INT10, LogSeverity.LOG_ERROR,
             "EGA RIL range read with port " + Integer.toString(port.value, 16) + " called");
       }
     } else {
@@ -247,8 +247,8 @@ public class Int10_misc {
           IoHandler.IO_Read(Memory.real_readw(Int10.BIOSMEM_SEG, Int10.BIOSMEM_CRTC_ADDRESS) + 6);
         }
       } else {
-        if (Log.level <= LogSeverities.LOG_ERROR) {
-          Log.log(LogTypes.LOG_INT10, LogSeverities.LOG_ERROR,
+        if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+          Log.log(LogType.LOG_INT10, LogSeverity.LOG_ERROR,
               "EGA RIL range read from " + Integer.toString(port.value, 16)
                   + " for invalid register " + Integer.toString(ch, 16));
         }
@@ -264,8 +264,8 @@ public class Int10_misc {
     IntRef regs = new IntRef(0);
     EGA_RIL(dx, port, regs);
     if (regs.value == 0) {
-      if (Log.level <= LogSeverities.LOG_ERROR) {
-        Log.log(LogTypes.LOG_INT10, LogSeverities.LOG_ERROR,
+      if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+        Log.log(LogType.LOG_INT10, LogSeverity.LOG_ERROR,
             "EGA RIL range write called with port " + Integer.toString(port.value, 16));
       }
     } else {
@@ -286,8 +286,8 @@ public class Int10_misc {
           }
         }
       } else {
-        if (Log.level <= LogSeverities.LOG_ERROR) {
-          Log.log(LogTypes.LOG_INT10, LogSeverities.LOG_ERROR,
+        if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+          Log.log(LogType.LOG_INT10, LogSeverity.LOG_ERROR,
               "EGA RIL range write to " + Integer.toString(port.value, 16)
                   + " with invalid register " + Integer.toString(ch, 16));
         }

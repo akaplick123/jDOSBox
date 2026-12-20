@@ -7,8 +7,8 @@ import jdos.hardware.Memory;
 import jdos.ints.Bios_disk;
 import jdos.misc.Log;
 import jdos.misc.setup.Section;
-import jdos.types.LogSeverities;
-import jdos.types.LogTypes;
+import jdos.misc.LogSeverity;
+import jdos.misc.LogType;
 import jdos.util.BooleanRef;
 import jdos.util.IntRef;
 import jdos.util.LongRef;
@@ -226,8 +226,8 @@ public class DosMSCDEX {
       // Get Mounttype and init needed cdrom interface
       switch (Dos_cdrom.CDROM_GetMountType(physicalPath, forceCD)) {
         case 0x00: {
-          if (Log.level <= LogSeverities.LOG_ERROR) {
-            Log.log(LogTypes.LOG_MISC, LogSeverities.LOG_ERROR,
+          if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+            Log.log(LogType.LOG_MISC, LogSeverity.LOG_ERROR,
                 "MSCDEX: Mounting physical cdrom not supported: " + physicalPath);
           }
 //                Log.log(LogTypes.LOG_MISC,LogSeverities.LOG_NORMAL,"MSCDEX: Mounting physical cdrom: %s"	,physicalPath);
@@ -273,20 +273,20 @@ public class DosMSCDEX {
         }
         break;
         case 0x01:  // iso cdrom interface
-          if (Log.level <= LogSeverities.LOG_NORMAL) {
-            Log.log(LogTypes.LOG_MISC, LogSeverities.LOG_NORMAL,
+          if (Log.isEnabled(LogSeverity.LOG_NORMAL)) {
+            Log.log(LogType.LOG_MISC, LogSeverity.LOG_NORMAL,
                 "MSCDEX: Mounting iso file as cdrom: " + physicalPath);
           }
           cdrom[numDrives] = new CDROM_Interface_Image((/*Bit8u*/short) numDrives);
           break;
         case 0x02:  // fake cdrom interface (directories)
           cdrom[numDrives] = new CDROM_Interface_Fake();
-          if (Log.level <= LogSeverities.LOG_NORMAL) {
-            Log.log(LogTypes.LOG_MISC, LogSeverities.LOG_NORMAL,
+          if (Log.isEnabled(LogSeverity.LOG_NORMAL)) {
+            Log.log(LogType.LOG_MISC, LogSeverity.LOG_NORMAL,
                 "MSCDEX: Mounting directory as cdrom: " + physicalPath);
           }
-          if (Log.level <= LogSeverities.LOG_NORMAL) {
-            Log.log(LogTypes.LOG_MISC, LogSeverities.LOG_NORMAL,
+          if (Log.isEnabled(LogSeverity.LOG_NORMAL)) {
+            Log.log(LogType.LOG_MISC, LogSeverity.LOG_NORMAL,
                 "MSCDEX: You wont have full MSCDEX support !");
           }
           result = 5;
@@ -855,7 +855,7 @@ public class DosMSCDEX {
         if (foundName) {
           if (foundComplete) {
             if (copyFlag) {
-              Log.log(LogTypes.LOG_MISC, LogSeverities.LOG_WARN,
+              Log.log(LogType.LOG_MISC, LogSeverity.LOG_WARN,
                   "MSCDEX: GetDirEntry: Copyflag structure not entirely accurate maybe");
               /*Bit8u*/
               byte[] readBuf = new byte[256];
@@ -1056,8 +1056,8 @@ public class DosMSCDEX {
   private static /*Bit16u*/int MSCDEX_IOCTL_Input(/*PhysPt*/int buffer,/*Bit8u*/short drive_unit) {
     /*Bitu*/
     int ioctl_fct = Memory.mem_readb(buffer);
-    if (Log.level <= LogSeverities.LOG_NORMAL) {
-      Log.log(LogTypes.LOG_MISC, LogSeverities.LOG_NORMAL,
+    if (Log.isEnabled(LogSeverity.LOG_NORMAL)) {
+      Log.log(LogType.LOG_MISC, LogSeverity.LOG_NORMAL,
           "MSCDEX: IOCTL INPUT Subfunction " + Integer.toString(ioctl_fct, 16));
     }
     switch (ioctl_fct) {
@@ -1073,8 +1073,8 @@ public class DosMSCDEX {
           /*Bit32u*/
           long frames = pos.min * 60 * Dos_cdrom.CD_FPS + pos.sec * Dos_cdrom.CD_FPS + pos.fr;
           if (frames < 150) {
-            if (Log.level <= LogSeverities.LOG_ERROR) {
-              Log.log(LogTypes.LOG_MISC, LogSeverities.LOG_ERROR,
+            if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+              Log.log(LogType.LOG_MISC, LogSeverity.LOG_ERROR,
                   "MSCDEX: Get position: invalid position " + pos.min + ":" + pos.sec + ":"
                       + pos.fr);
             } else {
@@ -1088,8 +1088,8 @@ public class DosMSCDEX {
           Memory.mem_writeb(buffer + 4, pos.min);
           Memory.mem_writeb(buffer + 5, 0x00);
         } else {
-          if (Log.level <= LogSeverities.LOG_ERROR) {
-            Log.log(LogTypes.LOG_MISC, LogSeverities.LOG_ERROR,
+          if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+            Log.log(LogType.LOG_MISC, LogSeverity.LOG_ERROR,
                 "MSCDEX: Get position: invalid address mode " + Integer.toString(addr_mode, 16));
           }
           return 0x03;    // invalid function
@@ -1202,8 +1202,8 @@ public class DosMSCDEX {
         break;
       }
       default:
-        if (Log.level <= LogSeverities.LOG_ERROR) {
-          Log.log(LogTypes.LOG_MISC, LogSeverities.LOG_ERROR,
+        if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+          Log.log(LogType.LOG_MISC, LogSeverity.LOG_ERROR,
               "MSCDEX: Unsupported IOCTL INPUT Subfunction " + Integer.toString(ioctl_fct, 16));
         }
         return 0x03;  // invalid function
@@ -1235,7 +1235,7 @@ public class DosMSCDEX {
         // do nothing . report as success
         break;
       case 0x02: // Reset Drive
-        Log.log(LogTypes.LOG_MISC, LogSeverities.LOG_WARN, "cdromDrive reset");
+        Log.log(LogType.LOG_MISC, LogSeverity.LOG_WARN, "cdromDrive reset");
         if (!mscdex.StopAudio(drive_unit)) {
           return 0x02;
         }
@@ -1246,8 +1246,8 @@ public class DosMSCDEX {
         }
         break;
       default:
-        if (Log.level <= LogSeverities.LOG_ERROR) {
-          Log.log(LogTypes.LOG_MISC, LogSeverities.LOG_ERROR,
+        if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+          Log.log(LogType.LOG_MISC, LogSeverity.LOG_ERROR,
               "MSCDEX: Unsupported IOCTL OUTPUT Subfunction " + Integer.toString(ioctl_fct, 16));
         }
         return 0x03;  // invalid function
@@ -1274,7 +1274,7 @@ public class DosMSCDEX {
 
     public /*Bitu*/int call() {
       if (curReqheaderPtr == 0) {
-        Log.log(LogTypes.LOG_MISC, LogSeverities.LOG_ERROR,
+        Log.log(LogType.LOG_MISC, LogSeverity.LOG_ERROR,
             "MSCDEX: invalid call to interrupt handler");
         return Callback.CBRET_NONE;
       }
@@ -1287,8 +1287,8 @@ public class DosMSCDEX {
       /*PhysPt*/
       int buffer = 0;
 
-      if (Log.level <= LogSeverities.LOG_NORMAL) {
-        Log.log(LogTypes.LOG_MISC, LogSeverities.LOG_NORMAL,
+      if (Log.isEnabled(LogSeverity.LOG_NORMAL)) {
+        Log.log(LogType.LOG_MISC, LogSeverity.LOG_NORMAL,
             "MSCDEX: Driver Function " + Integer.toString(funcNr, 16));
       }
 
@@ -1355,8 +1355,8 @@ public class DosMSCDEX {
           mscdex.ResumeAudio(subUnit);
           break;
         default:
-          if (Log.level <= LogSeverities.LOG_ERROR) {
-            Log.log(LogTypes.LOG_MISC, LogSeverities.LOG_ERROR,
+          if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+            Log.log(LogType.LOG_MISC, LogSeverity.LOG_ERROR,
                 "MSCDEX: Unsupported Driver Request " + Integer.toString(funcNr, 16));
           }
           break;
@@ -1365,8 +1365,8 @@ public class DosMSCDEX {
 
       // Set Statusword
       Memory.mem_writew(curReqheaderPtr + 3, mscdex.GetStatusWord(subUnit, errcode));
-      if (Log.level <= LogSeverities.LOG_NORMAL) {
-        Log.log(LogTypes.LOG_MISC, LogSeverities.LOG_NORMAL,
+      if (Log.isEnabled(LogSeverity.LOG_NORMAL)) {
+        Log.log(LogType.LOG_MISC, LogSeverity.LOG_NORMAL,
             "MSCDEX: Status : " + Integer.toString(Memory.mem_readw(curReqheaderPtr + 3), 16));
       }
       return Callback.CBRET_NONE;
@@ -1386,7 +1386,7 @@ public class DosMSCDEX {
           CPU_Regs.reg_eax.low(0xff);
           return true;
         } else {
-          Log.log(LogTypes.LOG_MISC, LogSeverities.LOG_ERROR, "NETWORK REDIRECTOR USED!!!");
+          Log.log(LogType.LOG_MISC, LogSeverity.LOG_ERROR, "NETWORK REDIRECTOR USED!!!");
           CPU_Regs.reg_eax.word(0x49);//NETWERK SOFTWARE NOT INSTALLED
           Callback.CALLBACK_SCF(true);
           return true;
@@ -1399,8 +1399,8 @@ public class DosMSCDEX {
 
       /*PhysPt*/
       int data = Memory.PhysMake((int) CPU_Regs.reg_esVal.dword, CPU_Regs.reg_ebx.word());
-      if (Log.level <= LogSeverities.LOG_NORMAL) {
-        Log.log(LogTypes.LOG_MISC, LogSeverities.LOG_NORMAL,
+      if (Log.isEnabled(LogSeverity.LOG_NORMAL)) {
+        Log.log(LogType.LOG_MISC, LogSeverity.LOG_NORMAL,
             "MSCDEX: INT 2F " + Integer.toString(CPU_Regs.reg_eax.word(), 16) + " BX= "
                 + Integer.toString(CPU_Regs.reg_ebx.word(), 16) + " CX=" + Integer.toString(
                 CPU_Regs.reg_ecx.word(), 16));
@@ -1523,8 +1523,8 @@ public class DosMSCDEX {
           }
           return true;
       }
-      if (Log.level <= LogSeverities.LOG_ERROR) {
-        Log.log(LogTypes.LOG_MISC, LogSeverities.LOG_ERROR,
+      if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+        Log.log(LogType.LOG_MISC, LogSeverity.LOG_ERROR,
             "MSCDEX: Unknwon call : " + Integer.toString(CPU_Regs.reg_eax.word(), 16));
       }
       return true;
@@ -1542,7 +1542,7 @@ public class DosMSCDEX {
     }
 
     public boolean Write(byte[] data,/*Bit16u*/IntRef size) {
-      Log.log(LogTypes.LOG_ALL, LogSeverities.LOG_NORMAL, "Write to mscdex device");
+      Log.log(LogType.LOG_ALL, LogSeverity.LOG_NORMAL, "Write to mscdex device");
       return false;
     }
 

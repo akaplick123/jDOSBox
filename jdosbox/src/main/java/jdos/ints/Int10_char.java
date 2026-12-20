@@ -5,8 +5,8 @@ import jdos.hardware.IoHandler;
 import jdos.hardware.Memory;
 import jdos.hardware.VGA;
 import jdos.misc.Log;
-import jdos.types.LogSeverities;
-import jdos.types.LogTypes;
+import jdos.misc.LogSeverity;
+import jdos.misc.LogType;
 import jdos.types.MachineType;
 import jdos.types.SVGACards;
 
@@ -354,8 +354,8 @@ public class Int10_char {
             }
             // fall-through
           default:
-            if (Log.level <= LogSeverities.LOG_ERROR) {
-              Log.log(LogTypes.LOG_INT10, LogSeverities.LOG_ERROR,
+            if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+              Log.log(LogType.LOG_INT10, LogSeverity.LOG_ERROR,
                   "Unhandled mode " + Int10_modes.CurMode.type + " for scroll");
             }
         }
@@ -398,8 +398,8 @@ public class Int10_char {
           }
           // fall-through
         default:
-          if (Log.level <= LogSeverities.LOG_ERROR) {
-            Log.log(LogTypes.LOG_INT10, LogSeverities.LOG_ERROR,
+          if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+            Log.log(LogType.LOG_INT10, LogSeverity.LOG_ERROR,
                 "Unhandled mode " + Int10_modes.CurMode.type + " for scroll");
           }
       }
@@ -411,8 +411,8 @@ public class Int10_char {
     /*Bit16u*/
     int mem_address;
     if (page > 7) {
-      if (Log.level <= LogSeverities.LOG_ERROR) {
-        Log.log(LogTypes.LOG_INT10, LogSeverities.LOG_ERROR, "INT10_SetActivePage page " + page);
+      if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+        Log.log(LogType.LOG_INT10, LogSeverity.LOG_ERROR, "INT10_SetActivePage page " + page);
       }
     }
 
@@ -534,8 +534,8 @@ public class Int10_char {
     int address;
 
     if (page > 7) {
-      if (Log.level <= LogSeverities.LOG_ERROR) {
-        Log.log(LogTypes.LOG_INT10, LogSeverities.LOG_ERROR, "INT10_SetCursorPos page " + page);
+      if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+        Log.log(LogType.LOG_INT10, LogSeverity.LOG_ERROR, "INT10_SetCursorPos page " + page);
       }
     }
     // Bios cursor pos
@@ -630,7 +630,7 @@ public class Int10_char {
             return chr;
           }
         }
-        Log.log(LogTypes.LOG_INT10, LogSeverities.LOG_ERROR, "ReadChar didn't find character");
+        Log.log(LogType.LOG_INT10, LogSeverity.LOG_ERROR, "ReadChar didn't find character");
         return 0;
     }
   }
@@ -694,8 +694,8 @@ public class Int10_char {
     if (!useattr) { //Set attribute(color) to a sensible value
 
       if (!warned_use) {
-        if (Log.level <= LogSeverities.LOG_ERROR) {
-          Log.log(LogTypes.LOG_INT10, LogSeverities.LOG_ERROR,
+        if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+          Log.log(LogType.LOG_INT10, LogSeverity.LOG_ERROR,
               "writechar used without attribute in non-textmode " + String.valueOf((char) chr) + " "
                   + Integer.toString(chr, 16));
         }

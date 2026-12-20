@@ -2,8 +2,8 @@ package jdos.hardware;
 
 import jdos.Dosbox;
 import jdos.misc.Log;
-import jdos.types.LogSeverities;
-import jdos.types.LogTypes;
+import jdos.misc.LogSeverity;
+import jdos.misc.LogType;
 import jdos.util.Ptr;
 
 public class VGA_seq {
@@ -114,8 +114,8 @@ public class VGA_seq {
           if (VGA.svga.write_p3c5 != null) {
             VGA.svga.write_p3c5.call(VGA.vga.seq.index, val, iolen);
           } else {
-            if (Log.level <= LogSeverities.LOG_NORMAL) {
-              Log.log(LogTypes.LOG_VGAMISC, LogSeverities.LOG_NORMAL,
+            if (Log.isEnabled(LogSeverity.LOG_NORMAL)) {
+              Log.log(LogType.LOG_VGAMISC, LogSeverity.LOG_NORMAL,
                   "VGA:SEQ:Write to illegal index " + Integer.toString(VGA.vga.seq.index, 16));
             }
           }

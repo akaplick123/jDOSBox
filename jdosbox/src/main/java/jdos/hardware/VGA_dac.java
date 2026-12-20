@@ -3,8 +3,8 @@ package jdos.hardware;
 import jdos.Dosbox;
 import jdos.gui.Render;
 import jdos.misc.Log;
-import jdos.types.LogSeverities;
-import jdos.types.LogTypes;
+import jdos.misc.LogSeverity;
+import jdos.misc.LogType;
 import jdos.types.MachineType;
 import jdos.types.SVGACards;
 
@@ -60,8 +60,8 @@ public class VGA_dac {
   static private IoHandler.IO_WriteHandler write_p3c6 = new IoHandler.IO_WriteHandler() {
     public void call(/*Bitu*/int port, /*Bitu*/int val, /*Bitu*/int iolen) {
       if (VGA.vga.dac.pel_mask != val) {
-        if (Log.level <= LogSeverities.LOG_NORMAL) {
-          Log.log(LogTypes.LOG_VGAMISC, LogSeverities.LOG_NORMAL,
+        if (Log.isEnabled(LogSeverity.LOG_NORMAL)) {
+          Log.log(LogType.LOG_VGAMISC, LogSeverity.LOG_NORMAL,
               "VGA:DCA:Pel Mask set to " + Integer.toString(val, 16));
         }
         VGA.vga.dac.pel_mask = (short) val;
@@ -157,7 +157,7 @@ public class VGA_dac {
           VGA.vga.dac.pel_index = 0;
           break;
         default:
-          Log.log(LogTypes.LOG_VGAGFX, LogSeverities.LOG_NORMAL,
+          Log.log(LogType.LOG_VGAGFX, LogSeverity.LOG_NORMAL,
               "VGA:DAC:Illegal Pel Index");      //If this can actually happen that will be the day
           break;
       }
@@ -185,7 +185,7 @@ public class VGA_dac {
           //		VGA.vga.dac.write_index=VGA.vga.dac.read_index+1;//disabled as it breaks wari
           break;
         default:
-          Log.log(LogTypes.LOG_VGAMISC, LogSeverities.LOG_NORMAL,
+          Log.log(LogType.LOG_VGAMISC, LogSeverity.LOG_NORMAL,
               "VGA:DAC:Illegal Pel Index");      //If this can actually happen that will be the day
           ret = 0;
           break;

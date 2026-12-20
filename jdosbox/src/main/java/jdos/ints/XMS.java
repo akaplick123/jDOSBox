@@ -13,8 +13,8 @@ import jdos.misc.Log;
 import jdos.misc.setup.Module_base;
 import jdos.misc.setup.Section;
 import jdos.misc.setup.Section_prop;
-import jdos.types.LogSeverities;
-import jdos.types.LogTypes;
+import jdos.misc.LogSeverity;
+import jdos.misc.LogType;
 import jdos.util.IntRef;
 import jdos.util.ShortRef;
 
@@ -143,7 +143,7 @@ public class XMS extends Module_base {
     } else {
       mem = Memory.MEM_GetNextFreePage();
       if (mem == 0) {
-        Log.log(LogTypes.LOG_MISC, LogSeverities.LOG_ERROR,
+        Log.log(LogType.LOG_MISC, LogSeverity.LOG_ERROR,
             "XMS:Allocate zero pages with no memory left");
       }
     }
@@ -304,8 +304,8 @@ public class XMS extends Module_base {
     }
 
     public /*Bitu*/int call() {
-      if (Log.level <= LogSeverities.LOG_NORMAL) {
-        Log.log(LogTypes.LOG_MISC, LogSeverities.LOG_NORMAL,
+      if (Log.isEnabled(LogSeverity.LOG_NORMAL)) {
+        Log.log(LogType.LOG_MISC, LogSeverity.LOG_NORMAL,
             "XMS: CALL " + Integer.toString(CPU_Regs.reg_eax.high(), 16));
       }
       switch (CPU_Regs.reg_eax.high() & 0xFF) {
@@ -503,8 +503,8 @@ public class XMS extends Module_base {
         }
         break;
         default:
-          if (Log.level <= LogSeverities.LOG_ERROR) {
-            Log.log(LogTypes.LOG_MISC, LogSeverities.LOG_ERROR,
+          if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+            Log.log(LogType.LOG_MISC, LogSeverity.LOG_ERROR,
                 "XMS: unknown function " + Integer.toString(CPU_Regs.reg_eax.high(), 16));
           }
           CPU_Regs.reg_eax.word(0);

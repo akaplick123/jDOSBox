@@ -3,8 +3,8 @@ package jdos.shell;
 import jdos.dos.Dos_files;
 import jdos.misc.Log;
 import jdos.misc.setup.CommandLine;
-import jdos.types.LogSeverities;
-import jdos.types.LogTypes;
+import jdos.misc.LogSeverity;
+import jdos.misc.LogType;
 import jdos.util.IntRef;
 import jdos.util.LongRef;
 import jdos.util.StringHelper;
@@ -39,8 +39,8 @@ public class BatchFile {
   String ReadLine() {
     //Open the batchfile and seek to stored postion
     if (!Dos_files.DOS_OpenFile(filename, 128, file_handle)) {
-      if (Log.level <= LogSeverities.LOG_ERROR) {
-        Log.log(LogTypes.LOG_MISC, LogSeverities.LOG_ERROR,
+      if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+        Log.log(LogType.LOG_MISC, LogSeverity.LOG_ERROR,
             "ReadLine Can't open BatchFile " + filename);
       }
       close();
@@ -140,8 +140,8 @@ public class BatchFile {
   boolean Goto(String where) {
     //Open bat file and search for the where string
     if (!Dos_files.DOS_OpenFile(filename, 128, file_handle)) {
-      if (Log.level <= LogSeverities.LOG_ERROR) {
-        Log.log(LogTypes.LOG_MISC, LogSeverities.LOG_ERROR,
+      if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+        Log.log(LogType.LOG_MISC, LogSeverity.LOG_ERROR,
             "SHELL:Goto Can't open BatchFile " + filename);
       }
       close();

@@ -8,8 +8,8 @@ import jdos.misc.Log;
 import jdos.misc.setup.Module_base;
 import jdos.misc.setup.Section;
 import jdos.misc.setup.Section_prop;
-import jdos.types.LogSeverities;
-import jdos.types.LogTypes;
+import jdos.misc.LogSeverity;
+import jdos.misc.LogType;
 import jdos.util.IntRef;
 
 public class PCI extends Module_base {
@@ -46,8 +46,8 @@ public class PCI extends Module_base {
   //  7- 2 - config register #	(0x000000fc)
   static private final IoHandler.IO_WriteHandler write_pci_addr = new IoHandler.IO_WriteHandler() {
     public void call(int port, int val, int iolen) {
-      if (Log.level <= LogSeverities.LOG_NORMAL) {
-        Log.log(LogTypes.LOG_PCI, LogSeverities.LOG_NORMAL,
+      if (Log.isEnabled(LogSeverity.LOG_NORMAL)) {
+        Log.log(LogType.LOG_PCI, LogSeverity.LOG_NORMAL,
             "Write PCI address :=" + Integer.toString(val, 16));
       }
       pci_caddress = val;
@@ -98,8 +98,8 @@ public class PCI extends Module_base {
 
   static private final IoHandler.IO_WriteHandler write_pci = new IoHandler.IO_WriteHandler() {
     public void call(int port, int val, int iolen) {
-      if (Log.level <= LogSeverities.LOG_NORMAL) {
-        Log.log(LogTypes.LOG_PCI, LogSeverities.LOG_NORMAL,
+      if (Log.isEnabled(LogSeverity.LOG_NORMAL)) {
+        Log.log(LogType.LOG_PCI, LogSeverity.LOG_NORMAL,
             "Write PCI data :=" + Integer.toString(val, 16) + " (len " + iolen + ")");
       }
 
@@ -108,8 +108,8 @@ public class PCI extends Module_base {
         int devnum = (pci_caddress >> 11) & 0x1f;
         int fctnum = (pci_caddress >> 8) & 0x7;
         int regnum = (pci_caddress & 0xfc) + (port & 0x03);
-        if (Log.level <= LogSeverities.LOG_NORMAL) {
-          Log.log(LogTypes.LOG_PCI, LogSeverities.LOG_NORMAL,
+        if (Log.isEnabled(LogSeverity.LOG_NORMAL)) {
+          Log.log(LogType.LOG_PCI, LogSeverity.LOG_NORMAL,
               "  Write to device " + Integer.toString(devnum, 16) + " register " + Integer.toString(
                   regnum, 16) + " (function " + Integer.toString(fctnum, 16) + ") (:="
                   + Integer.toString(val, 16) + ")");
@@ -155,8 +155,8 @@ public class PCI extends Module_base {
 
   static private final IoHandler.IO_ReadHandler read_pci_addr = new IoHandler.IO_ReadHandler() {
     public int call(int port, int iolen) {
-      if (Log.level <= LogSeverities.LOG_NORMAL) {
-        Log.log(LogTypes.LOG_PCI, LogSeverities.LOG_NORMAL,
+      if (Log.isEnabled(LogSeverity.LOG_NORMAL)) {
+        Log.log(LogType.LOG_PCI, LogSeverity.LOG_NORMAL,
             "Read PCI address . " + Integer.toString(pci_caddress, 16));
       }
       return pci_caddress;
@@ -210,8 +210,8 @@ public class PCI extends Module_base {
 
   static private final IoHandler.IO_ReadHandler read_pci = new IoHandler.IO_ReadHandler() {
     public int call(int port, int iolen) {
-      if (Log.level <= LogSeverities.LOG_NORMAL) {
-        Log.log(LogTypes.LOG_PCI, LogSeverities.LOG_NORMAL,
+      if (Log.isEnabled(LogSeverity.LOG_NORMAL)) {
+        Log.log(LogType.LOG_PCI, LogSeverity.LOG_NORMAL,
             "Read PCI data . " + Integer.toString(pci_caddress, 16));
       }
 
@@ -225,8 +225,8 @@ public class PCI extends Module_base {
         if (devnum >= pci_devices_installed) {
           return 0xffffffff;
         }
-        if (Log.level <= LogSeverities.LOG_NORMAL) {
-          Log.log(LogTypes.LOG_PCI, LogSeverities.LOG_NORMAL,
+        if (Log.isEnabled(LogSeverity.LOG_NORMAL)) {
+          Log.log(LogType.LOG_PCI, LogSeverity.LOG_NORMAL,
               "  Read from device " + Integer.toString(devnum, 16) + " register "
                   + Integer.toString(regnum, 16) + " (function " + Integer.toString(fctnum, 16)
                   + "); addr " + Integer.toString(pci_caddress, 16));

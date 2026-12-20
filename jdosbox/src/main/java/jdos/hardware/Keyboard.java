@@ -6,8 +6,8 @@ import jdos.gui.Main;
 import jdos.misc.Log;
 import jdos.misc.setup.Section;
 import jdos.misc.setup.Section_prop;
-import jdos.types.LogSeverities;
-import jdos.types.LogTypes;
+import jdos.misc.LogSeverity;
+import jdos.misc.LogType;
 import jdos.types.MachineType;
 
 public class Keyboard {
@@ -340,7 +340,7 @@ public class Keyboard {
       }
       keyb.scheduled = false;
       if (keyb.used == 0) {
-        Log.log(LogTypes.LOG_KEYBOARD, LogSeverities.LOG_NORMAL,
+        Log.log(LogType.LOG_KEYBOARD, LogSeverity.LOG_NORMAL,
             "Transfer started with empty buffer");
         return;
       }
@@ -398,7 +398,7 @@ public class Keyboard {
 
   private static void KEYBOARD_AddBuffer(/*Bit8u*/int data) {
     if (keyb.used >= KEYBUFSIZE) {
-      Log.log(LogTypes.LOG_KEYBOARD, LogSeverities.LOG_NORMAL, "Buffer full, dropping code");
+      Log.log(LogType.LOG_KEYBOARD, LogSeverity.LOG_NORMAL, "Buffer full, dropping code");
       return;
     }
     /*Bitu*/
@@ -457,7 +457,7 @@ public class Keyboard {
       case ACMD_NONE:
         switch (val) {
           case 0xff:  /* reset */
-            Log.log(LogTypes.LOG_KEYBOARD, LogSeverities.LOG_NORMAL, "AUX reset");
+            Log.log(LogType.LOG_KEYBOARD, LogSeverity.LOG_NORMAL, "AUX reset");
             KEYBOARD_AddBuffer(AUX | 0xfa);  /* ack */
             KEYBOARD_AddBuffer(AUX | 0xaa);
             KEYBOARD_AddBuffer(AUX | 0x0);  /* mouse type */
@@ -535,12 +535,12 @@ public class Keyboard {
           case 0xe7:  /* set scaling 2:1 */
             KEYBOARD_AddBuffer(AUX | 0xfa);  /* ack */
             keyb.ps2mouse.scale21 = true;
-            Log.log(LogTypes.LOG_KEYBOARD, LogSeverities.LOG_NORMAL, "PS/2 mouse scaling 2:1");
+            Log.log(LogType.LOG_KEYBOARD, LogSeverity.LOG_NORMAL, "PS/2 mouse scaling 2:1");
             break;
           case 0xe6:  /* set scaling 1:1 */
             KEYBOARD_AddBuffer(AUX | 0xfa);  /* ack */
             keyb.ps2mouse.scale21 = false;
-            Log.log(LogTypes.LOG_KEYBOARD, LogSeverities.LOG_NORMAL, "PS/2 mouse scaling 1:1");
+            Log.log(LogType.LOG_KEYBOARD, LogSeverity.LOG_NORMAL, "PS/2 mouse scaling 1:1");
             break;
         }
         break;
@@ -551,20 +551,20 @@ public class Keyboard {
         keyb.ps2mouse.last_srate[2] = val;
         keyb.ps2mouse.samplerate = val;
         keyb.aux_command = ACMD_NONE;
-        Log.log(LogTypes.LOG_KEYBOARD, LogSeverities.LOG_NORMAL,
+        Log.log(LogType.LOG_KEYBOARD, LogSeverity.LOG_NORMAL,
             "PS/2 mouse sample rate set to " + val);
         if (keyb.ps2mouse.type >= MOUSE_INTELLIMOUSE) {
           if (keyb.ps2mouse.last_srate[0] == 200 && keyb.ps2mouse.last_srate[2] == 80) {
             if (keyb.ps2mouse.last_srate[1] == 100) {
               if (!keyb.ps2mouse.intellimouse_mode) {
-                Log.log(LogTypes.LOG_KEYBOARD, LogSeverities.LOG_NORMAL,
+                Log.log(LogType.LOG_KEYBOARD, LogSeverity.LOG_NORMAL,
                     "Intellimouse mode enabled");
                 keyb.ps2mouse.intellimouse_mode = true;
               }
             } else if (keyb.ps2mouse.last_srate[1] == 200
                 && keyb.ps2mouse.type >= MOUSE_INTELLIMOUSE45) {
               if (!keyb.ps2mouse.intellimouse_btn45) {
-                Log.log(LogTypes.LOG_KEYBOARD, LogSeverities.LOG_NORMAL,
+                Log.log(LogType.LOG_KEYBOARD, LogSeverity.LOG_NORMAL,
                     "Intellimouse 4/5-button mode enabled");
                 keyb.ps2mouse.intellimouse_btn45 = true;
               }
@@ -576,7 +576,7 @@ public class Keyboard {
         keyb.aux_command = ACMD_NONE;
         KEYBOARD_AddBuffer(AUX | 0xfa);  /* ack */
         keyb.ps2mouse.resolution = val & 3;
-        Log.log(LogTypes.LOG_KEYBOARD, LogSeverities.LOG_NORMAL,
+        Log.log(LogType.LOG_KEYBOARD, LogSeverity.LOG_NORMAL,
             "PS/2 mouse resolution set to " + (1 << (val & 3)));
         break;
     }
@@ -615,18 +615,18 @@ public class Keyboard {
               KEYBOARD_Add8042Response(0xfa);  /* Acknowledge */
               break;
             case 0xf4:  /* Enable keyboard,clear buffer, start scanning */
-              Log.log(LogTypes.LOG_KEYBOARD, LogSeverities.LOG_NORMAL,
+              Log.log(LogType.LOG_KEYBOARD, LogSeverity.LOG_NORMAL,
                   "Clear buffer,enable Scaning");
               KEYBOARD_Add8042Response(0xfa);  /* Acknowledge */
               keyb.scanning = true;
               break;
             case 0xf5:   /* Reset keyboard and disable scanning */
-              Log.log(LogTypes.LOG_KEYBOARD, LogSeverities.LOG_NORMAL, "Reset, disable scanning");
+              Log.log(LogType.LOG_KEYBOARD, LogSeverity.LOG_NORMAL, "Reset, disable scanning");
               keyb.scanning = false;
               KEYBOARD_Add8042Response(0xfa);  /* Acknowledge */
               break;
             case 0xf6:  /* Reset keyboard and enable scanning */
-              Log.log(LogTypes.LOG_KEYBOARD, LogSeverities.LOG_NORMAL, "Reset, enable scanning");
+              Log.log(LogType.LOG_KEYBOARD, LogSeverity.LOG_NORMAL, "Reset, enable scanning");
               KEYBOARD_Add8042Response(0xfa);  /* Acknowledge */
               keyb.scanning = true;
               break;
@@ -646,8 +646,8 @@ public class Keyboard {
               break;
             default:
               /* Just always acknowledge strange commands */
-              if (Log.level <= LogSeverities.LOG_ERROR) {
-                Log.log(LogTypes.LOG_KEYBOARD, LogSeverities.LOG_ERROR,
+              if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+                Log.log(LogType.LOG_KEYBOARD, LogSeverity.LOG_ERROR,
                     "60:Unhandled command " + Integer.toString(val, 16));
               }
               KEYBOARD_AddBuffer(0xfa);  /* Acknowledge */
@@ -793,7 +793,7 @@ public class Keyboard {
         case 0xa7:    /* disable aux */
           if (keyb.enable_aux) {
             keyb.auxactive = false;
-            Log.log(LogTypes.LOG_KEYBOARD, LogSeverities.LOG_NORMAL, "AUX De-Activated");
+            Log.log(LogType.LOG_KEYBOARD, LogSeverity.LOG_NORMAL, "AUX De-Activated");
           }
           break;
         case 0xa8:    /* enable aux */
@@ -803,7 +803,7 @@ public class Keyboard {
               keyb.scheduled = true;
               Pic.PIC_AddEvent(KEYBOARD_TransferBuffer, KEYDELAY);
             }
-            Log.log(LogTypes.LOG_KEYBOARD, LogSeverities.LOG_NORMAL, "AUX Activated");
+            Log.log(LogType.LOG_KEYBOARD, LogSeverity.LOG_NORMAL, "AUX Activated");
           }
           break;
         case 0xa9:    /* mouse interface test */
@@ -824,11 +824,11 @@ public class Keyboard {
             keyb.scheduled = true;
             Pic.PIC_AddEvent(KEYBOARD_TransferBuffer, KEYDELAY);
           }
-          Log.log(LogTypes.LOG_KEYBOARD, LogSeverities.LOG_NORMAL, "Activated");
+          Log.log(LogType.LOG_KEYBOARD, LogSeverity.LOG_NORMAL, "Activated");
           break;
         case 0xad:    /* Deactivate keyboard */
           keyb.active = false;
-          Log.log(LogTypes.LOG_KEYBOARD, LogSeverities.LOG_NORMAL, "De-Activated");
+          Log.log(LogType.LOG_KEYBOARD, LogSeverity.LOG_NORMAL, "De-Activated");
           break;
         case 0xc0:    /* read input buffer */
           KEYBOARD_Add8042Response(0x40);
@@ -846,7 +846,7 @@ public class Keyboard {
           if (keyb.enable_aux) {
             keyb.command = KeyCommands.CMD_WRITEAUXOUT;
           } else if (aux_warning++ == 0) {
-            Log.log(LogTypes.LOG_KEYBOARD, LogSeverities.LOG_NORMAL,
+            Log.log(LogType.LOG_KEYBOARD, LogSeverity.LOG_NORMAL,
                 "Program is writing 8042 AUX. If you intend to use PS/2 mouse emulation you may consider adding aux=1 to your dosbox.conf");
           }
           break;
@@ -882,8 +882,8 @@ public class Keyboard {
           }
           break;
         default:
-          if (Log.level <= LogSeverities.LOG_ERROR) {
-            Log.log(LogTypes.LOG_KEYBOARD, LogSeverities.LOG_ERROR,
+          if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+            Log.log(LogType.LOG_KEYBOARD, LogSeverity.LOG_ERROR,
                 "Port 64 write with val " + val);
           }
           break;
@@ -1295,7 +1295,7 @@ public class Keyboard {
       keyb = new Keyb();
       Section_prop section = (Section_prop) (sec);
       if (keyb.enable_aux = section.Get_bool("aux")) {
-        Log.log(LogTypes.LOG_KEYBOARD, LogSeverities.LOG_NORMAL, "Keyboard AUX emulation enabled");
+        Log.log(LogType.LOG_KEYBOARD, LogSeverity.LOG_NORMAL, "Keyboard AUX emulation enabled");
       }
       keyb.ps2mouse.int33_taken = false;
 
@@ -1314,7 +1314,7 @@ public class Keyboard {
           keyb.ps2mouse.type = MOUSE_NONE;
         } else {
           keyb.ps2mouse.type = MOUSE_INTELLIMOUSE;
-          Log.log(LogTypes.LOG_KEYBOARD, LogSeverities.LOG_ERROR,
+          Log.log(LogType.LOG_KEYBOARD, LogSeverity.LOG_ERROR,
               "Assuming PS/2 intellimouse, I don't know what '" + sbtype + "' is");
         }
       }
@@ -1346,7 +1346,7 @@ public class Keyboard {
     keyb.ps2mouse.scale21 = false;
     keyb.ps2mouse.resolution = 0;
     if (keyb.ps2mouse.type != MOUSE_NONE && keyb.ps2mouse.int33_taken) {
-      Log.log(LogTypes.LOG_KEYBOARD, LogSeverities.LOG_NORMAL,
+      Log.log(LogType.LOG_KEYBOARD, LogSeverity.LOG_NORMAL,
           "PS/2 mouse emulation: taking over from INT 33h");
     }
     keyb.ps2mouse.int33_taken = false;
@@ -1355,7 +1355,7 @@ public class Keyboard {
 
   static public void AUX_INT33_Takeover() {
     if (keyb.ps2mouse.type != MOUSE_NONE && keyb.ps2mouse.int33_taken) {
-      Log.log(LogTypes.LOG_KEYBOARD, LogSeverities.LOG_NORMAL,
+      Log.log(LogType.LOG_KEYBOARD, LogSeverity.LOG_NORMAL,
           "PS/2 mouse emulation: Program is using INT 33h, disabling direct AUX emulation");
     }
     keyb.ps2mouse.int33_taken = true;

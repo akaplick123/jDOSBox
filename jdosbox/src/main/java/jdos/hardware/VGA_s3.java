@@ -2,8 +2,8 @@ package jdos.hardware;
 
 import jdos.ints.Int10_modes;
 import jdos.misc.Log;
-import jdos.types.LogSeverities;
-import jdos.types.LogTypes;
+import jdos.misc.LogSeverity;
+import jdos.misc.LogType;
 
 public class VGA_s3 {
 
@@ -126,7 +126,7 @@ public class VGA_s3 {
               > VGA.vga.vmemsize) {
             VGA.vga.s3.hgc.startaddr &= 0xff;  // put it back to some sane area;
             // if read back of this address is ever implemented this needs to change
-            Log.log(LogTypes.LOG_VGAMISC, LogSeverities.LOG_NORMAL,
+            Log.log(LogType.LOG_VGAMISC, LogSeverity.LOG_NORMAL,
                 "VGA:S3:CRTC: HGC pattern address beyond video memory");
           }
           break;
@@ -365,8 +365,8 @@ public class VGA_s3 {
           VGA.vga.s3.reg_6b = (short) val;
           break;
         default:
-          if (Log.level <= LogSeverities.LOG_NORMAL) {
-            Log.log(LogTypes.LOG_VGAMISC, LogSeverities.LOG_NORMAL,
+          if (Log.isEnabled(LogSeverity.LOG_NORMAL)) {
+            Log.log(LogType.LOG_VGAMISC, LogSeverity.LOG_NORMAL,
                 "VGA:S3:CRTC:Write to illegal index " + Integer.toString(reg, 16));
           }
           break;
@@ -493,8 +493,8 @@ public class VGA_s3 {
           VGA.VGA_StartResize();
           break;
         default:
-          if (Log.level <= LogSeverities.LOG_NORMAL) {
-            Log.log(LogTypes.LOG_VGAMISC, LogSeverities.LOG_NORMAL,
+          if (Log.isEnabled(LogSeverity.LOG_NORMAL)) {
+            Log.log(LogType.LOG_VGAMISC, LogSeverity.LOG_NORMAL,
                 "VGA:S3:SEQ:Write to illegal index " + Integer.toString(reg, 16));
           }
           break;
@@ -526,8 +526,8 @@ public class VGA_s3 {
         case 0x15:
           return VGA.vga.s3.pll.cmd;
         default:
-          if (Log.level <= LogSeverities.LOG_NORMAL) {
-            Log.log(LogTypes.LOG_VGAMISC, LogSeverities.LOG_NORMAL,
+          if (Log.isEnabled(LogSeverity.LOG_NORMAL)) {
+            Log.log(LogType.LOG_VGAMISC, LogSeverity.LOG_NORMAL,
                 "VGA:S3:SEQ:Read from illegal index " + Integer.toString(reg, 16));
           }
           return 0;

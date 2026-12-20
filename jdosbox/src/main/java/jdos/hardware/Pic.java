@@ -7,8 +7,8 @@ import jdos.cpu.Core_normal;
 import jdos.misc.Log;
 import jdos.misc.setup.Module_base;
 import jdos.misc.setup.Section;
-import jdos.types.LogSeverities;
-import jdos.types.LogTypes;
+import jdos.misc.LogSeverity;
+import jdos.misc.LogType;
 import jdos.types.MachineType;
 
 public class Pic extends Module_base {
@@ -175,7 +175,7 @@ public class Pic extends Module_base {
 
   public static void PIC_AddEvent(PIC_EventHandler handler, float delay,/*Bitu*/int val/*=0*/) {
     if (pic_queue.free_entry == null) {
-      Log.log(LogTypes.LOG_PIC, LogSeverities.LOG_ERROR, "Event queue full");
+      Log.log(LogType.LOG_PIC, LogSeverity.LOG_ERROR, "Event queue full");
       return;
     }
     PICEntry entry = pic_queue.free_entry;
@@ -461,8 +461,8 @@ public class Pic extends Module_base {
           }
           //Check if there are irqs ready to run, as the priority system has possibly been changed.
           pic.check_for_irq();
-          if (Log.level <= LogSeverities.LOG_NORMAL) {
-            Log.log(LogTypes.LOG_PIC, LogSeverities.LOG_NORMAL,
+          if (Log.isEnabled(LogSeverity.LOG_NORMAL)) {
+            Log.log(LogType.LOG_PIC, LogSeverity.LOG_NORMAL,
                 "port " + Integer.toString(port, 16) + " : special mask " + ((pic.special) ? "ON"
                     : "OFF"));
           }
@@ -494,7 +494,7 @@ public class Pic extends Module_base {
               pic.rotate_on_auto_eoi = false;
             }
           } else if ((val & 0x80) != 0) {
-            Log.log(LogTypes.LOG_PIC, LogSeverities.LOG_NORMAL, "set priority command not handled");
+            Log.log(LogType.LOG_PIC, LogSeverity.LOG_NORMAL, "set priority command not handled");
           }  // else NOP command
         }
       }  // end OCW2
@@ -509,8 +509,8 @@ public class Pic extends Module_base {
           pic.set_imr(val);
           break;
         case 1:                        /* icw2          */
-          if (Log.level <= LogSeverities.LOG_NORMAL) {
-            Log.log(LogTypes.LOG_PIC, LogSeverities.LOG_NORMAL,
+          if (Log.isEnabled(LogSeverity.LOG_NORMAL)) {
+            Log.log(LogType.LOG_PIC, LogSeverity.LOG_NORMAL,
                 (port == 0x21 ? 0 : 1) + ":Base vector " + Integer.toString(val, 16));
           }
           pic.vector_base = val & 0xf8;
@@ -521,8 +521,8 @@ public class Pic extends Module_base {
           }
           break;
         case 2:              /* icw 3 */
-          if (Log.level <= LogSeverities.LOG_NORMAL) {
-            Log.log(LogTypes.LOG_PIC, LogSeverities.LOG_NORMAL,
+          if (Log.isEnabled(LogSeverity.LOG_NORMAL)) {
+            Log.log(LogType.LOG_PIC, LogSeverity.LOG_NORMAL,
                 (port == 0x21 ? 0 : 1) + ":ICW 3 " + Integer.toString(val, 16));
           }
           if (pic.icw_index++ >= pic.icw_words) {
@@ -540,8 +540,8 @@ public class Pic extends Module_base {
                 */
           pic.auto_eoi = (val & 0x2) > 0;
 
-          if (Log.level <= LogSeverities.LOG_NORMAL) {
-            Log.log(LogTypes.LOG_PIC, LogSeverities.LOG_NORMAL,
+          if (Log.isEnabled(LogSeverity.LOG_NORMAL)) {
+            Log.log(LogType.LOG_PIC, LogSeverity.LOG_NORMAL,
                 (port == 0x21 ? 0 : 1) + ":ICW 4 " + Integer.toString(val, 16));
           }
 
@@ -558,8 +558,8 @@ public class Pic extends Module_base {
           }
           break;
         default:
-          if (Log.level <= LogSeverities.LOG_NORMAL) {
-            Log.log(LogTypes.LOG_PIC, LogSeverities.LOG_NORMAL,
+          if (Log.isEnabled(LogSeverity.LOG_NORMAL)) {
+            Log.log(LogType.LOG_PIC, LogSeverity.LOG_NORMAL,
                 "ICW HUH? " + Integer.toString(val, 16));
           }
           break;

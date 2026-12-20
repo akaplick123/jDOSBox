@@ -14,8 +14,8 @@ import jdos.hardware.IO;
 import jdos.hardware.Memory;
 import jdos.hardware.Pic;
 import jdos.misc.Log;
-import jdos.types.LogSeverities;
-import jdos.types.LogTypes;
+import jdos.misc.LogSeverity;
+import jdos.misc.LogType;
 
 public class Inst1 extends Helper {
 
@@ -7953,7 +7953,7 @@ public class Inst1 extends Helper {
     }
 
     public int call() {
-      Log.log(LogTypes.LOG_CPU, LogSeverities.LOG_ERROR, msg);
+      Log.log(LogType.LOG_CPU, LogSeverity.LOG_ERROR, msg);
       return Constants.BR_Illegal;
     }
 

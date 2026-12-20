@@ -5,8 +5,8 @@ import jdos.hardware.IoHandler;
 import jdos.hardware.Memory;
 import jdos.hardware.VGA;
 import jdos.misc.Log;
-import jdos.types.LogSeverities;
-import jdos.types.LogTypes;
+import jdos.misc.LogSeverity;
+import jdos.misc.LogType;
 import jdos.types.MachineType;
 import jdos.types.SVGACards;
 
@@ -163,8 +163,8 @@ public class Int10_put_pixel {
         /* Calculate where the pixel is in video memory */
         if (Int10_modes.CurMode.plength != Memory.real_readw(Int10.BIOSMEM_SEG,
             Int10.BIOSMEM_PAGE_SIZE)) {
-          if (Log.level <= LogSeverities.LOG_ERROR) {
-            Log.log(LogTypes.LOG_INT10, LogSeverities.LOG_ERROR,
+          if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+            Log.log(LogType.LOG_INT10, LogSeverity.LOG_ERROR,
                 "PutPixel_EGA_p: " + Integer.toString(Int10_modes.CurMode.plength, 16) + "!="
                     + Integer.toString(
                     Memory.real_readw(Int10.BIOSMEM_SEG, Int10.BIOSMEM_PAGE_SIZE), 16));
@@ -172,8 +172,8 @@ public class Int10_put_pixel {
         }
         if (Int10_modes.CurMode.swidth
             != Memory.real_readw(Int10.BIOSMEM_SEG, Int10.BIOSMEM_NB_COLS) * 8) {
-          if (Log.level <= LogSeverities.LOG_ERROR) {
-            Log.log(LogTypes.LOG_INT10, LogSeverities.LOG_ERROR,
+          if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+            Log.log(LogType.LOG_INT10, LogSeverity.LOG_ERROR,
                 "PutPixel_EGA_w: " + Integer.toString(Int10_modes.CurMode.swidth, 16) + "!="
                     + Integer.toString(
                     Memory.real_readw(Int10.BIOSMEM_SEG, Int10.BIOSMEM_NB_COLS) * 8, 16));
@@ -204,8 +204,8 @@ public class Int10_put_pixel {
       case VGA.M_LIN8: {
         if (Int10_modes.CurMode.swidth
             != Memory.real_readw(Int10.BIOSMEM_SEG, Int10.BIOSMEM_NB_COLS) * 8) {
-          if (Log.level <= LogSeverities.LOG_ERROR) {
-            Log.log(LogTypes.LOG_INT10, LogSeverities.LOG_ERROR,
+          if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+            Log.log(LogType.LOG_INT10, LogSeverity.LOG_ERROR,
                 "PutPixel_VGA_w: " + Integer.toString(Int10_modes.CurMode.swidth, 16) + "!="
                     + Integer.toString(
                     Memory.real_readw(Int10.BIOSMEM_SEG, Int10.BIOSMEM_NB_COLS) * 8, 16));
@@ -221,8 +221,8 @@ public class Int10_put_pixel {
       default:
         if (!putpixelwarned) {
           putpixelwarned = true;
-          if (Log.level <= LogSeverities.LOG_ERROR) {
-            Log.log(LogTypes.LOG_INT10, LogSeverities.LOG_ERROR,
+          if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+            Log.log(LogType.LOG_INT10, LogSeverity.LOG_ERROR,
                 "PutPixel unhandled mode type " + Int10_modes.CurMode.type);
           }
         }
@@ -259,8 +259,8 @@ public class Int10_put_pixel {
         /* Calculate where the pixel is in video memory */
         if (Int10_modes.CurMode.plength != Memory.real_readw(Int10.BIOSMEM_SEG,
             Int10.BIOSMEM_PAGE_SIZE)) {
-          if (Log.level <= LogSeverities.LOG_ERROR) {
-            Log.log(LogTypes.LOG_INT10, LogSeverities.LOG_ERROR,
+          if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+            Log.log(LogType.LOG_INT10, LogSeverity.LOG_ERROR,
                 "GetPixel_EGA_p: " + Integer.toString(Int10_modes.CurMode.plength, 16) + "!="
                     + Integer.toString(
                     Memory.real_readw(Int10.BIOSMEM_SEG, Int10.BIOSMEM_PAGE_SIZE), 16));
@@ -268,8 +268,8 @@ public class Int10_put_pixel {
         }
         if (Int10_modes.CurMode.swidth
             != Memory.real_readw(Int10.BIOSMEM_SEG, Int10.BIOSMEM_NB_COLS) * 8) {
-          if (Log.level <= LogSeverities.LOG_ERROR) {
-            Log.log(LogTypes.LOG_INT10, LogSeverities.LOG_ERROR,
+          if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+            Log.log(LogType.LOG_INT10, LogSeverity.LOG_ERROR,
                 "GetPixel_EGA_w: " + Integer.toString(Int10_modes.CurMode.swidth, 16) + "!="
                     + Integer.toString(
                     Memory.real_readw(Int10.BIOSMEM_SEG, Int10.BIOSMEM_NB_COLS) * 8, 16));
@@ -302,8 +302,8 @@ public class Int10_put_pixel {
       case VGA.M_LIN8: {
         if (Int10_modes.CurMode.swidth
             != Memory.real_readw(Int10.BIOSMEM_SEG, Int10.BIOSMEM_NB_COLS) * 8) {
-          if (Log.level <= LogSeverities.LOG_ERROR) {
-            Log.log(LogTypes.LOG_INT10, LogSeverities.LOG_ERROR,
+          if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+            Log.log(LogType.LOG_INT10, LogSeverity.LOG_ERROR,
                 "GetPixel_VGA_w: " + Integer.toString(Int10_modes.CurMode.swidth, 16) + "!="
                     + Integer.toString(
                     Memory.real_readw(Int10.BIOSMEM_SEG, Int10.BIOSMEM_NB_COLS) * 8, 16));
@@ -317,8 +317,8 @@ public class Int10_put_pixel {
         break;
       }
       default:
-        if (Log.level <= LogSeverities.LOG_ERROR) {
-          Log.log(LogTypes.LOG_INT10, LogSeverities.LOG_ERROR,
+        if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+          Log.log(LogType.LOG_INT10, LogSeverity.LOG_ERROR,
               "GetPixel unhandled mode type " + Int10_modes.CurMode.type);
         }
         break;

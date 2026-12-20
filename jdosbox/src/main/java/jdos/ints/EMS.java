@@ -15,8 +15,8 @@ import jdos.misc.Log;
 import jdos.misc.setup.Module_base;
 import jdos.misc.setup.Section;
 import jdos.misc.setup.Section_prop;
-import jdos.types.LogSeverities;
-import jdos.types.LogTypes;
+import jdos.misc.LogSeverity;
+import jdos.misc.LogType;
 import jdos.types.MachineType;
 import jdos.util.IntRef;
 import jdos.util.LongRef;
@@ -126,7 +126,7 @@ public class EMS extends Module_base {
     }
 
     public boolean Write(byte[] data,/*Bit16u*/IntRef size) {
-      Log.log(LogTypes.LOG_IOCTL, LogSeverities.LOG_NORMAL, "EMS:Write to device");
+      Log.log(LogType.LOG_IOCTL, LogSeverity.LOG_NORMAL, "EMS:Write to device");
       return false;
     }
 
@@ -664,8 +664,8 @@ public class EMS extends Module_base {
             (/*Bit8u*/short) (2 + CPU_Regs.reg_ebx.word() * (2 + EMM_Mapping.size)));
         break;
       default:
-        if (Log.level <= LogSeverities.LOG_ERROR) {
-          Log.log(LogTypes.LOG_MISC, LogSeverities.LOG_ERROR,
+        if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+          Log.log(LogType.LOG_MISC, LogSeverity.LOG_ERROR,
               "EMS:Call " + Integer.toString(CPU_Regs.reg_eax.high(), 16) + " Subfunction "
                   + Integer.toString(CPU_Regs.reg_eax.low(), 16) + " not supported");
         }
@@ -707,8 +707,8 @@ public class EMS extends Module_base {
         CPU_Regs.reg_ebx.word(EMM_MAX_HANDLES);
         break;
       default:
-        if (Log.level <= LogSeverities.LOG_ERROR) {
-          Log.log(LogTypes.LOG_MISC, LogSeverities.LOG_ERROR,
+        if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+          Log.log(LogType.LOG_MISC, LogSeverity.LOG_ERROR,
               "EMS:Call " + Integer.toString(CPU_Regs.reg_eax.high(), 16) + " Subfunction "
                   + Integer.toString(CPU_Regs.reg_eax.low(), 16) + " not supported");
         }
@@ -736,8 +736,8 @@ public class EMS extends Module_base {
             CPU_Regs.reg_esPhys.dword + CPU_Regs.reg_edi.word(), 8);
         break;
       default:
-        if (Log.level <= LogSeverities.LOG_ERROR) {
-          Log.log(LogTypes.LOG_MISC, LogSeverities.LOG_ERROR,
+        if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+          Log.log(LogType.LOG_MISC, LogSeverity.LOG_ERROR,
               "EMS:Call " + Integer.toString(CPU_Regs.reg_eax.high(), 16) + " Subfunction "
                   + Integer.toString(CPU_Regs.reg_eax.low(), 16) + " not supported");
         }
@@ -769,8 +769,8 @@ public class EMS extends Module_base {
     /*Bit8u*/
     byte[] buf_dest = new byte[Paging.MEM_PAGE_SIZE];
     if (CPU_Regs.reg_eax.low() > 1) {
-      if (Log.level <= LogSeverities.LOG_ERROR) {
-        Log.log(LogTypes.LOG_MISC, LogSeverities.LOG_ERROR,
+      if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+        Log.log(LogType.LOG_MISC, LogSeverity.LOG_ERROR,
             "EMS:Call " + Integer.toString(CPU_Regs.reg_eax.high(), 16) + " Subfunction "
                 + Integer.toString(CPU_Regs.reg_eax.low(), 16) + " not supported");
       }
@@ -1010,8 +1010,8 @@ public class EMS extends Module_base {
               CPU_Regs.reg_eax.high(EMM_NO_ERROR);
               break;
             default:
-              if (Log.level <= LogSeverities.LOG_ERROR) {
-                Log.log(LogTypes.LOG_MISC, LogSeverities.LOG_ERROR,
+              if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+                Log.log(LogType.LOG_MISC, LogSeverity.LOG_ERROR,
                     "EMS:Call " + Integer.toString(CPU_Regs.reg_eax.high(), 16) + " Subfunction "
                         + Integer.toString(CPU_Regs.reg_eax.low(), 16) + " not supported");
               }
@@ -1059,8 +1059,8 @@ public class EMS extends Module_base {
             }
             break;
             default:
-              if (Log.level <= LogSeverities.LOG_ERROR) {
-                Log.log(LogTypes.LOG_MISC, LogSeverities.LOG_ERROR,
+              if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+                Log.log(LogType.LOG_MISC, LogSeverity.LOG_ERROR,
                     "EMS:Call " + Integer.toString(CPU_Regs.reg_eax.high(), 16) + " Subfunction "
                         + Integer.toString(CPU_Regs.reg_eax.low(), 16) + " not supported");
               }
@@ -1081,7 +1081,7 @@ public class EMS extends Module_base {
         case 0x57:  /* Memory region */
           CPU_Regs.reg_eax.high(MemoryRegion());
           if (CPU_Regs.reg_eax.high() != 0) {
-            Log.log(LogTypes.LOG_MISC, LogSeverities.LOG_ERROR, "EMS:Function 57 move failed");
+            Log.log(LogType.LOG_MISC, LogSeverity.LOG_ERROR, "EMS:Function 57 move failed");
           }
           break;
         case 0x58: // Get mappable physical array address array
@@ -1108,8 +1108,8 @@ public class EMS extends Module_base {
                 EMM_AllocateMemory(CPU_Regs.reg_ebx.word(), dx, true));  // can allocate 0 pages
             CPU_Regs.reg_edx.word(dx.value);
           } else {
-            if (Log.level <= LogSeverities.LOG_ERROR) {
-              Log.log(LogTypes.LOG_MISC, LogSeverities.LOG_ERROR,
+            if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+              Log.log(LogType.LOG_MISC, LogSeverity.LOG_ERROR,
                   "EMS:Call 5A subfct " + Integer.toString(CPU_Regs.reg_eax.low(), 16)
                       + " not supported");
             }
@@ -1118,8 +1118,8 @@ public class EMS extends Module_base {
           break;
         case 0xDE:    /* VCPI Functions */
           if (!vcpi.enabled) {
-            if (Log.level <= LogSeverities.LOG_ERROR) {
-              Log.log(LogTypes.LOG_MISC, LogSeverities.LOG_ERROR,
+            if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+              Log.log(LogType.LOG_MISC, LogSeverity.LOG_ERROR,
                   "EMS:VCPI Call " + Integer.toString(CPU_Regs.reg_eax.low(), 16)
                       + " not supported");
             }
@@ -1347,8 +1347,8 @@ public class EMS extends Module_base {
               }
               break;
               default:
-                if (Log.level <= LogSeverities.LOG_ERROR) {
-                  Log.log(LogTypes.LOG_MISC, LogSeverities.LOG_ERROR,
+                if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+                  Log.log(LogType.LOG_MISC, LogSeverity.LOG_ERROR,
                       "EMS:VCPI Call " + Integer.toString(CPU_Regs.reg_eax.word(), 16)
                           + " not supported");
                 }
@@ -1358,8 +1358,8 @@ public class EMS extends Module_base {
           }
           break;
         default:
-          if (Log.level <= LogSeverities.LOG_ERROR) {
-            Log.log(LogTypes.LOG_MISC, LogSeverities.LOG_ERROR,
+          if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+            Log.log(LogType.LOG_MISC, LogSeverity.LOG_ERROR,
                 "EMS:Call " + Integer.toString(CPU_Regs.reg_eax.high(), 16) + " not supported");
           }
           CPU_Regs.reg_eax.high(EMM_FUNC_NOSUP);
@@ -1433,8 +1433,8 @@ public class EMS extends Module_base {
         }
         break;
         default:
-          if (Log.level <= LogSeverities.LOG_WARN) {
-            Log.log(LogTypes.LOG_MISC, LogSeverities.LOG_WARN,
+          if (Log.isEnabled(LogSeverity.LOG_WARN)) {
+            Log.log(LogType.LOG_MISC, LogSeverity.LOG_WARN,
                 "Unhandled VCPI-function " + Integer.toString(CPU_Regs.reg_eax.low(), 16)
                     + " in protected mode");
           }
@@ -1780,8 +1780,8 @@ public class EMS extends Module_base {
           CPU_Regs.reg_eax.word(0x1);
           break;
         default:
-          if (Log.level <= LogSeverities.LOG_WARN) {
-            Log.log(LogTypes.LOG_MISC, LogSeverities.LOG_WARN,
+          if (Log.isEnabled(LogSeverity.LOG_WARN)) {
+            Log.log(LogType.LOG_MISC, LogSeverity.LOG_WARN,
                 "Unhandled interrupt 4B function " + Integer.toString(CPU_Regs.reg_eax.high(), 16));
           }
           break;

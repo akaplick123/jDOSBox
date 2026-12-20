@@ -2,8 +2,8 @@ package jdos.hardware;
 
 import jdos.ints.Int10_modes;
 import jdos.misc.Log;
-import jdos.types.LogSeverities;
-import jdos.types.LogTypes;
+import jdos.misc.LogSeverity;
+import jdos.misc.LogType;
 
 public class VGA_paradise {
 
@@ -94,8 +94,8 @@ public class VGA_paradise {
           pvga1a.PR5 = val;
           break;
         default:
-          if (Log.level <= LogSeverities.LOG_NORMAL) {
-            Log.log(LogTypes.LOG_VGAMISC, LogSeverities.LOG_NORMAL,
+          if (Log.isEnabled(LogSeverity.LOG_NORMAL)) {
+            Log.log(LogType.LOG_VGAMISC, LogSeverity.LOG_NORMAL,
                 "VGA:GFX:PVGA1A:Write to illegal index " + Integer.toString(reg, 16));
           }
           break;
@@ -125,8 +125,8 @@ public class VGA_paradise {
         case 0x0f:
           return pvga1a.PR5;
         default:
-          if (Log.level <= LogSeverities.LOG_NORMAL) {
-            Log.log(LogTypes.LOG_VGAMISC, LogSeverities.LOG_NORMAL,
+          if (Log.isEnabled(LogSeverity.LOG_NORMAL)) {
+            Log.log(LogType.LOG_VGAMISC, LogSeverity.LOG_NORMAL,
                 "VGA:GFX:PVGA1A:Read from illegal index " + Integer.toString(reg, 16));
           }
           break;

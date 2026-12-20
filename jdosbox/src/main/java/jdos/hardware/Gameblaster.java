@@ -4,8 +4,8 @@ import jdos.misc.Log;
 import jdos.misc.setup.Module_base;
 import jdos.misc.setup.Section;
 import jdos.misc.setup.Section_prop;
-import jdos.types.LogSeverities;
-import jdos.types.LogTypes;
+import jdos.misc.LogSeverity;
+import jdos.misc.LogType;
 import jdos.util.ShortPtr;
 
 public class Gameblaster {
@@ -376,8 +376,8 @@ public class Gameblaster {
         break;
       default:  /* Error! */
         //		logerror("%04x: (SAA1099 #%d) Unknown operation (reg:%02x, data:%02x)\n",activecpu_get_pc(), chip, reg, data);
-        if (Log.level <= LogSeverities.LOG_ERROR) {
-          Log.log(LogTypes.LOG_MISC, LogSeverities.LOG_ERROR,
+        if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+          Log.log(LogType.LOG_MISC, LogSeverity.LOG_ERROR,
               "CMS Unkown write to reg " + Integer.toString(reg, 16) + " with " + Integer.toString(
                   data, 16));
         }

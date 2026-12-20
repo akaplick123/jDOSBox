@@ -3,8 +3,8 @@ package jdos.cpu.core_dynamic;
 import jdos.cpu.Core;
 import jdos.cpu.StringOp;
 import jdos.misc.Log;
-import jdos.types.LogSeverities;
-import jdos.types.LogTypes;
+import jdos.misc.LogSeverity;
+import jdos.misc.LogType;
 
 public class Prefix_66 extends Helper {
 
@@ -1830,8 +1830,8 @@ public class Prefix_66 extends Helper {
             }
             break;
           default:
-            if (Log.level <= LogSeverities.LOG_ERROR) {
-              Log.log(LogTypes.LOG_CPU, LogSeverities.LOG_ERROR,
+            if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+              Log.log(LogType.LOG_CPU, LogSeverity.LOG_ERROR,
                   "CPU:66:GRP5:Illegal call " + Integer.toString(which, 16));
             }
             prev.next = new Inst1.Illegal("");

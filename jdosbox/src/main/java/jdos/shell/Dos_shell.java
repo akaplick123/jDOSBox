@@ -21,8 +21,8 @@ import jdos.misc.Program;
 import jdos.misc.setup.CommandLine;
 import jdos.misc.setup.Config;
 import jdos.misc.setup.Section;
-import jdos.types.LogSeverities;
-import jdos.types.LogTypes;
+import jdos.misc.LogSeverity;
+import jdos.misc.LogType;
 import jdos.types.MachineType;
 import jdos.util.BooleanRef;
 import jdos.util.IntRef;
@@ -144,7 +144,7 @@ public class Dos_shell extends Program {
 
   /* A load of subfunctions */
   void ParseLine(String line) {
-    Log.log(LogTypes.LOG_EXEC, LogSeverities.LOG_ERROR, "Parsing command line: " + line);
+    Log.log(LogType.LOG_EXEC, LogSeverity.LOG_ERROR, "Parsing command line: " + line);
     /* Check for a leading @ */
     if (line.startsWith("@")) {
       line = line.substring(1);
@@ -339,7 +339,7 @@ public class Dos_shell extends Program {
         IntRef dummy = new IntRef(0);
         Dos_files.DOS_CloseFile(input_handle);
         Dos_files.DOS_OpenFile("con", 2, dummy);
-        Log.log(LogTypes.LOG_MISC, LogSeverities.LOG_ERROR,
+        Log.log(LogType.LOG_MISC, LogSeverity.LOG_ERROR,
             "Reopening the input handle. This is a bug!");
       }
       if (n.value == 0) {
@@ -1748,7 +1748,7 @@ public class Dos_shell extends Program {
       args = args.substring(1);//skip first character. either a slash or dot or space
       //TODO check input of else ook nodig is.
       if (args.endsWith("\r")) {
-        Log.log(LogTypes.LOG_MISC, LogSeverities.LOG_WARN,
+        Log.log(LogType.LOG_MISC, LogSeverity.LOG_WARN,
             "Hu ? carriage return already present. Is this possible?");
         WriteOut(args + "\n");
       } else {

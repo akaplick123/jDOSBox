@@ -13,8 +13,8 @@ import jdos.misc.Log;
 import jdos.misc.setup.Module_base;
 import jdos.misc.setup.Section;
 import jdos.misc.setup.Section_prop;
-import jdos.types.LogSeverities;
-import jdos.types.LogTypes;
+import jdos.misc.LogSeverity;
+import jdos.misc.LogType;
 import jdos.util.StringHelper;
 
 public class Midi extends Module_base {
@@ -102,8 +102,8 @@ public class Midi extends Module_base {
 
         if ((midi.sysex.start != 0) && (midi.sysex.used >= 4) && (midi.sysex.used <= 9) && (
             midi.sysex.buf[1] == 0x41) && (midi.sysex.buf[3] == 0x16)) {
-          if (Log.level <= LogSeverities.LOG_ERROR) {
-            Log.log(LogTypes.LOG_ALL, LogSeverities.LOG_ERROR,
+          if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+            Log.log(LogType.LOG_ALL, LogSeverity.LOG_ERROR,
                 "MIDI:Skipping invalid MT-32 SysEx midi message (too short to contain a checksum)");
           }
         } else {
@@ -130,8 +130,8 @@ public class Midi extends Module_base {
           }
         }
 
-        if (Log.level <= LogSeverities.LOG_NORMAL) {
-          Log.log(LogTypes.LOG_ALL, LogSeverities.LOG_NORMAL,
+        if (Log.isEnabled(LogSeverity.LOG_NORMAL)) {
+          Log.log(LogType.LOG_ALL, LogSeverity.LOG_NORMAL,
               "Sysex message size " + midi.sysex.used);
         }
 //                if (CaptureState & CAPTURE_MIDI) {

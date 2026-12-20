@@ -4,8 +4,8 @@ import jdos.cpu.CPU;
 import jdos.misc.Log;
 import jdos.misc.setup.Module_base;
 import jdos.misc.setup.Section;
-import jdos.types.LogSeverities;
-import jdos.types.LogTypes;
+import jdos.misc.LogSeverity;
+import jdos.misc.LogType;
 import jdos.util.StringHelper;
 
 public class Timer extends Module_base {
@@ -165,8 +165,8 @@ public class Timer extends Module_base {
         //Easiest solution is to report always high (Space marines uses this mode)
         return true;
       default:
-        if (Log.level <= LogSeverities.LOG_ERROR) {
-          Log.log(LogTypes.LOG_PIT, LogSeverities.LOG_ERROR,
+        if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+          Log.log(LogType.LOG_PIT, LogSeverity.LOG_ERROR,
               "Illegal Mode " + p.mode + " for reading output");
         }
         return true;
@@ -271,8 +271,8 @@ public class Timer extends Module_base {
         p.read_latch &= 0xfffe;
         break;
       default:
-        if (Log.level <= LogSeverities.LOG_ERROR) {
-          Log.log(LogTypes.LOG_PIT, LogSeverities.LOG_ERROR,
+        if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+          Log.log(LogType.LOG_PIT, LogSeverity.LOG_ERROR,
               "Illegal Mode " + p.mode + " for reading counter " + counter);
         }
         p.read_latch = 0xffff;
@@ -339,11 +339,11 @@ public class Timer extends Module_base {
               }
               Pic.PIC_AddEvent(PIT0_Event, p.delay);
             } else {
-              Log.log(LogTypes.LOG_PIT, LogSeverities.LOG_NORMAL,
+              Log.log(LogType.LOG_PIT, LogSeverity.LOG_NORMAL,
                   "PIT 0 Timer set without new control word");
             }
-            if (Log.level <= LogSeverities.LOG_NORMAL) {
-              Log.log(LogTypes.LOG_PIT, LogSeverities.LOG_NORMAL,
+            if (Log.isEnabled(LogSeverity.LOG_NORMAL)) {
+              Log.log(LogType.LOG_PIT, LogSeverity.LOG_NORMAL,
                   "PIT 0 Timer at " + StringHelper.format(1000.0 / p.delay, 4) + " Hz mode "
                       + p.mode);
             }
@@ -353,7 +353,7 @@ public class Timer extends Module_base {
             PCSpeaker.PCSPEAKER_SetCounter(p.cntr, p.mode);
             break;
           default:
-            Log.log(LogTypes.LOG_PIT, LogSeverities.LOG_ERROR,
+            Log.log(LogType.LOG_PIT, LogSeverity.LOG_ERROR,
                 "PIT:Illegal timer selected for writing");
         }
         p.new_mode = false;
@@ -535,8 +535,8 @@ public class Timer extends Module_base {
         break;
       case 4:
       case 5:
-        if (Log.level <= LogSeverities.LOG_WARN) {
-          Log.log(LogTypes.LOG_MISC, LogSeverities.LOG_WARN,
+        if (Log.isEnabled(LogSeverity.LOG_WARN)) {
+          Log.log(LogType.LOG_MISC, LogSeverity.LOG_WARN,
               "unsupported gate 2 mode " + Integer.toString(pit[2].mode, 16));
         }
         break;

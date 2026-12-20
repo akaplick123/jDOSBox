@@ -5,8 +5,8 @@ import jdos.misc.Log;
 import jdos.misc.setup.Module_base;
 import jdos.misc.setup.Section;
 import jdos.misc.setup.Section_prop;
-import jdos.types.LogSeverities;
-import jdos.types.LogTypes;
+import jdos.misc.LogSeverity;
+import jdos.misc.LogType;
 
 public class MPU401 extends Module_base {
 
@@ -117,7 +117,7 @@ public class MPU401 extends Module_base {
       mpu.queue_used++;
       mpu.queue[pos] = (short) data;
     } else {
-      Log.log(LogTypes.LOG_MISC, LogSeverities.LOG_NORMAL, "MPU401:Data queue full");
+      Log.log(LogType.LOG_MISC, LogSeverity.LOG_NORMAL, "MPU401:Data queue full");
     }
   }
 
@@ -162,8 +162,8 @@ public class MPU401 extends Module_base {
           }
         }
         if ((val & 0x20) != 0) {
-          if (Log.level <= LogSeverities.LOG_ERROR) {
-            Log.log(LogTypes.LOG_MISC, LogSeverities.LOG_ERROR,
+          if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+            Log.log(LogType.LOG_MISC, LogSeverity.LOG_ERROR,
                 "MPU-401:Unhandled Recording Command " + Integer.toString(val, 16));
           }
         }
@@ -178,7 +178,7 @@ public class MPU401 extends Module_base {
             }
             break;
           case 0x8:  /* Play */
-            Log.log(LogTypes.LOG_MISC, LogSeverities.LOG_NORMAL,
+            Log.log(LogType.LOG_MISC, LogSeverity.LOG_NORMAL,
                 "MPU-401:Intelligent mode playback started");
             mpu.state.playing = true;
             Pic.PIC_RemoveEvents(MPU401_Event);
@@ -291,8 +291,8 @@ public class MPU401 extends Module_base {
             mpu.state.irq_pending = true;
             break;
           case 0xff:  /* Reset MPU-401 */
-            if (Log.level <= LogSeverities.LOG_NORMAL) {
-              Log.log(LogTypes.LOG_MISC, LogSeverities.LOG_NORMAL,
+            if (Log.isEnabled(LogSeverity.LOG_NORMAL)) {
+              Log.log(LogType.LOG_MISC, LogSeverity.LOG_NORMAL,
                   "MPU-401:Reset " + Integer.toString(val, 16));
             }
             Pic.PIC_AddEvent(MPU401_ResetDone, MPU401_RESETBUSY);
@@ -303,8 +303,8 @@ public class MPU401 extends Module_base {
             }
             break;
           case 0x3f:  /* UART mode */
-            if (Log.level <= LogSeverities.LOG_NORMAL) {
-              Log.log(LogTypes.LOG_MISC, LogSeverities.LOG_NORMAL,
+            if (Log.isEnabled(LogSeverity.LOG_NORMAL)) {
+              Log.log(LogType.LOG_MISC, LogSeverity.LOG_NORMAL,
                   "MPU-401:Set UART mode " + Integer.toString(val, 16));
             }
             mpu.mode = M_UART;
@@ -380,7 +380,7 @@ public class MPU401 extends Module_base {
           mpu.state.command_byte = 0;
           if (val != 0x40) //default value
           {
-            Log.log(LogTypes.LOG_MISC, LogSeverities.LOG_ERROR,
+            Log.log(LogType.LOG_MISC, LogSeverity.LOG_ERROR,
                 "MPU-401:Relative tempo change not implemented");
           }
           return;
@@ -432,7 +432,7 @@ public class MPU401 extends Module_base {
               length = 3;
               break;
             case 0xf0:
-              Log.log(LogTypes.LOG_MISC, LogSeverities.LOG_ERROR, "MPU-401:Illegal WSD byte");
+              Log.log(LogType.LOG_MISC, LogSeverity.LOG_ERROR, "MPU-401:Illegal WSD byte");
               mpu.state.wsd = false;
               mpu.state.channel = mpu.state.old_chan;
               return;
@@ -560,7 +560,7 @@ public class MPU401 extends Module_base {
                   mpu.playbuf[mpu.state.channel].sys_val = (short) val;
                   length = 1;
                 } else {
-                  Log.log(LogTypes.LOG_MISC, LogSeverities.LOG_ERROR, "MPU-401:Illegal message");
+                  Log.log(LogType.LOG_MISC, LogSeverity.LOG_ERROR, "MPU-401:Illegal message");
                   mpu.playbuf[mpu.state.channel].type = T_MIDI_SYS;
                   mpu.playbuf[mpu.state.channel].sys_val = (short) val;
                   length = 1;

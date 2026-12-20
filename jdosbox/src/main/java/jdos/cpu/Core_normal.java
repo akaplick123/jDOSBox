@@ -4,8 +4,8 @@ import jdos.cpu.core_normal.Prefix_66_0f;
 import jdos.hardware.Memory;
 import jdos.misc.Log;
 import jdos.misc.setup.Config;
-import jdos.types.LogSeverities;
-import jdos.types.LogTypes;
+import jdos.misc.LogSeverity;
+import jdos.misc.LogType;
 
 public class Core_normal extends Prefix_66_0f {
 
@@ -142,8 +142,8 @@ public class Core_normal extends Prefix_66_0f {
                   tempcode.append(Integer.toHexString(Memory.mem_readb(cseip++)));
                 }
               }
-              if (Log.level <= LogSeverities.LOG_NORMAL) {
-                Log.log(LogTypes.LOG_CPU, LogSeverities.LOG_NORMAL,
+              if (Log.isEnabled(LogSeverity.LOG_NORMAL)) {
+                Log.log(LogType.LOG_CPU, LogSeverity.LOG_NORMAL,
                     "Illegal/Unhandled opcode " + Integer.toHexString(c));
               }
               CPU.CPU_Exception(6, 0);

@@ -14,8 +14,8 @@ import jdos.hardware.Memory;
 import jdos.hardware.Pic;
 import jdos.misc.Log;
 import jdos.misc.setup.Config;
-import jdos.types.LogSeverities;
-import jdos.types.LogTypes;
+import jdos.misc.LogSeverity;
+import jdos.misc.LogType;
 
 public class Prefix_none extends StringOp {
 
@@ -2084,7 +2084,7 @@ public class Prefix_none extends StringOp {
             val = CPU_Regs.reg_gsVal.dword;
             break;
           default:
-            Log.log(LogTypes.LOG_CPU, LogSeverities.LOG_ERROR, "CPU:8c:Illegal RM Byte");
+            Log.log(LogType.LOG_CPU, LogSeverity.LOG_ERROR, "CPU:8c:Illegal RM Byte");
             return ILLEGAL_OPCODE;
         }
         if (rm >= 0xc0) {
@@ -2939,7 +2939,7 @@ public class Prefix_none extends StringOp {
         } else {
           /*Bit8u*/
           int rm = Fetchb();
-          Log.log(LogTypes.LOG_CPU, LogSeverities.LOG_NORMAL, "FPU used");
+          Log.log(LogType.LOG_CPU, LogSeverity.LOG_NORMAL, "FPU used");
           if (rm < 0xc0) {
             getEaa(rm);
           }
@@ -2964,7 +2964,7 @@ public class Prefix_none extends StringOp {
         } else {
           /*Bit8u*/
           int rm = Fetchb();
-          Log.log(LogTypes.LOG_CPU, LogSeverities.LOG_NORMAL, "FPU used");
+          Log.log(LogType.LOG_CPU, LogSeverity.LOG_NORMAL, "FPU used");
           if (rm < 0xc0) {
             getEaa(rm);
           }
@@ -2989,7 +2989,7 @@ public class Prefix_none extends StringOp {
         } else {
           /*Bit8u*/
           int rm = Fetchb();
-          Log.log(LogTypes.LOG_CPU, LogSeverities.LOG_NORMAL, "FPU used");
+          Log.log(LogType.LOG_CPU, LogSeverity.LOG_NORMAL, "FPU used");
           if (rm < 0xc0) {
             getEaa(rm);
           }
@@ -3014,7 +3014,7 @@ public class Prefix_none extends StringOp {
         } else {
           /*Bit8u*/
           int rm = Fetchb();
-          Log.log(LogTypes.LOG_CPU, LogSeverities.LOG_NORMAL, "FPU used");
+          Log.log(LogType.LOG_CPU, LogSeverity.LOG_NORMAL, "FPU used");
           if (rm < 0xc0) {
             getEaa(rm);
           }
@@ -3039,7 +3039,7 @@ public class Prefix_none extends StringOp {
         } else {
           /*Bit8u*/
           int rm = Fetchb();
-          Log.log(LogTypes.LOG_CPU, LogSeverities.LOG_NORMAL, "FPU used");
+          Log.log(LogType.LOG_CPU, LogSeverity.LOG_NORMAL, "FPU used");
           if (rm < 0xc0) {
             getEaa(rm);
           }
@@ -3064,7 +3064,7 @@ public class Prefix_none extends StringOp {
         } else {
           /*Bit8u*/
           int rm = Fetchb();
-          Log.log(LogTypes.LOG_CPU, LogSeverities.LOG_NORMAL, "FPU used");
+          Log.log(LogType.LOG_CPU, LogSeverity.LOG_NORMAL, "FPU used");
           if (rm < 0xc0) {
             getEaa(rm);
           }
@@ -3089,7 +3089,7 @@ public class Prefix_none extends StringOp {
         } else {
           /*Bit8u*/
           int rm = Fetchb();
-          Log.log(LogTypes.LOG_CPU, LogSeverities.LOG_NORMAL, "FPU used");
+          Log.log(LogType.LOG_CPU, LogSeverity.LOG_NORMAL, "FPU used");
           if (rm < 0xc0) {
             getEaa(rm);
           }
@@ -3114,7 +3114,7 @@ public class Prefix_none extends StringOp {
         } else {
           /*Bit8u*/
           int rm = Fetchb();
-          Log.log(LogTypes.LOG_CPU, LogSeverities.LOG_NORMAL, "FPU used");
+          Log.log(LogType.LOG_CPU, LogSeverity.LOG_NORMAL, "FPU used");
           if (rm < 0xc0) {
             getEaa(rm);
           }
@@ -3845,8 +3845,8 @@ public class Prefix_none extends StringOp {
             }
             break;
           default:
-            if (Log.level <= LogSeverities.LOG_ERROR) {
-              Log.log(LogTypes.LOG_CPU, LogSeverities.LOG_ERROR,
+            if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+              Log.log(LogType.LOG_CPU, LogSeverity.LOG_ERROR,
                   "CPU:GRP5:Illegal Call " + Integer.toString(which, 16));
             }
             return ILLEGAL_OPCODE;

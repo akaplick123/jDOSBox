@@ -14,8 +14,8 @@ import jdos.dos.FileStat_Block;
 import jdos.hardware.Memory;
 import jdos.ints.Bios_disk;
 import jdos.misc.Log;
-import jdos.types.LogSeverities;
-import jdos.types.LogTypes;
+import jdos.misc.LogSeverity;
+import jdos.misc.LogType;
 import jdos.util.FileIO;
 import jdos.util.FileIOFactory;
 import jdos.util.IntRef;
@@ -1017,7 +1017,7 @@ public class Drive_fat extends Dos_Drive {
     }
     if ((attr.value & Dos_system.DOS_ATTR_VOLUME) != 0) //check for root dir or fcb_findfirst
     {
-      Log.log(LogTypes.LOG_DOSMISC, LogSeverities.LOG_WARN,
+      Log.log(LogType.LOG_DOSMISC, LogSeverity.LOG_WARN,
           "findfirst for volumelabel used on fatDrive. Unhandled!!!!!");
     }
     LongRef c = new LongRef(cwdDirCluster);

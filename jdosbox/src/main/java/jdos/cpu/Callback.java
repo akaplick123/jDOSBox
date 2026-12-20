@@ -4,8 +4,8 @@ import jdos.Dosbox;
 import jdos.hardware.Memory;
 import jdos.misc.Log;
 import jdos.misc.setup.Section;
-import jdos.types.LogSeverities;
-import jdos.types.LogTypes;
+import jdos.misc.LogSeverity;
+import jdos.misc.LogType;
 
 public class Callback {
 
@@ -134,8 +134,8 @@ public class Callback {
 
   static private Handler default_handler = new Handler() {
     public /*Bitu*/int call() {
-      if (Log.level <= LogSeverities.LOG_ERROR) {
-        Log.log(LogTypes.LOG_CPU, LogSeverities.LOG_ERROR,
+      if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+        Log.log(LogType.LOG_CPU, LogSeverity.LOG_ERROR,
             "Illegal Unhandled Interrupt Called " + Integer.toString(CPU.lastint, 16));
       }
       return CBRET_NONE;
@@ -600,8 +600,8 @@ public class Callback {
         //See if we are the current handler. if so restore the old one
         if (Memory.RealGetVec(vectorhandler.interrupt) == Get_RealPointer()) {
           Memory.RealSetVec(vectorhandler.interrupt, vectorhandler.old_vector);
-        } else if (Log.level <= LogSeverities.LOG_WARN) {
-          Log.log(LogTypes.LOG_MISC, LogSeverities.LOG_WARN,
+        } else if (Log.isEnabled(LogSeverity.LOG_WARN)) {
+          Log.log(LogType.LOG_MISC, LogSeverity.LOG_WARN,
               "Interrupt vector changed on " + Integer.toString(vectorhandler.interrupt, 16) + " "
                   + CALLBACK_GetDescription(m_callback));
         }

@@ -8,8 +8,8 @@ import jdos.hardware.IoHandler;
 import jdos.hardware.Memory;
 import jdos.misc.Log;
 import jdos.misc.setup.Section;
-import jdos.types.LogSeverities;
-import jdos.types.LogTypes;
+import jdos.misc.LogSeverity;
+import jdos.misc.LogType;
 import jdos.types.MachineType;
 import jdos.types.SVGACards;
 import jdos.util.IntRef;
@@ -210,8 +210,8 @@ public class Int10 {
 
             break;
           default:
-            if (Log.level <= LogSeverities.LOG_NORMAL) {
-              Log.log(LogTypes.LOG_INT10, LogSeverities.LOG_NORMAL,
+            if (Log.isEnabled(LogSeverity.LOG_NORMAL)) {
+              Log.log(LogType.LOG_INT10, LogSeverity.LOG_NORMAL,
                   "Function AX:" + Integer.toString(CPU_Regs.reg_eax.word(), 16) + " , BX "
                       + Integer.toString(CPU_Regs.reg_ebx.word(), 16) + " DX " + Integer.toString(
                       CPU_Regs.reg_edx.word(), 16));
@@ -417,8 +417,8 @@ public class Int10 {
             //case 0xF1:							/* ET4000: GET DAC TYPE */
             //case 0xF2:							/* ET4000: CHECK/SET HiColor MODE */
             default:
-              if (Log.level <= LogSeverities.LOG_ERROR) {
-                Log.log(LogTypes.LOG_INT10, LogSeverities.LOG_ERROR,
+              if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+                Log.log(LogType.LOG_INT10, LogSeverity.LOG_ERROR,
                     "Function 10:Unhandled EGA/VGA Palette Function " + Integer.toString(
                         CPU_Regs.reg_eax.low(), 16));
               }
@@ -539,8 +539,8 @@ public class Int10 {
                   CPU_Regs.reg_ebp.word(Memory.RealOff(int10.rom.font_16_alternate));
                   break;
                 default:
-                  if (Log.level <= LogSeverities.LOG_ERROR) {
-                    Log.log(LogTypes.LOG_INT10, LogSeverities.LOG_ERROR,
+                  if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+                    Log.log(LogType.LOG_INT10, LogSeverity.LOG_ERROR,
                         "Function 11:30 Request for font " + Integer.toString(
                             CPU_Regs.reg_ebx.high(), 16));
                   }
@@ -552,8 +552,8 @@ public class Int10 {
               }
               break;
             default:
-              if (Log.level <= LogSeverities.LOG_ERROR) {
-                Log.log(LogTypes.LOG_INT10, LogSeverities.LOG_ERROR,
+              if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+                Log.log(LogType.LOG_INT10, LogSeverity.LOG_ERROR,
                     "Function 11:Unsupported character generator call " + Integer.toString(
                         CPU_Regs.reg_eax.low(), 16));
               }
@@ -579,8 +579,8 @@ public class Int10 {
               if (!Dosbox.IS_VGA_ARCH()) {
                 break;
               }
-              if (Log.level <= LogSeverities.LOG_WARN) {
-                Log.log(LogTypes.LOG_INT10, LogSeverities.LOG_WARN,
+              if (Log.isEnabled(LogSeverity.LOG_WARN)) {
+                Log.log(LogType.LOG_INT10, LogSeverity.LOG_WARN,
                     "Function 12:Call " + Integer.toString(CPU_Regs.reg_ebx.low(), 16)
                         + " (select vertical resolution)");
               }
@@ -643,8 +643,8 @@ public class Int10 {
               if (!Dosbox.IS_VGA_ARCH()) {
                 break;
               }
-              if (Log.level <= LogSeverities.LOG_ERROR) {
-                Log.log(LogTypes.LOG_INT10, LogSeverities.LOG_ERROR,
+              if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+                Log.log(LogType.LOG_INT10, LogSeverity.LOG_ERROR,
                     "Function 12:Call " + Integer.toString(CPU_Regs.reg_ebx.low(), 16)
                         + " not handled");
               }
@@ -699,8 +699,8 @@ public class Int10 {
               if (!Dosbox.IS_VGA_ARCH()) {
                 break;
               }
-              if (Log.level <= LogSeverities.LOG_ERROR) {
-                Log.log(LogTypes.LOG_INT10, LogSeverities.LOG_ERROR,
+              if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+                Log.log(LogType.LOG_INT10, LogSeverity.LOG_ERROR,
                     "Function 12:Call " + Integer.toString(CPU_Regs.reg_ebx.low(), 16)
                         + " not handled");
               }
@@ -731,8 +731,8 @@ public class Int10 {
               break;
             }
             default:
-              if (Log.level <= LogSeverities.LOG_ERROR) {
-                Log.log(LogTypes.LOG_INT10, LogSeverities.LOG_ERROR,
+              if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+                Log.log(LogType.LOG_INT10, LogSeverity.LOG_ERROR,
                     "Function 12:Call " + Integer.toString(CPU_Regs.reg_ebx.low(), 16)
                         + " not handled");
               }
@@ -834,8 +834,8 @@ public class Int10 {
               CPU_Regs.reg_eax.low(0x1B);
               break;
             default:
-              if (Log.level <= LogSeverities.LOG_ERROR) {
-                Log.log(LogTypes.LOG_INT10, LogSeverities.LOG_ERROR,
+              if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+                Log.log(LogType.LOG_INT10, LogSeverity.LOG_ERROR,
                     "1B:Unhandled call BX " + Integer.toString(CPU_Regs.reg_ebx.word(), 16));
               }
               CPU_Regs.reg_eax.low(0);
@@ -953,8 +953,8 @@ public class Int10 {
                     Int10_vesa.VESA_GetCPUWindow((short) CPU_Regs.reg_ebx.low(), CPU_Regs.reg_edx));
                 CPU_Regs.reg_eax.low(0x4f);
               } else {
-                if (Log.level <= LogSeverities.LOG_ERROR) {
-                  Log.log(LogTypes.LOG_INT10, LogSeverities.LOG_ERROR,
+                if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+                  Log.log(LogType.LOG_INT10, LogSeverity.LOG_ERROR,
                       "Unhandled VESA Function " + Integer.toString(CPU_Regs.reg_eax.low(), 16)
                           + " Subfunction " + Integer.toString(CPU_Regs.reg_ebx.high(), 16));
                 }
@@ -992,8 +992,8 @@ public class Int10 {
                 }
                 break;
                 default:
-                  if (Log.level <= LogSeverities.LOG_ERROR) {
-                    Log.log(LogTypes.LOG_INT10, LogSeverities.LOG_ERROR,
+                  if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+                    Log.log(LogType.LOG_INT10, LogSeverity.LOG_ERROR,
                         "Unhandled VESA Function " + Integer.toString(CPU_Regs.reg_eax.low(), 16)
                             + " Subfunction " + Integer.toString(CPU_Regs.reg_ebx.low(), 16));
                   }
@@ -1018,8 +1018,8 @@ public class Int10 {
                   CPU_Regs.reg_eax.low(0x4f);
                   break;
                 default:
-                  if (Log.level <= LogSeverities.LOG_ERROR) {
-                    Log.log(LogTypes.LOG_INT10, LogSeverities.LOG_ERROR,
+                  if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+                    Log.log(LogType.LOG_INT10, LogSeverity.LOG_ERROR,
                         "Unhandled VESA Function " + Integer.toString(CPU_Regs.reg_eax.low(), 16)
                             + " Subfunction " + Integer.toString(CPU_Regs.reg_ebx.low(), 16));
                   }
@@ -1067,8 +1067,8 @@ public class Int10 {
               break;
 
             default:
-              if (Log.level <= LogSeverities.LOG_ERROR) {
-                Log.log(LogTypes.LOG_INT10, LogSeverities.LOG_ERROR,
+              if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+                Log.log(LogType.LOG_INT10, LogSeverity.LOG_ERROR,
                     "Unhandled VESA Function " + Integer.toString(CPU_Regs.reg_eax.low(), 16));
               }
               CPU_Regs.reg_eax.low(0x0);
@@ -1111,13 +1111,13 @@ public class Int10 {
         break;
         case 0xff:
           if (!warned_ff) {
-            Log.log(LogTypes.LOG_INT10, LogSeverities.LOG_NORMAL, "INT10:FF:Weird NC call");
+            Log.log(LogType.LOG_INT10, LogSeverity.LOG_NORMAL, "INT10:FF:Weird NC call");
           }
           warned_ff = true;
           break;
         default:
-          if (Log.level <= LogSeverities.LOG_ERROR) {
-            Log.log(LogTypes.LOG_INT10, LogSeverities.LOG_ERROR,
+          if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+            Log.log(LogType.LOG_INT10, LogSeverity.LOG_ERROR,
                 "Function " + Integer.toString(CPU_Regs.reg_eax.word(), 16) + " not supported");
           }
           //		CPU_Regs.reg_eax.low()=0x00;		//Successfull, breaks marriage

@@ -4,8 +4,8 @@ import jdos.Dosbox;
 import jdos.gui.Render;
 import jdos.misc.Log;
 import jdos.misc.setup.Config;
-import jdos.types.LogSeverities;
-import jdos.types.LogTypes;
+import jdos.misc.LogSeverity;
+import jdos.misc.LogType;
 import jdos.types.MachineType;
 import jdos.types.SVGACards;
 import jdos.util.IntPtr;
@@ -868,8 +868,8 @@ public class VGA_draw {
   public static void VGA_SetBlinking(/*Bitu*/int enabled) {
     /*Bitu*/
     int b;
-    if (Log.level <= LogSeverities.LOG_NORMAL) {
-      Log.log(LogTypes.LOG_VGA, LogSeverities.LOG_NORMAL, "Blinking " + enabled);
+    if (Log.isEnabled(LogSeverity.LOG_NORMAL)) {
+      Log.log(LogType.LOG_VGA, LogSeverity.LOG_NORMAL, "Blinking " + enabled);
     }
     if (enabled != 0) {
       b = 0;
@@ -1099,8 +1099,8 @@ public class VGA_draw {
       switch (VGA.vga.draw.mode) {
         case VGA.Drawmode.PART:
           if (VGA.vga.draw.parts_left != 0) {
-            if (Log.level <= LogSeverities.LOG_NORMAL) {
-              Log.log(LogTypes.LOG_VGAMISC, LogSeverities.LOG_NORMAL,
+            if (Log.isEnabled(LogSeverity.LOG_NORMAL)) {
+              Log.log(LogType.LOG_VGAMISC, LogSeverity.LOG_NORMAL,
                   "Parts left: " + VGA.vga.draw.parts_left);
             }
             Pic.PIC_RemoveEvents(VGA_DrawPart);
@@ -1114,8 +1114,8 @@ public class VGA_draw {
         case VGA.Drawmode.LINE:
         case VGA.Drawmode.EGALINE:
           if (VGA.vga.draw.lines_done < VGA.vga.draw.lines_total) {
-            if (Log.level <= LogSeverities.LOG_NORMAL) {
-              Log.log(LogTypes.LOG_VGAMISC, LogSeverities.LOG_NORMAL,
+            if (Log.isEnabled(LogSeverity.LOG_NORMAL)) {
+              Log.log(LogType.LOG_VGAMISC, LogSeverity.LOG_NORMAL,
                   "Lines left: %d" + (VGA.vga.draw.lines_total - VGA.vga.draw.lines_done));
             }
             if (VGA.vga.draw.mode == VGA.Drawmode.EGALINE) {
@@ -1402,13 +1402,13 @@ public class VGA_draw {
         VGA.vga.draw.delay.hdend = hdend * 1000.0 / clock; //in milliseconds
       }
       if (Config.C_DEBUG) {
-        if (Log.level <= LogSeverities.LOG_NORMAL) {
-          Log.log(LogTypes.LOG_VGA, LogSeverities.LOG_NORMAL,
+        if (Log.isEnabled(LogSeverity.LOG_NORMAL)) {
+          Log.log(LogType.LOG_VGA, LogSeverity.LOG_NORMAL,
               "h total " + htotal + " end " + hdend + " blank (" + hbstart + "/" + hbend
                   + ") retrace (" + hrstart + "/" + hrend + ")");
         }
-        if (Log.level <= LogSeverities.LOG_NORMAL) {
-          Log.log(LogTypes.LOG_VGA, LogSeverities.LOG_NORMAL,
+        if (Log.isEnabled(LogSeverity.LOG_NORMAL)) {
+          Log.log(LogType.LOG_VGA, LogSeverity.LOG_NORMAL,
               "v total " + vtotal + " end " + vdend + " blank (" + vbstart + "/" + vbend
                   + ") retrace (" + vrstart + "/" + vrend + ")");
         }
@@ -1455,22 +1455,22 @@ public class VGA_draw {
             if (vbstart < vdend) {
               vdend = vbstart;
             }
-            if (Log.level <= LogSeverities.LOG_WARN) {
-              Log.log(LogTypes.LOG_VGA, LogSeverities.LOG_WARN,
+            if (Log.isEnabled(LogSeverity.LOG_WARN)) {
+              Log.log(LogType.LOG_VGA, LogSeverity.LOG_WARN,
                   "Blanking wrap to line " + vblank_skip);
             }
           } else if (vbstart <= 1) {
             // blanking is used to cut lines at the start of the screen
             vblank_skip = vbend;
-            if (Log.level <= LogSeverities.LOG_WARN) {
-              Log.log(LogTypes.LOG_VGA, LogSeverities.LOG_WARN,
+            if (Log.isEnabled(LogSeverity.LOG_WARN)) {
+              Log.log(LogType.LOG_VGA, LogSeverity.LOG_WARN,
                   "Upper " + vblank_skip + " lines of the screen blanked");
             }
           } else if (vbstart < vdend) {
             if (vbend < vdend) {
               // the game wants a black bar somewhere on the screen
-              if (Log.level <= LogSeverities.LOG_WARN) {
-                Log.log(LogTypes.LOG_VGA, LogSeverities.LOG_WARN,
+              if (Log.isEnabled(LogSeverity.LOG_WARN)) {
+                Log.log(LogType.LOG_VGA, LogSeverity.LOG_WARN,
                     "Unsupported blanking: line " + vbstart + "-" + vbend);
               }
             } else {
@@ -1737,8 +1737,8 @@ public class VGA_draw {
           VGA_DrawLine = VGA_TEXT_Herc_Draw_Line;
           break;
         default:
-          if (Log.level <= LogSeverities.LOG_ERROR) {
-            Log.log(LogTypes.LOG_VGA, LogSeverities.LOG_ERROR,
+          if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+            Log.log(LogType.LOG_VGA, LogSeverity.LOG_ERROR,
                 "Unhandled VGA mode " + VGA.vga.mode + " while checking for resolution");
           }
           break;
@@ -1794,15 +1794,15 @@ public class VGA_draw {
       }
 
       if (Config.C_DEBUG) {
-        if (Log.level <= LogSeverities.LOG_NORMAL) {
-          Log.log(LogTypes.LOG_VGA, LogSeverities.LOG_NORMAL, StringHelper.sprintf(
+        if (Log.isEnabled(LogSeverity.LOG_NORMAL)) {
+          Log.log(LogType.LOG_VGA, LogSeverity.LOG_NORMAL, StringHelper.sprintf(
               "h total %2.5f (%3.2fkHz) blank(%02.5f/%02.5f) retrace(%02.5f/%02.5f)",
               VGA.vga.draw.delay.htotal, (1.0 / VGA.vga.draw.delay.htotal),
               VGA.vga.draw.delay.hblkstart, VGA.vga.draw.delay.hblkend,
               VGA.vga.draw.delay.hrstart, VGA.vga.draw.delay.hrend));
         }
-        if (Log.level <= LogSeverities.LOG_NORMAL) {
-          Log.log(LogTypes.LOG_VGA, LogSeverities.LOG_NORMAL, StringHelper.sprintf(
+        if (Log.isEnabled(LogSeverity.LOG_NORMAL)) {
+          Log.log(LogType.LOG_VGA, LogSeverity.LOG_NORMAL, StringHelper.sprintf(
               "v total %2.5f (%3.2fHz) blank(%02.5f/%02.5f) retrace(%02.5f/%02.5f)",
               VGA.vga.draw.delay.vtotal, (1000.0 / VGA.vga.draw.delay.vtotal),
               VGA.vga.draw.delay.vblkstart, VGA.vga.draw.delay.vblkend,
@@ -1832,12 +1832,12 @@ public class VGA_draw {
           VGA.vga.draw.lines_scaled = 1;
         }
         if (Config.C_DEBUG) {
-          if (Log.level <= LogSeverities.LOG_NORMAL) {
-            Log.log(LogTypes.LOG_VGA, LogSeverities.LOG_NORMAL,
+          if (Log.isEnabled(LogSeverity.LOG_NORMAL)) {
+            Log.log(LogType.LOG_VGA, LogSeverity.LOG_NORMAL,
                 "Width " + width + ", Height " + height + ", fps " + fps);
           }
-          if (Log.level <= LogSeverities.LOG_NORMAL) {
-            Log.log(LogTypes.LOG_VGA, LogSeverities.LOG_NORMAL,
+          if (Log.isEnabled(LogSeverity.LOG_NORMAL)) {
+            Log.log(LogType.LOG_VGA, LogSeverity.LOG_NORMAL,
                 (doublewidth ? "double" : "normal") + " width, " + (doubleheight ? "double"
                     : "normal") + " height aspect " + aspect_ratio);
           }

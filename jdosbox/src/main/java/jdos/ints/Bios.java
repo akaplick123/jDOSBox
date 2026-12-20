@@ -22,8 +22,8 @@ import jdos.misc.Log;
 import jdos.misc.setup.Config;
 import jdos.misc.setup.Module_base;
 import jdos.misc.setup.Section;
-import jdos.types.LogSeverities;
-import jdos.types.LogTypes;
+import jdos.misc.LogSeverity;
+import jdos.misc.LogType;
 import jdos.types.MachineType;
 import jdos.util.IntRef;
 
@@ -556,8 +556,8 @@ public class Bios extends Module_base {
           Callback.CALLBACK_SCF(false);
           break;
         case 0x80:  /* Pcjr Setup Sound Multiplexer */
-          if (Log.level <= LogSeverities.LOG_ERROR) {
-            Log.log(LogTypes.LOG_BIOS, LogSeverities.LOG_ERROR,
+          if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+            Log.log(LogType.LOG_BIOS, LogSeverity.LOG_ERROR,
                 "INT1A:80:Setup tandy sound multiplexer to " + Integer.toString(
                     CPU_Regs.reg_eax.low()));
           }
@@ -570,8 +570,8 @@ public class Bios extends Module_base {
           TandyDAC_Handler((short) CPU_Regs.reg_eax.high());
           break;
         case 0xb1:    /* PCI Bios Calls */
-          if (Log.level <= LogSeverities.LOG_WARN) {
-            Log.log(LogTypes.LOG_BIOS, LogSeverities.LOG_WARN,
+          if (Log.isEnabled(LogSeverity.LOG_WARN)) {
+            Log.log(LogType.LOG_BIOS, LogSeverity.LOG_WARN,
                 "INT1A:PCI bios call " + Integer.toString(CPU_Regs.reg_eax.low(), 16));
           }
           if (!Config.PCI_FUNCTIONALITY_ENABLED) {
@@ -698,8 +698,8 @@ public class Bios extends Module_base {
                 break;
               case 0x0e: /// Get IRQ Routine Information
               default:
-                if (Log.level <= LogSeverities.LOG_ERROR) {
-                  Log.log(LogTypes.LOG_BIOS, LogSeverities.LOG_ERROR,
+                if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+                  Log.log(LogType.LOG_BIOS, LogSeverity.LOG_ERROR,
                       "INT1A:PCI BIOS: unknown function " + Integer.toString(
                           CPU_Regs.reg_eax.word(), 16) + " (" + Integer.toString(
                           CPU_Regs.reg_ebx.word(), 16) + " " + Integer.toString(
@@ -713,8 +713,8 @@ public class Bios extends Module_base {
 
           break;
         default:
-          if (Log.level <= LogSeverities.LOG_ERROR) {
-            Log.log(LogTypes.LOG_BIOS, LogSeverities.LOG_ERROR,
+          if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+            Log.log(LogType.LOG_BIOS, LogSeverity.LOG_ERROR,
                 "INT1A:Undefined call " + Integer.toString(CPU_Regs.reg_eax.high(), 16));
           }
       }
@@ -835,8 +835,8 @@ public class Bios extends Module_base {
     }
 
     public /*Bitu*/int call() {
-      if (Log.level <= LogSeverities.LOG_NORMAL) {
-        Log.log(LogTypes.LOG_BIOS, LogSeverities.LOG_NORMAL,
+      if (Log.isEnabled(LogSeverity.LOG_NORMAL)) {
+        Log.log(LogType.LOG_BIOS, LogSeverity.LOG_NORMAL,
             "INT17:Function " + Integer.toString(CPU_Regs.reg_eax.high(), 16));
       }
       switch (CPU_Regs.reg_eax.high()) {
@@ -889,8 +889,8 @@ public class Bios extends Module_base {
       /*Bit8u*/
       short timeout = (short) Memory.mem_readb(BIOS_COM1_TIMEOUT + CPU_Regs.reg_edx.word());
       if (port == 0) {
-        if (Log.level <= LogSeverities.LOG_NORMAL) {
-          Log.log(LogTypes.LOG_BIOS, LogSeverities.LOG_NORMAL,
+        if (Log.isEnabled(LogSeverity.LOG_NORMAL)) {
+          Log.log(LogType.LOG_BIOS, LogSeverity.LOG_NORMAL,
               "BIOS INT14: port " + CPU_Regs.reg_edx.word() + " does not exist.");
         }
         return Callback.CBRET_NONE;
@@ -1049,7 +1049,7 @@ public class Bios extends Module_base {
     public /*Bitu*/int call() {
       switch (CPU_Regs.reg_eax.high() & 0xFF) {
         case 0x06:
-          Log.log(LogTypes.LOG_BIOS, LogSeverities.LOG_NORMAL, "INT15 Unkown Function 6");
+          Log.log(LogType.LOG_BIOS, LogSeverity.LOG_NORMAL, "INT15 Unkown Function 6");
           break;
         case 0xC1:
           CPU_Regs.reg_eax.high(0x80);
@@ -1157,7 +1157,7 @@ public class Bios extends Module_base {
               Callback.CALLBACK_SCF(true);
             }
           } else {
-            Log.log(LogTypes.LOG_BIOS, LogSeverities.LOG_ERROR,
+            Log.log(LogType.LOG_BIOS, LogSeverity.LOG_ERROR,
                 "INT15:84:Unknown Bios Joystick functionality.");
           }
           break;
@@ -1261,8 +1261,8 @@ public class Bios extends Module_base {
             }
             break;
             default:
-              if (Log.level <= LogSeverities.LOG_ERROR) {
-                Log.log(LogTypes.LOG_BIOS, LogSeverities.LOG_ERROR,
+              if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+                Log.log(LogType.LOG_BIOS, LogSeverity.LOG_ERROR,
                     "INT15:Unknown call " + Integer.toString(CPU_Regs.reg_eax.word(), 16));
               }
               CPU_Regs.reg_eax.high(0x86);
@@ -1276,8 +1276,8 @@ public class Bios extends Module_base {
           break;
         case 0x88:  /* SYSTEM - GET EXTENDED MEMORY SIZE (286+) */
           CPU_Regs.reg_eax.word(other_memsystems != 0 ? 0 : size_extended);
-          if (Log.level <= LogSeverities.LOG_NORMAL) {
-            Log.log(LogTypes.LOG_BIOS, LogSeverities.LOG_NORMAL,
+          if (Log.isEnabled(LogSeverity.LOG_NORMAL)) {
+            Log.log(LogType.LOG_BIOS, LogSeverity.LOG_NORMAL,
                 "INT15:Function 0x88 Remaining " + Integer.toString(CPU_Regs.reg_eax.word(), 16)
                     + " kb");
           }
@@ -1379,8 +1379,8 @@ public class Bios extends Module_base {
           Callback.CALLBACK_SCF(true);
           break;
         case 0xc4:  /* BIOS POS Programm option Select */
-          if (Log.level <= LogSeverities.LOG_NORMAL) {
-            Log.log(LogTypes.LOG_BIOS, LogSeverities.LOG_NORMAL,
+          if (Log.isEnabled(LogSeverity.LOG_NORMAL)) {
+            Log.log(LogType.LOG_BIOS, LogSeverity.LOG_NORMAL,
                 "INT15:Function " + Integer.toString(CPU_Regs.reg_eax.high(), 16)
                     + " called, bios mouse not supported");
           }
@@ -1505,8 +1505,8 @@ public class Bios extends Module_base {
               }
               break;
             default:
-              if (Log.level <= LogSeverities.LOG_NORMAL) {
-                Log.log(LogTypes.LOG_BIOS, LogSeverities.LOG_NORMAL,
+              if (Log.isEnabled(LogSeverity.LOG_NORMAL)) {
+                Log.log(LogType.LOG_BIOS, LogSeverity.LOG_NORMAL,
                     "unknown APM BIOS call " + Integer.toString(CPU_Regs.reg_eax.word(), 16));
               }
               break;
@@ -1514,8 +1514,8 @@ public class Bios extends Module_base {
           Callback.CALLBACK_SCF(false);
           break;
         default:
-          if (Log.level <= LogSeverities.LOG_ERROR) {
-            Log.log(LogTypes.LOG_BIOS, LogSeverities.LOG_ERROR,
+          if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+            Log.log(LogType.LOG_BIOS, LogSeverity.LOG_ERROR,
                 "INT15:Unknown call " + Integer.toString(CPU_Regs.reg_eax.word(), 16));
           }
           CPU_Regs.reg_eax.high(0x86);

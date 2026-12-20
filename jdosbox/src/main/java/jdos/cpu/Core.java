@@ -2,8 +2,8 @@ package jdos.cpu;
 
 import jdos.hardware.Memory;
 import jdos.misc.Log;
-import jdos.types.LogSeverities;
-import jdos.types.LogTypes;
+import jdos.misc.LogSeverity;
+import jdos.misc.LogType;
 
 public abstract class Core extends CPU_Regs {
 
@@ -201,8 +201,8 @@ public abstract class Core extends CPU_Regs {
         break;
     }
 
-    if (Log.level <= LogSeverities.LOG_NORMAL) {
-      Log.log(LogTypes.LOG_CPU, LogSeverities.LOG_NORMAL,
+    if (Log.isEnabled(LogSeverity.LOG_NORMAL)) {
+      Log.log(LogType.LOG_CPU, LogSeverity.LOG_NORMAL,
           "illegal lock sequence: eip=0x" + CPU_Regs.reg_eip);
     }
     return true;

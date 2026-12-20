@@ -6,8 +6,8 @@ import jdos.dos.drives.Drive_virtual;
 import jdos.hardware.Memory;
 import jdos.ints.Bios;
 import jdos.misc.Log;
-import jdos.types.LogSeverities;
-import jdos.types.LogTypes;
+import jdos.misc.LogSeverity;
+import jdos.misc.LogType;
 import jdos.util.IntRef;
 import jdos.util.LongRef;
 import jdos.util.ShortRef;
@@ -52,8 +52,8 @@ public class Dos_files {
     /*Bit8u*/
     short d = new Dos_SDA(Dos.DOS_SDA_SEG, Dos.DOS_SDA_OFS).GetDrive();
     if (d != Dos.dos.current_drive) {
-      if (Log.level <= LogSeverities.LOG_ERROR) {
-        Log.log(LogTypes.LOG_DOSMISC, LogSeverities.LOG_ERROR,
+      if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+        Log.log(LogType.LOG_DOSMISC, LogSeverity.LOG_ERROR,
             "SDA drive " + d + " not the same as dos.current_drive " + Dos.dos.current_drive);
       }
     }
@@ -143,8 +143,8 @@ public class Dos_files {
           upname[w++] = c;
           break;
         default:
-          if (Log.level <= LogSeverities.LOG_NORMAL) {
-            Log.log(LogTypes.LOG_FILES, LogSeverities.LOG_NORMAL,
+          if (Log.isEnabled(LogSeverity.LOG_NORMAL)) {
+            Log.log(LogType.LOG_FILES, LogSeverity.LOG_NORMAL,
                 "Makename encountered an illegal char " + String.valueOf((char) c) + " hex:"
                     + Integer.toString(c, 16) + " in " + name + "!");
           }
@@ -425,8 +425,8 @@ public class Dos_files {
       return true;
     }
     /* If it still fails, which error should we give ? PATH NOT FOUND or EACCESS */
-    if (Log.level <= LogSeverities.LOG_NORMAL) {
-      Log.log(LogTypes.LOG_FILES, LogSeverities.LOG_NORMAL,
+    if (Log.isEnabled(LogSeverity.LOG_NORMAL)) {
+      Log.log(LogType.LOG_FILES, LogSeverity.LOG_NORMAL,
           "Rename fails for " + oldname + " to " + newname + ", no proper errorcode returned.");
     }
     Dos.DOS_SetError(Dos.DOSERR_FILE_NOT_FOUND);
@@ -476,8 +476,8 @@ public class Dos_files {
       }
       //TODO use current date and time
       dta.SetResult(pattern, 0, 0, 0, (short) Dos_system.DOS_ATTR_DEVICE);
-      if (Log.level <= LogSeverities.LOG_WARN) {
-        Log.log(LogTypes.LOG_DOSMISC, LogSeverities.LOG_WARN, "finding device " + pattern);
+      if (Log.isEnabled(LogSeverity.LOG_WARN)) {
+        Log.log(LogType.LOG_DOSMISC, LogSeverity.LOG_WARN, "finding device " + pattern);
       }
       return true;
     }
@@ -495,7 +495,7 @@ public class Dos_files {
     short i = dta.GetSearchDrive();
     if (i >= DOS_DRIVES || Drives[i] == null) {
       /* Corrupt search. */
-      Log.log(LogTypes.LOG_FILES, LogSeverities.LOG_ERROR, "Corrupt search!!!!");
+      Log.log(LogType.LOG_FILES, LogSeverity.LOG_ERROR, "Corrupt search!!!!");
       Dos.DOS_SetError(Dos.DOSERR_NO_MORE_FILES);
       return false;
     }
@@ -597,7 +597,7 @@ public class Dos_files {
       Dos.DOS_SetError(Dos.DOSERR_INVALID_HANDLE);
       return false;
     }
-    Log.log(LogTypes.LOG_DOSMISC, LogSeverities.LOG_NORMAL, "FFlush used.");
+    Log.log(LogType.LOG_DOSMISC, LogSeverity.LOG_NORMAL, "FFlush used.");
     return true;
   }
 
@@ -630,8 +630,8 @@ public class Dos_files {
       return DOS_OpenFile(name, OPEN_READ, entry);
     }
 
-    if (Log.level <= LogSeverities.LOG_NORMAL) {
-      Log.log(LogTypes.LOG_FILES, LogSeverities.LOG_NORMAL,
+    if (Log.isEnabled(LogSeverity.LOG_NORMAL)) {
+      Log.log(LogType.LOG_FILES, LogSeverity.LOG_NORMAL,
           "file create attributes " + Integer.toString(attributes, 16) + " file " + name);
     }
     StringRef fullname = new StringRef();/*Bit8u*/
@@ -685,11 +685,11 @@ public class Dos_files {
   public static boolean DOS_OpenFile(String name,/*Bit8u*/int flags,/*Bit16u*/IntRef entry) {
     /* First check for devices */
     if (flags > 2) {
-      if (Log.level <= LogSeverities.LOG_ERROR) {
-        Log.log(LogTypes.LOG_FILES, LogSeverities.LOG_ERROR,
+      if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+        Log.log(LogType.LOG_FILES, LogSeverity.LOG_ERROR,
             "Special file open command " + Integer.toString(flags, 16) + " file " + name);
-      } else if (Log.level <= LogSeverities.LOG_NORMAL) {
-        Log.log(LogTypes.LOG_FILES, LogSeverities.LOG_NORMAL,
+      } else if (Log.isEnabled(LogSeverity.LOG_NORMAL)) {
+        Log.log(LogType.LOG_FILES, LogSeverity.LOG_NORMAL,
             "file open command " + Integer.toString(flags, 16) + " file " + name);
       }
     }
@@ -1234,8 +1234,8 @@ public class Dos_files {
         handle.value = psp.FindEntryByHandle(i);
         if (handle.value == 0xFF) {
           // This shouldnt happen
-          if (Log.level <= LogSeverities.LOG_ERROR) {
-            Log.log(LogTypes.LOG_FILES, LogSeverities.LOG_ERROR,
+          if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+            Log.log(LogType.LOG_FILES, LogSeverity.LOG_ERROR,
                 "DOS: File " + shortname + " is opened but has no psp entry.");
           }
           return false;
@@ -1306,8 +1306,8 @@ public class Dos_files {
       if (!DOS_FCBOpen(seg, offset)) {
         return FCB_READ_NODATA;
       }
-      if (Log.level <= LogSeverities.LOG_WARN) {
-        Log.log(LogTypes.LOG_FCB, LogSeverities.LOG_WARN, "Reopened closed FCB");
+      if (Log.isEnabled(LogSeverity.LOG_WARN)) {
+        Log.log(LogType.LOG_FCB, LogSeverity.LOG_WARN, "Reopened closed FCB");
       }
       fcb.GetSeqData(fhandle, rec_size);
     }
@@ -1359,8 +1359,8 @@ public class Dos_files {
       if (!DOS_FCBOpen(seg, offset)) {
         return FCB_READ_NODATA;
       }
-      if (Log.level <= LogSeverities.LOG_WARN) {
-        Log.log(LogTypes.LOG_FCB, LogSeverities.LOG_WARN, "Reopened closed FCB");
+      if (Log.isEnabled(LogSeverity.LOG_WARN)) {
+        Log.log(LogType.LOG_FCB, LogSeverity.LOG_WARN, "Reopened closed FCB");
       }
       fcb.GetSeqData(fhandle, rec_size);
     }
@@ -1632,8 +1632,8 @@ public class Dos_files {
         int handle = psp.FindEntryByHandle(i);
         if (handle == 0xFF) {
           // This shouldnt happen
-          if (Log.level <= LogSeverities.LOG_ERROR) {
-            Log.log(LogTypes.LOG_FILES, LogSeverities.LOG_ERROR,
+          if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+            Log.log(LogType.LOG_FILES, LogSeverity.LOG_ERROR,
                 "DOS: File " + oldname.value + " is opened but has no psp entry.");
           }
           return false;

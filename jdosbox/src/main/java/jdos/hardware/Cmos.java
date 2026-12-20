@@ -6,8 +6,8 @@ import jdos.ints.Bios_disk;
 import jdos.misc.Log;
 import jdos.misc.setup.Module_base;
 import jdos.misc.setup.Section;
-import jdos.types.LogSeverities;
-import jdos.types.LogTypes;
+import jdos.misc.LogSeverity;
+import jdos.misc.LogType;
 import jdos.util.StringHelper;
 
 public class Cmos extends Module_base {
@@ -68,8 +68,8 @@ public class Cmos extends Module_base {
     if (cmos.timer.div == 0 || !cmos.timer.enabled) {
       return;
     }
-    if (Log.level <= LogSeverities.LOG_NORMAL) {
-      Log.log(LogTypes.LOG_PIT, LogSeverities.LOG_NORMAL,
+    if (Log.isEnabled(LogSeverity.LOG_NORMAL)) {
+      Log.log(LogType.LOG_PIT, LogSeverity.LOG_NORMAL,
           "RTC Timer at " + StringHelper.format(1000.0 / cmos.timer.delay, 2) + " hz");
     }
     //	PIC_AddEvent(cmos_timerevent,cmos.timer.delay);
@@ -103,13 +103,13 @@ public class Cmos extends Module_base {
         case 0x01:    /* Seconds Alarm */
         case 0x03:    /* Minutes Alarm */
         case 0x05:    /* Hours Alarm */
-          Log.log(LogTypes.LOG_BIOS, LogSeverities.LOG_NORMAL, "CMOS:Trying to set alarm");
+          Log.log(LogType.LOG_BIOS, LogSeverity.LOG_NORMAL, "CMOS:Trying to set alarm");
           cmos.regs[cmos.reg] = (byte) val;
           break;
         case 0x0a:    /* Status reg A */
           cmos.regs[cmos.reg] = (byte) (val & 0x7f);
           if ((val & 0x70) != 0x20) {
-            Log.log(LogTypes.LOG_BIOS, LogSeverities.LOG_ERROR,
+            Log.log(LogType.LOG_BIOS, LogSeverity.LOG_ERROR,
                 "CMOS Illegal 22 stage divider value");
           }
           cmos.timer.div = (byte) (val & 0xf);
@@ -120,7 +120,7 @@ public class Cmos extends Module_base {
           cmos.regs[cmos.reg] = (byte) (val & 0x7f);
           cmos.timer.enabled = (val & 0x40) > 0;
           if ((val & 0x10) != 0) {
-            Log.log(LogTypes.LOG_BIOS, LogSeverities.LOG_ERROR,
+            Log.log(LogType.LOG_BIOS, LogSeverity.LOG_ERROR,
                 "CMOS:Updated ended interrupt not supported yet");
           }
           cmos_checktimer();
@@ -133,8 +133,8 @@ public class Cmos extends Module_base {
           break;
         default:
           cmos.regs[cmos.reg] = (byte) (val & 0x7f);
-          if (Log.level <= LogSeverities.LOG_ERROR) {
-            Log.log(LogTypes.LOG_BIOS, LogSeverities.LOG_ERROR,
+          if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+            Log.log(LogType.LOG_BIOS, LogSeverity.LOG_ERROR,
                 "CMOS:WRite to unhandled register " + Integer.toString(cmos.reg, 16));
           }
       }
@@ -148,8 +148,8 @@ public class Cmos extends Module_base {
   static private IoHandler.IO_ReadHandler cmos_readreg = new IoHandler.IO_ReadHandler() {
     public /*Bitu*/int call(/*Bitu*/int port, /*Bitu*/int iolen) {
       if (cmos.reg > 0x3f) {
-        if (Log.level <= LogSeverities.LOG_ERROR) {
-          Log.log(LogTypes.LOG_BIOS, LogSeverities.LOG_ERROR,
+        if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+          Log.log(LogType.LOG_BIOS, LogSeverity.LOG_ERROR,
               "CMOS:Read from illegal register " + Integer.toString(cmos.reg, 16));
         }
         return 0xff;
@@ -422,8 +422,8 @@ public class Cmos extends Module_base {
           //		Log.log(LogTypes.LOG_BIOS,LogSeverities.LOG_NORMAL,"CMOS:Read from reg %X : %04X",cmos.reg,cmos.regs[cmos.reg]);
           return cmos.regs[cmos.reg] & 0xFF;
         default:
-          if (Log.level <= LogSeverities.LOG_NORMAL) {
-            Log.log(LogTypes.LOG_BIOS, LogSeverities.LOG_NORMAL,
+          if (Log.isEnabled(LogSeverity.LOG_NORMAL)) {
+            Log.log(LogType.LOG_BIOS, LogSeverity.LOG_NORMAL,
                 "CMOS:Read from reg " + Integer.toString(cmos.reg, 16));
           }
           return cmos.regs[cmos.reg];

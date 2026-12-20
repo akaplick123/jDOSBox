@@ -5,8 +5,8 @@ import jdos.cpu.CPU_Regs;
 import jdos.cpu.Callback;
 import jdos.hardware.Memory;
 import jdos.misc.Log;
-import jdos.types.LogSeverities;
-import jdos.types.LogTypes;
+import jdos.misc.LogSeverity;
+import jdos.misc.LogType;
 import jdos.util.LongRef;
 
 public class Dos_misc {
@@ -33,8 +33,8 @@ public class Dos_misc {
           return Callback.CBRET_NONE;
         }
       }
-      if (Log.level <= LogSeverities.LOG_ERROR) {
-        Log.log(LogTypes.LOG_DOSMISC, LogSeverities.LOG_ERROR,
+      if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+        Log.log(LogType.LOG_DOSMISC, LogSeverity.LOG_ERROR,
             "DOS:Multiplex Unhandled call " + Integer.toString(CPU_Regs.reg_eax.word(), 16));
       }
       return Callback.CBRET_NONE;
@@ -57,8 +57,8 @@ public class Dos_misc {
         case 0x1216:  /* GET ADDRESS OF SYSTEM FILE TABLE ENTRY */
           // reg_bx is a system file table entry, should coincide with
           // the file handle so just use that
-          if (Log.level <= LogSeverities.LOG_ERROR) {
-            Log.log(LogTypes.LOG_DOSMISC, LogSeverities.LOG_ERROR,
+          if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+            Log.log(LogType.LOG_DOSMISC, LogSeverity.LOG_ERROR,
                 "Some BAD filetable call used bx=" + Integer.toString(CPU_Regs.reg_ebx.word(), 16));
           }
           if (CPU_Regs.reg_ebx.word() <= Dos_files.DOS_FILES) {
@@ -234,7 +234,7 @@ public class Dos_misc {
           return true;
         case 0x4a01:  /* Query free hma space */
         case 0x4a02:  /* ALLOCATE HMA SPACE */
-          Log.log(LogTypes.LOG_DOSMISC, LogSeverities.LOG_WARN,
+          Log.log(LogType.LOG_DOSMISC, LogSeverity.LOG_WARN,
               "INT 2f:4a HMA. DOSBox reports none available.");
           CPU_Regs.reg_ebx.word(
               0);  //number of bytes available in HMA or amount successfully allocated

@@ -1,8 +1,8 @@
 package jdos.hardware;
 
 import jdos.misc.Log;
-import jdos.types.LogSeverities;
-import jdos.types.LogTypes;
+import jdos.misc.LogSeverity;
+import jdos.misc.LogType;
 
 public class IoHandler {
 
@@ -113,8 +113,8 @@ public class IoHandler {
     public /*Bitu*/int call(/*Bitu*/int port, /*Bitu*/int iolen) {
       switch (iolen) {
         case 1:
-          if (Log.level <= LogSeverities.LOG_WARN) {
-            Log.log(LogTypes.LOG_IO, LogSeverities.LOG_WARN,
+          if (Log.isEnabled(LogSeverity.LOG_WARN)) {
+            Log.log(LogType.LOG_IO, LogSeverity.LOG_WARN,
                 "Read from port " + Integer.toString(port, 16));
           }
           io_readhandlers[0][port] = IO_ReadBlocked;
@@ -136,8 +136,8 @@ public class IoHandler {
     public void call(/*Bitu*/int port, /*Bitu*/int val, /*Bitu*/int iolen) {
       switch (iolen) {
         case 1:
-          if (Log.level <= LogSeverities.LOG_WARN) {
-            Log.log(LogTypes.LOG_IO, LogSeverities.LOG_WARN,
+          if (Log.isEnabled(LogSeverity.LOG_WARN)) {
+            Log.log(LogType.LOG_IO, LogSeverity.LOG_WARN,
                 "Writing " + Integer.toString(val, 16) + " to port " + Integer.toString(port, 16));
           }
           io_writehandlers[0][port] = IO_WriteBlocked;

@@ -18,8 +18,8 @@ import jdos.hardware.Pic;
 import jdos.hardware.VGA;
 import jdos.misc.Log;
 import jdos.misc.setup.Section;
-import jdos.types.LogSeverities;
-import jdos.types.LogTypes;
+import jdos.misc.LogSeverity;
+import jdos.misc.LogType;
 import jdos.types.MachineType;
 import jdos.util.ShortRef;
 
@@ -1008,8 +1008,8 @@ public class Mouse {
     /*Bit8u*/
     int mode = Memory.mem_readb(Bios.BIOS_VIDEO_MODE);
     if (mode == mouse.mode) {
-      if (Log.level <= LogSeverities.LOG_NORMAL) {
-        Log.log(LogTypes.LOG_MOUSE, LogSeverities.LOG_NORMAL,
+      if (Log.isEnabled(LogSeverity.LOG_NORMAL)) {
+        Log.log(LogType.LOG_MOUSE, LogSeverity.LOG_NORMAL,
             "New video is the same as the old"); /*return;*/
       }
     }
@@ -1053,8 +1053,8 @@ public class Mouse {
         mouse.max_y = 479;
         break;
       default:
-        if (Log.level <= LogSeverities.LOG_ERROR) {
-          Log.log(LogTypes.LOG_MOUSE, LogSeverities.LOG_ERROR,
+        if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+          Log.log(LogType.LOG_MOUSE, LogSeverity.LOG_ERROR,
               "Unhandled videomode " + Integer.toString(mode, 16) + " on reset");
         }
         mouse.inhibit_draw = true;
@@ -1227,8 +1227,8 @@ public class Mouse {
           }
                     /* Or alternatively this:
                     mouse.x = (mouse.max_x - mouse.min_x + 1)/2;*/
-          if (Log.level <= LogSeverities.LOG_NORMAL) {
-            Log.log(LogTypes.LOG_MOUSE, LogSeverities.LOG_NORMAL,
+          if (Log.isEnabled(LogSeverity.LOG_NORMAL)) {
+            Log.log(LogType.LOG_MOUSE, LogSeverity.LOG_NORMAL,
                 "Define Hortizontal range min:" + min + " max:" + max);
           }
         }
@@ -1258,8 +1258,8 @@ public class Mouse {
           }
                     /* Or alternatively this:
                     mouse.y = (mouse.max_y - mouse.min_y + 1)/2;*/
-          if (Log.level <= LogSeverities.LOG_NORMAL) {
-            Log.log(LogTypes.LOG_MOUSE, LogSeverities.LOG_NORMAL,
+          if (Log.isEnabled(LogSeverity.LOG_NORMAL)) {
+            Log.log(LogType.LOG_MOUSE, LogSeverity.LOG_NORMAL,
                 "Define Vertical range min:" + min + " max:" + max);
           }
         }
@@ -1332,7 +1332,7 @@ public class Mouse {
           CPU_Regs.reg_ebx.word(_mouse.sizeof());
           break;
         case 0x16: /* Save driver state */ {
-          Log.log(LogTypes.LOG_MOUSE, LogSeverities.LOG_WARN, "Saving driver state...");
+          Log.log(LogType.LOG_MOUSE, LogSeverity.LOG_WARN, "Saving driver state...");
           /*PhysPt*/
           int dest = CPU_Regs.reg_esPhys.dword + CPU_Regs.reg_edx.word();
           byte[] data = mouse.save();
@@ -1340,7 +1340,7 @@ public class Mouse {
         }
         break;
         case 0x17: /* load driver state */ {
-          Log.log(LogTypes.LOG_MOUSE, LogSeverities.LOG_WARN, "Loading driver state...");
+          Log.log(LogType.LOG_MOUSE, LogSeverity.LOG_WARN, "Loading driver state...");
           /*PhysPt*/
           int src = CPU_Regs.reg_esPhys.dword + CPU_Regs.reg_edx.word();
           byte[] data = new byte[_mouse.sizeof()];
@@ -1353,8 +1353,8 @@ public class Mouse {
           Mouse_SetSensitivity(CPU_Regs.reg_ebx.word(), CPU_Regs.reg_ecx.word(),
               CPU_Regs.reg_edx.word());
 
-          if (Log.level <= LogSeverities.LOG_WARN) {
-            Log.log(LogTypes.LOG_MOUSE, LogSeverities.LOG_WARN,
+          if (Log.isEnabled(LogSeverity.LOG_WARN)) {
+            Log.log(LogType.LOG_MOUSE, LogSeverity.LOG_WARN,
                 "Set sensitivity used with " + CPU_Regs.reg_ebx.word() + " "
                     + CPU_Regs.reg_ecx.word() + " (" + CPU_Regs.reg_edx.word() + ")");
           }
@@ -1364,8 +1364,8 @@ public class Mouse {
           CPU_Regs.reg_ecx.word(mouse.senv_y_val);
           CPU_Regs.reg_edx.word(mouse.dspeed_val);
 
-          if (Log.level <= LogSeverities.LOG_WARN) {
-            Log.log(LogTypes.LOG_MOUSE, LogSeverities.LOG_WARN,
+          if (Log.isEnabled(LogSeverity.LOG_WARN)) {
+            Log.log(LogType.LOG_MOUSE, LogSeverity.LOG_WARN,
                 "Get sensitivity " + CPU_Regs.reg_ebx.word() + " " + CPU_Regs.reg_ecx.word());
           }
           break;
@@ -1427,8 +1427,8 @@ public class Mouse {
           CPU_Regs.reg_edx.word((/*Bit16u*/int) mouse.max_y);
           break;
         default:
-          if (Log.level <= LogSeverities.LOG_ERROR) {
-            Log.log(LogTypes.LOG_MOUSE, LogSeverities.LOG_ERROR,
+          if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+            Log.log(LogType.LOG_MOUSE, LogSeverity.LOG_ERROR,
                 "Mouse Function " + Integer.toString(CPU_Regs.reg_eax.word(), 16)
                     + " not implemented!");
           }
@@ -1532,7 +1532,7 @@ public class Mouse {
           CPU_Regs.SegSet16CS(mouse.sub_seg);
           CPU_Regs.reg_ip(mouse.sub_ofs);
           if (mouse.in_UIR) {
-            Log.log(LogTypes.LOG_MOUSE, LogSeverities.LOG_ERROR, "Already in UIR!");
+            Log.log(LogType.LOG_MOUSE, LogSeverity.LOG_ERROR, "Already in UIR!");
           }
           mouse.in_UIR = true;
         } else if (useps2callback) {

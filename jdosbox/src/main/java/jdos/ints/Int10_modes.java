@@ -9,8 +9,8 @@ import jdos.hardware.VGA;
 import jdos.hardware.VGA_dac;
 import jdos.hardware.VGA_other;
 import jdos.misc.Log;
-import jdos.types.LogSeverities;
-import jdos.types.LogTypes;
+import jdos.misc.LogSeverity;
+import jdos.misc.LogType;
 import jdos.types.MachineType;
 import jdos.types.SVGACards;
 
@@ -704,8 +704,8 @@ public class Int10_modes {
           mode = 0; // PCJR defaults to 0 on illegal mode 7
         }
         if (!SetCurMode(ModeList_OTHER, mode)) {
-          if (Log.level <= LogSeverities.LOG_ERROR) {
-            Log.log(LogTypes.LOG_INT10, LogSeverities.LOG_ERROR,
+          if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+            Log.log(LogType.LOG_INT10, LogSeverity.LOG_ERROR,
                 "Trying to set illegal mode " + Integer.toString(mode, 16));
           }
           return false;
@@ -720,8 +720,8 @@ public class Int10_modes {
         mode = 7; // in case the video parameter table is modified
         break;
     }
-    if (Log.level <= LogSeverities.LOG_NORMAL) {
-      Log.log(LogTypes.LOG_INT10, LogSeverities.LOG_NORMAL,
+    if (Log.isEnabled(LogSeverity.LOG_NORMAL)) {
+      Log.log(LogType.LOG_INT10, LogSeverity.LOG_NORMAL,
           "Set Video Mode " + Integer.toString(mode, 16));
     }
 
@@ -977,8 +977,8 @@ public class Int10_modes {
       mode -= 0x80;
     }
     Int10.int10.vesa_setmode = 0xffff;
-    if (Log.level <= LogSeverities.LOG_NORMAL) {
-      Log.log(LogTypes.LOG_INT10, LogSeverities.LOG_NORMAL,
+    if (Log.isEnabled(LogSeverity.LOG_NORMAL)) {
+      Log.log(LogType.LOG_INT10, LogSeverity.LOG_NORMAL,
           "Set Video Mode " + Integer.toString(mode, 16));
     }
     if (!Dosbox.IS_EGAVGA_ARCH()) {
@@ -1002,8 +1002,8 @@ public class Int10_modes {
         case SVGACards.SVGA_TsengET4K:
         case SVGACards.SVGA_TsengET3K:
           if (!SetCurMode(ModeList_VGA_Tseng, mode)) {
-            if (Log.level <= LogSeverities.LOG_ERROR) {
-              Log.log(LogTypes.LOG_INT10, LogSeverities.LOG_ERROR,
+            if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+              Log.log(LogType.LOG_INT10, LogSeverity.LOG_ERROR,
                   "VGA:Trying to set illegal mode " + Integer.toString(mode, 16));
             }
             return false;
@@ -1011,8 +1011,8 @@ public class Int10_modes {
           break;
         case SVGACards.SVGA_ParadisePVGA1A:
           if (!SetCurMode(ModeList_VGA_Paradise, mode)) {
-            if (Log.level <= LogSeverities.LOG_ERROR) {
-              Log.log(LogTypes.LOG_INT10, LogSeverities.LOG_ERROR,
+            if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+              Log.log(LogType.LOG_INT10, LogSeverity.LOG_ERROR,
                   "VGA:Trying to set illegal mode " + Integer.toString(mode, 16));
             }
             return false;
@@ -1020,8 +1020,8 @@ public class Int10_modes {
           break;
         default:
           if (!SetCurMode(ModeList_VGA, mode)) {
-            if (Log.level <= LogSeverities.LOG_ERROR) {
-              Log.log(LogTypes.LOG_INT10, LogSeverities.LOG_ERROR,
+            if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+              Log.log(LogType.LOG_INT10, LogSeverity.LOG_ERROR,
                   "VGA:Trying to set illegal mode " + Integer.toString(mode, 16));
             }
             return false;
@@ -1041,8 +1041,8 @@ public class Int10_modes {
       }
     } else {
       if (!SetCurMode(ModeList_EGA, mode)) {
-        if (Log.level <= LogSeverities.LOG_ERROR) {
-          Log.log(LogTypes.LOG_INT10, LogSeverities.LOG_ERROR,
+        if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+          Log.log(LogType.LOG_INT10, LogSeverity.LOG_ERROR,
               "EGA:Trying to set illegal mode " + Integer.toString(mode, 16));
         }
         return false;

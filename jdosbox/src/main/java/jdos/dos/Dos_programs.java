@@ -32,8 +32,8 @@ import jdos.misc.Program;
 import jdos.misc.setup.Section;
 import jdos.shell.Dos_shell;
 import jdos.shell.Shell;
-import jdos.types.LogSeverities;
-import jdos.types.LogTypes;
+import jdos.misc.LogSeverity;
+import jdos.misc.LogType;
 import jdos.types.MachineType;
 import jdos.types.SVGACards;
 import jdos.util.BooleanRef;
@@ -1946,8 +1946,8 @@ public class Dos_programs {
               WriteOut(Msg.get("PROGRAM_KEYB_SHOWHELP"));
               break;
             default:
-              if (Log.level <= LogSeverities.LOG_ERROR) {
-                Log.log(LogTypes.LOG_DOSMISC, LogSeverities.LOG_ERROR,
+              if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+                Log.log(LogType.LOG_DOSMISC, LogSeverity.LOG_ERROR,
                     "KEYB:Invalid returncode " + Integer.toString(keyb_error, 16));
               }
               break;

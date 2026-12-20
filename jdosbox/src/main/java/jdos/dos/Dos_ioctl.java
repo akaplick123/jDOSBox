@@ -3,8 +3,8 @@ package jdos.dos;
 import jdos.cpu.CPU_Regs;
 import jdos.hardware.Memory;
 import jdos.misc.Log;
-import jdos.types.LogSeverities;
-import jdos.types.LogTypes;
+import jdos.misc.LogSeverity;
+import jdos.misc.LogType;
 import jdos.util.IntRef;
 import jdos.util.LongRef;
 import jdos.util.StringHelper;
@@ -42,8 +42,8 @@ public class Dos_ioctl {
         }
       }
     } else {
-      if (Log.level <= LogSeverities.LOG_ERROR) {
-        Log.log(LogTypes.LOG_DOSMISC, LogSeverities.LOG_ERROR,
+      if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+        Log.log(LogType.LOG_DOSMISC, LogSeverity.LOG_ERROR,
             "DOS:IOCTL Call " + Integer.toString(CPU_Regs.reg_eax.low(), 16) + " unhandled");
       }
       Dos.DOS_SetError(Dos.DOSERR_FUNCTION_NUMBER_INVALID);
@@ -57,7 +57,7 @@ public class Dos_ioctl {
           /*Bit8u*/
           short hdrive = Dos_files.Files[handle].GetDrive();
           if (hdrive == 0xff) {
-            Log.log(LogTypes.LOG_IOCTL, LogSeverities.LOG_NORMAL, "00:No drive set");
+            Log.log(LogType.LOG_IOCTL, LogSeverity.LOG_NORMAL, "00:No drive set");
             hdrive = 2;  // defaulting to C:
           }
           /* return drive number in lower 5 bits for block devices */
@@ -125,15 +125,15 @@ public class Dos_ioctl {
             CPU_Regs.reg_eax.low(0x0); //EOF or beyond
           }
           Dos_files.Files[handle].Seek(oldlocation, Dos_files.DOS_SEEK_SET); //restore filelocation
-          if (Log.level <= LogSeverities.LOG_NORMAL) {
-            Log.log(LogTypes.LOG_IOCTL, LogSeverities.LOG_NORMAL,
+          if (Log.isEnabled(LogSeverity.LOG_NORMAL)) {
+            Log.log(LogType.LOG_IOCTL, LogSeverity.LOG_NORMAL,
                 "06:Used Get Input Status on regular file with handle " + handle);
           }
         }
         return true;
       case 0x07:    /* Get Output Status */
-        if (Log.level <= LogSeverities.LOG_NORMAL) {
-          Log.log(LogTypes.LOG_IOCTL, LogSeverities.LOG_NORMAL,
+        if (Log.isEnabled(LogSeverity.LOG_NORMAL)) {
+          Log.log(LogType.LOG_IOCTL, LogSeverity.LOG_NORMAL,
               "07:Fakes output status is ready for handle " + handle);
         }
         CPU_Regs.reg_eax.low(0xff);
@@ -227,8 +227,8 @@ public class Dos_ioctl {
           }
           break;
           default:
-            if (Log.level <= LogSeverities.LOG_ERROR) {
-              Log.log(LogTypes.LOG_IOCTL, LogSeverities.LOG_ERROR,
+            if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+              Log.log(LogType.LOG_IOCTL, LogSeverity.LOG_ERROR,
                   "DOS:IOCTL Call 0D:" + Integer.toString(CPU_Regs.reg_ecx.low(), 16) + " Drive "
                       + Integer.toString(drive, 16) + " unhandled");
             }
@@ -253,8 +253,8 @@ public class Dos_ioctl {
         CPU_Regs.reg_eax.high(0x07);
         return true;
       default:
-        if (Log.level <= LogSeverities.LOG_ERROR) {
-          Log.log(LogTypes.LOG_DOSMISC, LogSeverities.LOG_ERROR,
+        if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
+          Log.log(LogType.LOG_DOSMISC, LogSeverity.LOG_ERROR,
               "DOS:IOCTL Call " + Integer.toString(CPU_Regs.reg_eax.low(), 16) + " unhandled");
         }
         Dos.DOS_SetError(Dos.DOSERR_FUNCTION_NUMBER_INVALID);

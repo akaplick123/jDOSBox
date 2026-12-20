@@ -13,8 +13,8 @@ import jdos.gui.Main;
 import jdos.hardware.Memory;
 import jdos.misc.Log;
 import jdos.misc.setup.Config;
-import jdos.types.LogSeverities;
-import jdos.types.LogTypes;
+import jdos.misc.LogSeverity;
+import jdos.misc.LogType;
 import jdos.types.MachineType;
 import jdos.util.IntRef;
 import jdos.util.LongRef;
@@ -395,7 +395,7 @@ public class Dos_execute {
     block.LoadData();
     //Remove the loadhigh flag for the moment!
     if ((flags & 0x80) != 0) {
-      Log.log(LogTypes.LOG_EXEC, LogSeverities.LOG_ERROR, "using loadhigh flag!!!!!. dropping it");
+      Log.log(LogType.LOG_EXEC, LogSeverity.LOG_ERROR, "using loadhigh flag!!!!!. dropping it");
     }
     flags &= 0x7f;
     if (flags != LOADNGO && flags != OVERLAY && flags != LOAD) {
@@ -450,7 +450,7 @@ public class Dos_execute {
       } else {
         if ((head.pages & ~0x07ff)
             != 0) /* 1 MB dos maximum address limit. Fixes TC3 IDE (kippesoep) */ {
-          Log.log(LogTypes.LOG_EXEC, LogSeverities.LOG_NORMAL, "Weird header: head.pages > 1 MB");
+          Log.log(LogType.LOG_EXEC, LogSeverity.LOG_NORMAL, "Weird header: head.pages > 1 MB");
         }
         head.pages &= 0x07ff;
         headersize = head.headersize * 16;
@@ -621,7 +621,7 @@ public class Dos_execute {
       csip = Memory.RealMake(loadseg + head.initCS, head.initIP);
       sssp = Memory.RealMake(loadseg + head.initSS, head.initSP);
       if (head.initSP < 4) {
-        Log.log(LogTypes.LOG_EXEC, LogSeverities.LOG_ERROR, "stack underflow/wrap at EXEC");
+        Log.log(LogType.LOG_EXEC, LogSeverity.LOG_ERROR, "stack underflow/wrap at EXEC");
       }
     }
 
@@ -645,7 +645,7 @@ public class Dos_execute {
 
     if (flags == LOADNGO) {
       if ((CPU_Regs.reg_esp.word() > 0xfffe) || (CPU_Regs.reg_esp.word() < 18)) {
-        Log.log(LogTypes.LOG_EXEC, LogSeverities.LOG_ERROR, "stack underflow/wrap at EXEC");
+        Log.log(LogType.LOG_EXEC, LogSeverity.LOG_ERROR, "stack underflow/wrap at EXEC");
       }
       /* Get Caller's program CS:IP of the stack and set termination address to that */
       Memory.RealSetVec(0x22,

@@ -91,6 +91,7 @@ public class Debug_gui {
   private static JButton stepButton;
   private static volatile int displayedCodeAddress;
   private static MemoryView memoryView = MemoryView.DATA;
+  private static int memorySnapshotAddress;
   private static int customMemorySegment;
   private static int customMemoryOffset;
   private static int memoryOffsetDelta;
@@ -279,46 +280,61 @@ public class Debug_gui {
 
   private static void drawCode() {
     displayedCodeAddress = CPU_Regs.reg_csPhys.dword + CPU_Regs.reg_eip;
-    for (int line = 0; line < 10; line++) {
-      int row = 15 + line;
+    int currentOffset = CPU_Regs.reg_eip;
+    int row = 15;
+    for (int line = 0; line < 12 && row < 26; line++, row++) {
       clearRow(row);
-      long offset = Integer.toUnsignedLong(CPU_Regs.reg_eip) + line * 8L;
-      int address = CPU_Regs.reg_csPhys.dword + (int) offset;
-      StringBuilder text = new StringBuilder();
-      text.append(String.format(Locale.ROOT, "%04X:%08X  ",
-          CPU_Regs.reg_csVal.dword & 0xFFFF, (int) offset));
-      for (int i = 0; i < 8; i++) {
-        text.append(readByte(address + i)).append(' ');
+
+      int address = CPU_Regs.reg_csPhys.dword + currentOffset;
+      int[] bytes = new int[16];
+      for (int i = 0; i < bytes.length; i++) {
+        try {
+          bytes[i] = Memory.mem_readb(address + i) & 0xFF;
+        } catch (RuntimeException e) {
+          bytes[i] = -1;
+        }
       }
-      String prefix = Debug.DEBUG_HasBreakpoint(address) ? "*" : line == 0 ? ">" : " ";
-      addText(row, 0, prefix + text);
+
+      int length = CpuDisassembler.getInstructionLength(bytes);
+      length = Math.max(1, Math.min(length, bytes.length));
+      String disassembly = CpuDisassembler.disassemble(
+          currentOffset, bytes, CPU_Regs.flags, false);
+      disassembly = disassembly.replaceAll("\\s+", " ").trim();
+      if (disassembly.length() > 27) {
+        disassembly = disassembly.substring(0, 27);
+      }
+
+      StringBuilder byteText = new StringBuilder();
+      for (int i = 0; i < length; i++) {
+        if (bytes[i] < 0) {
+          byteText.append("?? ");
+        } else {
+          byteText.append(String.format(Locale.ROOT, "%02X ", bytes[i]));
+        }
+      }
+
+      String prefix = Debug.DEBUG_HasBreakpoint(address)
+          ? "*"
+          : line == 0 ? ">" : " ";
+      String text = String.format(Locale.ROOT, "%s%04X:%08X  %-18s %-27s",
+          prefix,
+          CPU_Regs.reg_csVal.dword & 0xFFFF,
+          currentOffset,
+          byteText.toString().trim(),
+          disassembly);
+      addText(row, 0, text);
+
+      if (CpuDisassembler.stopsSequentialDisassembly(bytes)) {
+        break;
+      }
+      currentOffset = (currentOffset + length) & 0xFFFFFFFF;
     }
   }
 
   private static void drawData() {
     int start = switch (memoryView) {
-      case CODE -> CPU_Regs.reg_csPhys.dword + CPU_Regs.reg_eip;
-      case STACK -> {
-        int stackOffset = getMemoryRegisterOffset(CPU_Regs.reg_esp.dword);
-        yield CPU_Regs.reg_ssPhys.dword + stackOffset;
-      }
-      case ES_DI -> {
-        int diOffset = getMemoryRegisterOffset(CPU_Regs.reg_edi.dword);
-        yield CPU_Regs.reg_esPhys.dword + diOffset;
-      }
-      case DS_DX -> {
-        int dxOffset = getMemoryRegisterOffset(CPU_Regs.reg_edx.dword);
-        yield CPU_Regs.reg_dsPhys.dword + dxOffset;
-      }
-      case ES_BX -> {
-        int bxOffset = getMemoryRegisterOffset(CPU_Regs.reg_ebx.dword);
-        yield CPU_Regs.reg_esPhys.dword + bxOffset;
-      }
-      case CUSTOM -> resolveMemoryAddress(customMemorySegment, customMemoryOffset);
-      default -> {
-        int siOffset = getMemoryRegisterOffset(CPU_Regs.reg_esi.dword);
-        yield CPU_Regs.reg_dsPhys.dword + siOffset;
-      }
+      case CODE, STACK, ES_DI, DS_DX, ES_BX, CUSTOM, DATA ->
+          memorySnapshotAddress;
     };
     start += memoryOffsetDelta;
     for (int line = 0; line < 8; line++) {
@@ -437,6 +453,8 @@ public class Debug_gui {
 
   public static void DBGUI_StartUp() {
     Debug.cycle_count = 0;
+    int siOffset = getMemoryRegisterOffset(CPU_Regs.reg_esi.dword);
+    memorySnapshotAddress = CPU_Regs.reg_dsPhys.dword + siOffset;
     MakePairs();
     MakeSubWindows();
 
@@ -480,15 +498,15 @@ public class Debug_gui {
         desktopPane.setBackground(new Color(38, 42, 50));
         panelAreas = new JTextArea[5];
         panelAreas[REGISTERS_PANEL] =
-            createPanel("Registers", 0, 0, 900, 145, "Pause DOSBox to inspect registers.");
+            createPanel("Registers", 0, 0, 950, 145, "Pause DOSBox to inspect registers.");
         panelAreas[VARIABLES_PANEL] =
-            createPanel("Variables", 900, 0, 280, 145, "No debugger variables.");
+            createPanel("Variables", 950, 0, 280, 145, "No debugger variables.");
         panelAreas[DATA_PANEL] =
             createMemoryPanel(0, 145, 650, 270, "Pause DOSBox to inspect memory.");
         panelAreas[CODE_PANEL] =
-            createPanel("Code bytes", 650, 145, 530, 270, "Pause DOSBox to inspect code.");
+            createPanel("Code bytes", 650, 145, 580, 270, "Pause DOSBox to inspect code.");
         panelAreas[OUTPUT_PANEL] =
-            createPanel("Log output", 0, 425, 1180, 400, "Log output appears while paused.");
+            createPanel("Log output", 0, 425, 1230, 400, "Log output appears while paused.");
         bindScrollKey(KeyEvent.VK_UP, -1);
         bindScrollKey(KeyEvent.VK_DOWN, 1);
         bindScrollKey(KeyEvent.VK_PAGE_UP, -OUTPUT_ROWS);
@@ -509,7 +527,7 @@ public class Debug_gui {
             Debug.DEBUG_Resume();
           }
         });
-        frame.setSize(1220, 900);
+        frame.setSize(1270, 900);
         frame.setLocationByPlatform(true);
       }
       updateDebuggerControls();
@@ -849,6 +867,7 @@ public class Debug_gui {
     int offset = Integer.parseInt(parts[1], 16);
     customMemorySegment = segment;
     customMemoryOffset = offset;
+    memorySnapshotAddress = resolveMemoryAddress(segment, offset);
     setMemoryView(MemoryView.CUSTOM);
   }
 
@@ -872,11 +891,36 @@ public class Debug_gui {
   private static void setMemoryView(MemoryView view) {
     memoryView = view;
     memoryOffsetDelta = 0;
+    memorySnapshotAddress = switch (view) {
+      case CODE -> CPU_Regs.reg_csPhys.dword + CPU_Regs.reg_eip;
+      case STACK -> {
+        int stackOffset = getMemoryRegisterOffset(CPU_Regs.reg_esp.dword);
+        yield CPU_Regs.reg_ssPhys.dword + stackOffset;
+      }
+      case ES_DI -> {
+        int diOffset = getMemoryRegisterOffset(CPU_Regs.reg_edi.dword);
+        yield CPU_Regs.reg_esPhys.dword + diOffset;
+      }
+      case DS_DX -> {
+        int dxOffset = getMemoryRegisterOffset(CPU_Regs.reg_edx.dword);
+        yield CPU_Regs.reg_dsPhys.dword + dxOffset;
+      }
+      case ES_BX -> {
+        int bxOffset = getMemoryRegisterOffset(CPU_Regs.reg_ebx.dword);
+        yield CPU_Regs.reg_esPhys.dword + bxOffset;
+      }
+      case CUSTOM -> resolveMemoryAddress(customMemorySegment, customMemoryOffset);
+      default -> {
+        int siOffset = getMemoryRegisterOffset(CPU_Regs.reg_esi.dword);
+        yield CPU_Regs.reg_dsPhys.dword + siOffset;
+      }
+    };
     refreshMemoryPanel();
   }
 
   private static void adjustMemoryOffset(int delta) {
-    memoryOffsetDelta += delta;
+    memorySnapshotAddress += delta;
+    memoryOffsetDelta = 0;
     refreshMemoryPanel();
   }
 

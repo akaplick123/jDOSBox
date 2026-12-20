@@ -137,6 +137,186 @@ public final class CpuDisassembler {
 
   private CpuDisassembler() {}
 
+  public static int getInstructionLength(int[] bytes) {
+    if (bytes == null || bytes.length == 0 || bytes[0] < 0) {
+      return 1;
+    }
+
+    int index = 0;
+    while (index < bytes.length && isPrefix(bytes[index])) {
+      index++;
+    }
+    if (index >= bytes.length) {
+      return Math.max(1, index);
+    }
+
+    int opcode = bytes[index];
+    if (opcode == 0x0F) {
+      if (index + 1 >= bytes.length) {
+        return index + 2;
+      }
+      opcode = bytes[index + 1];
+      int operandIndex = index + 2;
+      if ((opcode >= 0x80 && opcode <= 0x8F)
+          || (opcode >= 0x40 && opcode <= 0x4F)) {
+        return operandIndex + 4;
+      }
+      if (opcode >= 0x20 && opcode <= 0x25) {
+        return operandIndex + 2;
+      }
+    } else {
+      int operandIndex = index + 1;
+      if ((opcode >= 0x70 && opcode <= 0x7F)
+          || opcode == 0xEB || opcode == 0xE3) {
+        return operandIndex + 1;
+      }
+      if (opcode == 0xE8 || opcode == 0xE9 || opcode == 0xEA
+          || opcode == 0xC2 || opcode == 0xC8
+          || opcode == 0xCA) {
+        if (opcode == 0xEA) {
+          return operandIndex + 4;
+        }
+        if (opcode == 0xC8) {
+          return operandIndex + 3;
+        }
+        if (opcode == 0xC2 || opcode == 0xCA) {
+          return operandIndex + 2;
+        }
+        return operandIndex + 2;
+      }
+      if (opcode >= 0xA0 && opcode <= 0xA3) {
+        return operandIndex + 2;
+      }
+      if (opcode >= 0xB0 && opcode <= 0xB7) {
+        return operandIndex + 1;
+      }
+      if (opcode >= 0xB8 && opcode <= 0xBF) {
+        return operandIndex + 2;
+      }
+      if (opcode == 0xC3 || opcode == 0xCB || opcode == 0xCF
+          || opcode == 0xC9 || opcode == 0xCE || opcode == 0xF4
+          || opcode == 0xF5 || opcode == 0xFA || opcode == 0xFB
+          || opcode == 0xFC || opcode == 0xFD || opcode == 0x98
+          || opcode == 0x99 || opcode == 0x9C || opcode == 0x9D
+          || opcode == 0x9E || opcode == 0x9F) {
+        return operandIndex;
+      }
+      if (opcode >= 0x40 && opcode <= 0x5F) {
+        return operandIndex;
+      }
+      if (opcode == 0xCD) {
+        return operandIndex + 1;
+      }
+      if (opcode == 0xD4 || opcode == 0xD5) {
+        return operandIndex + 1;
+      }
+      if (opcode == 0xE4 || opcode == 0xE5 || opcode == 0xE6
+          || opcode == 0xE7 || opcode == 0xEC || opcode == 0xED
+          || opcode == 0xEE || opcode == 0xEF) {
+        return operandIndex;
+      }
+
+      if ((opcode >= 0x80 && opcode <= 0x83)
+          || opcode == 0xC0 || opcode == 0xC1 || opcode == 0xD0
+          || opcode == 0xD1 || opcode == 0xD2 || opcode == 0xD3
+          || opcode == 0xF6 || opcode == 0xF7 || opcode == 0xFE
+          || opcode == 0xFF) {
+        int modrmIndex = operandIndex;
+        if (modrmIndex >= bytes.length || bytes[modrmIndex] < 0) {
+          return modrmIndex + 1;
+        }
+        int modrm = bytes[modrmIndex];
+        int mod = (modrm >>> 6) & 3;
+        int rm = modrm & 7;
+        int length = modrmIndex + 1;
+        if (mod == 3) {
+          length = modrmIndex + 1;
+        } else if (mod == 0 && rm == 6) {
+          length = modrmIndex + 3;
+        } else if (mod == 1) {
+          length = modrmIndex + 2;
+        } else if (mod == 2) {
+          length = modrmIndex + 3;
+        }
+
+        if (opcode == 0x81 || opcode == 0x83 || opcode == 0xC7
+            || opcode == 0xF7 || opcode == 0xFF) {
+          length += opcode == 0x81 || opcode == 0xC7 ? 2 : 1;
+        } else if (opcode >= 0x80 && opcode <= 0x82) {
+          length += 1;
+        } else if (opcode == 0xC0 || opcode == 0xC1
+            || opcode == 0xD0 || opcode == 0xD1
+            || opcode == 0xD2 || opcode == 0xD3
+            || opcode == 0xF6 || opcode == 0xFE) {
+          length += opcode == 0xC0 || opcode == 0xC1
+              || opcode == 0xD2 || opcode == 0xD3 ? 1 : 0;
+        }
+        return length;
+      }
+
+      if ((opcode >= 0x00 && opcode <= 0x3F)
+          || (opcode >= 0x84 && opcode <= 0x8F)
+          || opcode == 0xC4 || opcode == 0xC5
+          || opcode == 0xC6 || opcode == 0xC7
+          || opcode == 0xF8 || opcode == 0xF9
+          || opcode == 0xFE) {
+        int modrmIndex = operandIndex;
+        if (modrmIndex >= bytes.length || bytes[modrmIndex] < 0) {
+          return modrmIndex + 1;
+        }
+        int modrm = bytes[modrmIndex];
+        int mod = (modrm >>> 6) & 3;
+        int rm = modrm & 7;
+        int length = modrmIndex + 1;
+        if (mod == 0 && rm == 6) {
+          length += 2;
+        } else if (mod == 1) {
+          length += 1;
+        } else if (mod == 2) {
+          length += 2;
+        }
+        if (opcode == 0xC6) {
+          length += 1;
+        } else if (opcode == 0xC7) {
+          length += 2;
+        }
+        return length;
+      }
+    }
+    return index + 1;
+  }
+
+  public static boolean stopsSequentialDisassembly(int[] bytes) {
+    if (bytes == null || bytes.length == 0 || bytes[0] < 0) {
+      return true;
+    }
+    int index = 0;
+    while (index < bytes.length && isPrefix(bytes[index])) {
+      index++;
+    }
+    if (index >= bytes.length) {
+      return false;
+    }
+
+    int opcode = bytes[index];
+    if (opcode == 0xC2 || opcode == 0xC3 || opcode == 0xCA
+        || opcode == 0xCB || opcode == 0xCF
+        || opcode == 0xE3 || opcode == 0xF4) {
+      return true;
+    }
+    if (opcode == 0xE9 || opcode == 0xEB || opcode == 0xEA) {
+      return true;
+    }
+    if (opcode == 0xFF && index + 1 < bytes.length) {
+      int modrm = bytes[index + 1];
+      int reg = (modrm >>> 3) & 7;
+      if (reg == 4 || reg == 5) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   public static String disassemble(int offset, int[] bytes) {
     return disassemble(offset, bytes, 0, false);
   }

@@ -49,4 +49,20 @@ class CpuDisassemblerTest {
         new int[] {0x0F, 0x85, 0x80, 0xFF}, 0))
         .isEqualTo("jne  00000084 ($-80)            (up)");
   }
+
+  @Test
+  void disassemblerReportsModRmInstructionLengthAndRetBoundary() {
+    assertThat(CpuDisassembler.getInstructionLength(
+        new int[] {0x29, 0xC5, 0x90, 0x90}))
+        .isEqualTo(2);
+    assertThat(CpuDisassembler.getInstructionLength(
+        new int[] {0x8C, 0xDB, 0x90}))
+        .isEqualTo(2);
+    assertThat(CpuDisassembler.stopsSequentialDisassembly(
+        new int[] {0xC3, 0x90}))
+        .isTrue();
+    assertThat(CpuDisassembler.stopsSequentialDisassembly(
+        new int[] {0xE8, 0x00, 0x00, 0x00}))
+        .isFalse();
+  }
 }

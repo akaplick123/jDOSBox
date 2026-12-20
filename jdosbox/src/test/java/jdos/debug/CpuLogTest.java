@@ -122,11 +122,45 @@ class CpuLogTest {
     cpuLog.logCurrentInstruction();
 
     assertThat(output.toString()).isEqualTo(
-        "1234:0020  and [bx+di],ah" + " ".repeat(26)
-            + " AX=3344 BX=7788 CX=BBCC DX=FF00"
-            + " SI=0000 DI=0000 BP=0000 SP=0000"
-            + " DS=0000 ES=0000 FS=0000 GS=0000 SS=0000"
-            + " CF=1 ZF=1 SF=0 OF=0 AF=0 PF=0 IF=0\n");
+        "1234:00000020  and  [bx+di],ah" + " ".repeat(25)
+            + " EAX:11223344 EBX:55667788 ECX:99AABBCC EDX:DDEEFF00"
+            + " ESI:00000000 EDI:00000000 EBP:00000000 ESP:00000000"
+            + " DS:0000 ES:0000 FS:0000 GS:0000 SS:0000"
+            + " CF:1 ZF:1 SF:0 OF:0 AF:0 PF:0 IF:0\n");
+  }
+
+  @Test
+  void longLogMatchesOriginalSubBpAxSample() {
+    CPU_Regs.reg_csVal.dword = 0x4BD8;
+    CPU_Regs.reg_csPhys.dword = 0x4BD80;
+    CPU_Regs.reg_eip = 0x23;
+    CPU_Regs.reg_eax.dword = 0x00000E52;
+    CPU_Regs.reg_ebx.dword = 0x00002020;
+    CPU_Regs.reg_ecx.dword = 0x00007290;
+    CPU_Regs.reg_edx.dword = 0x000002E5;
+    CPU_Regs.reg_esi.dword = 0x0000E51E;
+    CPU_Regs.reg_edi.dword = 0x0000E51E;
+    CPU_Regs.reg_ebp.dword = 0x00004BD8;
+    CPU_Regs.reg_esp.dword = 0x000001FE;
+    CPU_Regs.reg_dsVal.dword = 0x0192;
+    CPU_Regs.reg_esVal.dword = 0x4BD8;
+    CPU_Regs.reg_fsVal.dword = 0;
+    CPU_Regs.reg_gsVal.dword = 0;
+    CPU_Regs.reg_ssVal.dword = 0x4BFE;
+    CPU_Regs.flags = CPU_Regs.PF | CPU_Regs.SF | CPU_Regs.IF;
+
+    int address = CPU_Regs.reg_csPhys.dword + CPU_Regs.reg_eip;
+    Memory.phys_writeb(address, 0x29);
+    Memory.phys_writeb(address + 1, 0xC5);
+    cpuLog.start(CpuLog.LogType.LONG, 1);
+    cpuLog.logCurrentInstruction();
+
+    assertThat(output.toString()).isEqualTo(
+        "4BD8:00000023  sub  bp,ax" + " ".repeat(30)
+            + " EAX:00000E52 EBX:00002020 ECX:00007290 EDX:000002E5"
+            + " ESI:0000E51E EDI:0000E51E EBP:00004BD8 ESP:000001FE"
+            + " DS:0192 ES:4BD8 FS:0000 GS:0000 SS:4BFE"
+            + " CF:0 ZF:0 SF:1 OF:0 AF:0 PF:1 IF:1\n");
   }
 
   private static final class TrackingOutputStream extends ByteArrayOutputStream {

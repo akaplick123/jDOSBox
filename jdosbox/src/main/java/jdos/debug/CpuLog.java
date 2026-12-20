@@ -212,29 +212,29 @@ class CpuLog {
     String disassemblyField = String.format(Locale.ROOT, "%-40s", disassembly);
 
     StringBuilder result = new StringBuilder();
-    result.append(String.format(Locale.ROOT, "%04X:%04X  ", segment, offset & 0xFFFF));
+    result.append(String.format(Locale.ROOT, "%04X:%08X  ", segment, offset));
     result.append(disassemblyField);
     result.append(String.format(Locale.ROOT,
-        " AX=%04X BX=%04X CX=%04X DX=%04X",
-        CPU_Regs.reg_eax.dword & 0xFFFF,
-        CPU_Regs.reg_ebx.dword & 0xFFFF,
-        CPU_Regs.reg_ecx.dword & 0xFFFF,
-        CPU_Regs.reg_edx.dword & 0xFFFF));
+        " EAX:%08X EBX:%08X ECX:%08X EDX:%08X",
+        CPU_Regs.reg_eax.dword,
+        CPU_Regs.reg_ebx.dword,
+        CPU_Regs.reg_ecx.dword,
+        CPU_Regs.reg_edx.dword));
     result.append(String.format(Locale.ROOT,
-        " SI=%04X DI=%04X BP=%04X SP=%04X",
-        CPU_Regs.reg_esi.dword & 0xFFFF,
-        CPU_Regs.reg_edi.dword & 0xFFFF,
-        CPU_Regs.reg_ebp.dword & 0xFFFF,
-        CPU_Regs.reg_esp.dword & 0xFFFF));
+        " ESI:%08X EDI:%08X EBP:%08X ESP:%08X",
+        CPU_Regs.reg_esi.dword,
+        CPU_Regs.reg_edi.dword,
+        CPU_Regs.reg_ebp.dword,
+        CPU_Regs.reg_esp.dword));
     result.append(String.format(Locale.ROOT,
-        " DS=%04X ES=%04X FS=%04X GS=%04X SS=%04X",
+        " DS:%04X ES:%04X FS:%04X GS:%04X SS:%04X",
         CPU_Regs.reg_dsVal.dword & 0xFFFF,
         CPU_Regs.reg_esVal.dword & 0xFFFF,
         CPU_Regs.reg_fsVal.dword & 0xFFFF,
         CPU_Regs.reg_gsVal.dword & 0xFFFF,
         CPU_Regs.reg_ssVal.dword & 0xFFFF));
     result.append(String.format(Locale.ROOT,
-        " CF=%d ZF=%d SF=%d OF=%d AF=%d PF=%d IF=%d",
+        " CF:%d ZF:%d SF:%d OF:%d AF:%d PF:%d IF:%d",
         (CPU_Regs.flags & CPU_Regs.CF) != 0 ? 1 : 0,
         (CPU_Regs.flags & CPU_Regs.ZF) != 0 ? 1 : 0,
         (CPU_Regs.flags & CPU_Regs.SF) != 0 ? 1 : 0,

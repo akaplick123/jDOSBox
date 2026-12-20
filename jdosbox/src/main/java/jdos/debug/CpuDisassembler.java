@@ -190,7 +190,7 @@ public final class CpuDisassembler {
     if (prefix != null) {
       result = prefix + " " + result;
     }
-    return result;
+    return normalizeInstructionSpacing(result);
   }
 
   private static String formatJumpOpcode(int opcode, int[] bytes, int operandIndex,
@@ -290,8 +290,23 @@ public final class CpuDisassembler {
     } else {
       relativeText = String.format(Locale.ROOT, "$-%02X", -relative);
     }
-    return String.format(Locale.ROOT, "%-4s  %08X (%s)            (%s)",
-        mnemonic, target, relativeText, status);
+    int spaces = Math.max(1, 5 - mnemonic.length());
+    return String.format(Locale.ROOT, "%s%s%08X (%s)            (%s)",
+        mnemonic, " ".repeat(spaces), target, relativeText, status);
+  }
+
+  private static String normalizeInstructionSpacing(String instruction) {
+    int operandSeparator = instruction.indexOf(' ');
+    if (operandSeparator < 0) {
+      return instruction;
+    }
+    String mnemonic = instruction.substring(0, operandSeparator);
+    String operand = instruction.substring(operandSeparator).trim();
+    if (operand.isEmpty()) {
+      return instruction;
+    }
+    int spaces = Math.max(1, 5 - mnemonic.length());
+    return mnemonic + " ".repeat(spaces) + operand;
   }
 
   private static boolean isPrefix(int opcode) {

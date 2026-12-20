@@ -4,6 +4,7 @@ import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Font;
 import java.awt.GraphicsEnvironment;
+import java.awt.GridLayout;
 import java.awt.event.InputEvent;
 import java.awt.event.KeyEvent;
 import java.awt.event.WindowAdapter;
@@ -17,15 +18,20 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Locale;
 import javax.swing.JButton;
+import javax.swing.JComboBox;
 import javax.swing.JComponent;
 import javax.swing.JDesktopPane;
+import javax.swing.JDialog;
 import javax.swing.JFrame;
 import javax.swing.JInternalFrame;
+import javax.swing.JList;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTextArea;
+import javax.swing.JTextField;
 import javax.swing.JToolBar;
+import javax.swing.DefaultListModel;
 import javax.swing.KeyStroke;
 import javax.swing.SwingUtilities;
 import jdos.Dosbox;
@@ -462,9 +468,8 @@ public class Debug_gui {
           Debug.DEBUG_Step();
           updateDebuggerControls();
         });
-        JButton breakpointButton = new JButton("Toggle breakpoint");
-        breakpointButton.addActionListener(
-            event -> Debug.DEBUG_ToggleBreakpointAt(displayedCodeAddress));
+        JButton breakpointButton = new JButton("Breakpoints...");
+        breakpointButton.addActionListener(event -> showBreakpointsDialog());
         controls.add(pauseButton);
         controls.add(runButton);
         controls.add(stepButton);
@@ -614,6 +619,133 @@ public class Debug_gui {
     area.setCaretColor(debugForeground);
     area.setLineWrap(false);
     return area;
+  }
+
+  private static void showBreakpointsDialog() {
+    JDialog dialog = new JDialog(frame, "Breakpoints", true);
+    DefaultListModel<Debug.BreakpointDetails> breakpointModel = new DefaultListModel<>();
+    for (Debug.BreakpointDetails breakpoint : Debug.DEBUG_GetBreakpoints()) {
+      breakpointModel.addElement(breakpoint);
+    }
+
+    JList<Debug.BreakpointDetails> breakpointList = new JList<>(breakpointModel);
+    breakpointList.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
+    breakpointList.setCellRenderer((list, breakpoint, index, selected, focused) -> {
+      javax.swing.JLabel label = new javax.swing.JLabel(
+          String.format(Locale.ROOT, "[%s] %s %s",
+              breakpoint.getType(), breakpoint.isEnabled() ? "Enabled" : "Disabled",
+              breakpoint.getAddressLabel()));
+      label.setOpaque(true);
+      label.setBackground(selected ? list.getSelectionBackground() : list.getBackground());
+      label.setForeground(selected ? list.getSelectionForeground() : list.getForeground());
+      return label;
+    });
+
+    JTextField addressField = new JTextField(String.format(Locale.ROOT, "%04X:%08X",
+        CPU_Regs.reg_csVal.dword & 0xFFFF, CPU_Regs.reg_eip));
+    JComboBox<Debug.BreakpointType> typeField =
+        new JComboBox<>(Debug.BreakpointType.values());
+
+    JButton addButton = new JButton("Add");
+    addButton.addActionListener(event -> {
+      String input = addressField.getText().trim();
+      String[] parts = input.split(":", -1);
+      if (parts.length != 2
+          || !parts[0].matches("(?i)[0-9a-f]{1,4}")
+          || !parts[1].matches("(?i)[0-9a-f]{1,8}")) {
+        JOptionPane.showMessageDialog(dialog,
+            "Enter an address as segment:offset using hexadecimal digits.",
+            "Invalid breakpoint address", JOptionPane.ERROR_MESSAGE);
+        return;
+      }
+      int segment = Integer.parseInt(parts[0], 16);
+      int offset = Integer.parseInt(parts[1], 16);
+      int linearAddress = resolveMemoryAddress(segment, offset);
+      Debug.BreakpointType type =
+          (Debug.BreakpointType) typeField.getSelectedItem();
+      if (type == Debug.BreakpointType.MEMORY) {
+        Debug.DEBUG_AddMemoryBreakpoint(segment, offset, linearAddress);
+      } else {
+        Debug.DEBUG_AddInstructionBreakpoint(segment, offset, linearAddress);
+      }
+      breakpointModel.clear();
+      for (Debug.BreakpointDetails breakpoint : Debug.DEBUG_GetBreakpoints()) {
+        breakpointModel.addElement(breakpoint);
+      }
+    });
+
+    JButton currentButton = new JButton("Add current");
+    currentButton.addActionListener(event -> {
+      Debug.DEBUG_AddInstructionBreakpoint(
+          CPU_Regs.reg_csVal.dword & 0xFFFF,
+          CPU_Regs.reg_eip,
+          displayedCodeAddress);
+      breakpointModel.clear();
+      for (Debug.BreakpointDetails breakpoint : Debug.DEBUG_GetBreakpoints()) {
+        breakpointModel.addElement(breakpoint);
+      }
+    });
+
+    JButton removeButton = new JButton("Remove");
+    removeButton.addActionListener(event -> {
+      Debug.BreakpointDetails breakpoint = breakpointList.getSelectedValue();
+      if (breakpoint != null) {
+        Debug.DEBUG_RemoveBreakpoint(
+            breakpoint.getType(), breakpoint.getLinearAddress());
+        breakpointModel.clear();
+        for (Debug.BreakpointDetails remaining : Debug.DEBUG_GetBreakpoints()) {
+          breakpointModel.addElement(remaining);
+        }
+      }
+    });
+
+    JButton toggleEnabledButton = new JButton("Enable/Disable");
+    toggleEnabledButton.addActionListener(event -> {
+      Debug.BreakpointDetails breakpoint = breakpointList.getSelectedValue();
+      if (breakpoint != null) {
+        Debug.DEBUG_SetBreakpointEnabled(
+            breakpoint.getType(), breakpoint.getLinearAddress(), !breakpoint.isEnabled());
+        breakpointModel.clear();
+        for (Debug.BreakpointDetails remaining : Debug.DEBUG_GetBreakpoints()) {
+          breakpointModel.addElement(remaining);
+        }
+      }
+    });
+
+    JButton clearButton = new JButton("Clear all");
+    clearButton.addActionListener(event -> {
+      Debug.DEBUG_ClearBreakpoints();
+      breakpointModel.clear();
+    });
+
+    JButton closeButton = new JButton("Close");
+    closeButton.addActionListener(event -> dialog.dispose());
+
+    JPanel addressPanel = new JPanel(new BorderLayout(5, 5));
+    addressPanel.add(addressField, BorderLayout.CENTER);
+    JPanel addressButtons = new JPanel(new GridLayout(1, 3, 5, 5));
+    addressButtons.add(typeField);
+    addressButtons.add(addButton);
+    addressButtons.add(currentButton);
+    addressPanel.add(addressButtons, BorderLayout.EAST);
+
+    JPanel listButtons = new JPanel(new GridLayout(1, 4, 5, 5));
+    listButtons.add(removeButton);
+    listButtons.add(toggleEnabledButton);
+    listButtons.add(clearButton);
+    listButtons.add(closeButton);
+
+    JPanel content = new JPanel(new BorderLayout(5, 5));
+    content.setBorder(javax.swing.BorderFactory.createEmptyBorder(10, 10, 10, 10));
+    content.add(addressPanel, BorderLayout.NORTH);
+    content.add(new JScrollPane(breakpointList), BorderLayout.CENTER);
+    content.add(listButtons, BorderLayout.SOUTH);
+
+    dialog.setContentPane(content);
+    dialog.setSize(760, 360);
+    dialog.setMinimumSize(new java.awt.Dimension(760, 360));
+    dialog.setLocationRelativeTo(frame);
+    dialog.setVisible(true);
   }
 
   private static void promptMemoryAddress() {

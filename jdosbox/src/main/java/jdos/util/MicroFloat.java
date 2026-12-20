@@ -22,18 +22,18 @@ package jdos.util;
  */
 
 /**
- * A software implementation of IEEE-754 single precision math which does not
- * rely on the <code>float</code> data type.
- * This class overloads the <code>int</code> data type by storing
+ * A software implementation of IEEE-754 single precision math which does not rely on the
+ * <code>float</code> data type. This class overloads the <code>int</code> data type by storing
  * <code>float</code> data in it.
  * See the
  * <a href="package-summary.html#package_description">package description</a>
  * for more information.
  * <p>
+ *
  * @author David Clausen
+ * @version $Revision: 1.2 $
  * @see <a href="http://java.sun.com/j2se/1.4.2/docs/api/java/lang/Float.html">Float</a>
  * @see MicroDouble
- * @version $Revision: 1.2 $
  */
 public final class MicroFloat {
 
@@ -43,83 +43,102 @@ public final class MicroFloat {
 
   /**
    * A constant representing the same value as
-   * <a href="http://java.sun.com/j2se/1.4.2/docs/api/java/lang/Float.html#POSITIVE_INFINITY">Float.POSITIVE_INFINITY</a>
+   * <a
+   * href="http://java.sun.com/j2se/1.4.2/docs/api/java/lang/Float.html#POSITIVE_INFINITY">Float.POSITIVE_INFINITY</a>
    */
-  public  static final int POSITIVE_INFINITY = 0x7f800000;
+  public static final int POSITIVE_INFINITY = 0x7f800000;
 
   /**
    * A constant holding the same value as
-   * <a href="http://java.sun.com/j2se/1.4.2/docs/api/java/lang/Float.html#NEGATIVE_INFINITY">Float.NEGATIVE_INFINITY</a>
+   * <a
+   * href="http://java.sun.com/j2se/1.4.2/docs/api/java/lang/Float.html#NEGATIVE_INFINITY">Float.NEGATIVE_INFINITY</a>
    */
-  public  static final int NEGATIVE_INFINITY = 0xff800000;
+  public static final int NEGATIVE_INFINITY = 0xff800000;
 
   /**
    * A constant holding the same value as
    * <a href="http://java.sun.com/j2se/1.4.2/docs/api/java/lang/Float.html#NaN">Float.NaN</a>
    */
-  public  static final int NaN               = 0x7fc00000;
+  public static final int NaN = 0x7fc00000;
 
   /**
    * A constant holding the same value as
-   * <a href="http://java.sun.com/j2se/1.4.2/docs/api/java/lang/Float.html#MAX_VALUE">Float.MAX_VALUE</a>
+   * <a
+   * href="http://java.sun.com/j2se/1.4.2/docs/api/java/lang/Float.html#MAX_VALUE">Float.MAX_VALUE</a>
    */
-  public  static final int MAX_VALUE         = 0x7f7fffff;
+  public static final int MAX_VALUE = 0x7f7fffff;
 
   /**
    * A constant holding the same value as
-   * <a href="http://java.sun.com/j2se/1.4.2/docs/api/java/lang/Float.html#MIN_VALUE">Float.MIN_VALUE</a>
+   * <a
+   * href="http://java.sun.com/j2se/1.4.2/docs/api/java/lang/Float.html#MIN_VALUE">Float.MIN_VALUE</a>
    */
-  public  static final int MIN_VALUE         = 0x00000001;
+  public static final int MIN_VALUE = 0x00000001;
 
   /**
    * A single-precision version of {@link MicroDouble#E}
    */
-  public  static final int E                 = 0x402df854;
+  public static final int E = 0x402df854;
 
   /**
    * A single-precision version of {@link MicroDouble#PI}
    */
-  public  static final int PI                = 0x40490fdb;
+  public static final int PI = 0x40490fdb;
 
   // Other constants needed internally, and exposed as a convenience.
 
-  /** A constant holding the value of 0.0f */
-  public static final int ZERO              = 0x00000000;
+  /**
+   * A constant holding the value of 0.0f
+   */
+  public static final int ZERO = 0x00000000;
 
-  /** A constant holding the value of -0.0f */
-  public static final int NEGATIVE_ZERO     = 0x80000000;
+  /**
+   * A constant holding the value of -0.0f
+   */
+  public static final int NEGATIVE_ZERO = 0x80000000;
 
-  /** A constant holding the value of 1.0f */
-  public static final int ONE               = 0x3f800000;
+  /**
+   * A constant holding the value of 1.0f
+   */
+  public static final int ONE = 0x3f800000;
 
-  /** A constant holding the value of 2.0f */
-  public static final int TWO               = 0x40000000;
+  /**
+   * A constant holding the value of 2.0f
+   */
+  public static final int TWO = 0x40000000;
 
-  /** A constant holding the value of 0.5f */
-  public static final int ONE_HALF          = 0x3f000000;
-
+  /**
+   * A constant holding the value of 0.5f
+   */
+  public static final int ONE_HALF = 0x3f000000;
 
   /////////////////////////////////////////////////////////////////////////////
   // Packing and unpacking the IEEE-754 single precision format
-  /////////////////////////////////////////////////////////////////////////////
+  /// //////////////////////////////////////////////////////////////////////////
 
-  private static final int ABS_MASK          = 0x7fffffff;
-  private static final int SIGN_MASK         = 0x80000000; // 1 bit
-  private static final int EXPONENT_MASK     = 0x7f800000; // 8 bits
-  private static final int FRACTION_MASK     = 0x007fffff; // 23 bits
-  private static final int IMPLIED_ONE       = 0x00800000; // 24th bit
+  private static final int ABS_MASK = 0x7fffffff;
+  private static final int SIGN_MASK = 0x80000000; // 1 bit
+  private static final int EXPONENT_MASK = 0x7f800000; // 8 bits
+  private static final int FRACTION_MASK = 0x007fffff; // 23 bits
+  private static final int IMPLIED_ONE = 0x00800000; // 24th bit
 
-  /** @return true iff d is negative */
+  /**
+   * @return true iff d is negative
+   */
   static boolean unpackSign(int f) {
     return (f < 0);
   }
 
-  /** @return an integer in the range [-150, 105] */
+  /**
+   * @return an integer in the range [-150, 105]
+   */
   static int unpackExponent(int f) {
     return ((f >> 23) & 0xff) - 150;
   }
 
-  /** @return an integer in the range [0, 0x00ffffff] */
+  /**
+   * @return an integer in the range [0, 0x00ffffff]
+   */
   static int unpackMantissa(int f) {
     if ((f & EXPONENT_MASK) == 0) {
       return ((f & FRACTION_MASK) << 1);
@@ -129,8 +148,7 @@ public final class MicroFloat {
   }
 
   /**
-   * @return the float which most closely represents the given base-2 mantissa
-   *         and exponent
+   * @return the float which most closely represents the given base-2 mantissa and exponent
    */
   static int pack(boolean negative, int exponent, int mantissa) {
     // left align mantissa
@@ -141,8 +159,7 @@ public final class MicroFloat {
   }
 
   /**
-   * @return the float which most closely represents the given base-2 mantissa
-   *         and exponent
+   * @return the float which most closely represents the given base-2 mantissa and exponent
    */
   static int pack(boolean negative, int exponent, long mantissa) {
     // shift mantissa so that it is left-aligned when cast to an int
@@ -191,14 +208,14 @@ public final class MicroFloat {
     return mantissa;
   }
 
-
   /////////////////////////////////////////////////////////////////////////////
   // Simple tests
   /////////////////////////////////////////////////////////////////////////////
 
   /**
    * Mimics
-   * <a href="http://java.sun.com/j2se/1.4.2/docs/api/java/lang/Float.html#isNaN(float)">Float.isNaN(float)</a>
+   * <a
+   * href="http://java.sun.com/j2se/1.4.2/docs/api/java/lang/Float.html#isNaN(float)">Float.isNaN(float)</a>
    */
   public static boolean isNaN(int f) {
     return ((f & ABS_MASK) > POSITIVE_INFINITY);
@@ -206,24 +223,24 @@ public final class MicroFloat {
 
   /**
    * Mimics
-   * <a href="http://java.sun.com/j2se/1.4.2/docs/api/java/lang/Float.html#isInfinite(float)">Float.isInfinite(float)</a>
+   * <a
+   * href="http://java.sun.com/j2se/1.4.2/docs/api/java/lang/Float.html#isInfinite(float)">Float.isInfinite(float)</a>
    */
   public static boolean isInfinite(int f) {
     return ((f & ABS_MASK) == POSITIVE_INFINITY);
   }
 
   /**
-   * Returns <code>true</code> if the specified number has zero
-   * magnitude, <code>false</code> otherwise.
+   * Returns <code>true</code> if the specified number has zero magnitude, <code>false</code>
+   * otherwise.
    *
-   * @param   f   the <code>float</code> value to be tested.
-   * @return  <code>true</code> if the value of the argument is positive
-   *          zero or negative zero; <code>false</code> otherwise.
+   * @param f the <code>float</code> value to be tested.
+   * @return <code>true</code> if the value of the argument is positive
+   * zero or negative zero; <code>false</code> otherwise.
    */
   public static boolean isZero(int f) {
     return ((f & ABS_MASK) == 0);
   }
-
 
   /////////////////////////////////////////////////////////////////////////////
   // Sign changes
@@ -231,7 +248,8 @@ public final class MicroFloat {
 
   /**
    * Mimics
-   * <a href="http://java.sun.com/j2se/1.4.2/docs/api/java/lang/Math.html#abs(float)">Math.abs(float)</a>
+   * <a
+   * href="http://java.sun.com/j2se/1.4.2/docs/api/java/lang/Math.html#abs(float)">Math.abs(float)</a>
    */
   public static int abs(int f) {
     //if (isNaN(f)) {
@@ -241,8 +259,7 @@ public final class MicroFloat {
   }
 
   /**
-   * Returns the negation of a <code>float</code> value.
-   * Special cases:
+   * Returns the negation of a <code>float</code> value. Special cases:
    * <ul>
    * <li>If the argument is negative zero, the result is positive zero.
    * <li>If the argument is positive zero, the result is negative zero.
@@ -252,9 +269,8 @@ public final class MicroFloat {
    * <p>
    * This method takes the place of the unary <code>-</code> operator.
    *
-   * @param   f   the <code>float</code> value whose negated value is to be
-   *              determined
-   * @return  the negation of the argument.
+   * @param f the <code>float</code> value whose negated value is to be determined
+   * @return the negation of the argument.
    */
   public static int negate(int f) {
     if (isNaN(f)) {
@@ -263,15 +279,15 @@ public final class MicroFloat {
     return (f ^ SIGN_MASK);
   }
 
-
   /////////////////////////////////////////////////////////////////////////////
   // Comparison
   /////////////////////////////////////////////////////////////////////////////
 
   /**
-   * Returns <code>true</code> if the specified numbers are considered equal
-   * according to
-   * <a href="http://java.sun.com/docs/books/jls/second_edition/html/expressions.doc.html#5198">section 15.21.1
+   * Returns <code>true</code> if the specified numbers are considered equal according to
+   * <a
+   * href="http://java.sun.com/docs/books/jls/second_edition/html/expressions.doc.html#5198">section
+   * 15.21.1
    * of the JLS</a>.  Special cases:
    * <ul>
    * <li>If either operand is NaN, then the result is false
@@ -280,19 +296,19 @@ public final class MicroFloat {
    * <p>
    * This method takes the place of the <code>==</code> operator.
    *
-   * @param   f1   the first <code>float</code> value to be compared.
-   * @param   f2   the second <code>float</code> value to be compared.
-   * @return  <code>true</code> if the two values are considered equal;
-   *          <code>false</code> otherwise.
+   * @param f1 the first <code>float</code> value to be compared.
+   * @param f2 the second <code>float</code> value to be compared.
+   * @return <code>true</code> if the two values are considered equal;
+   * <code>false</code> otherwise.
    */
   public static boolean eq(int f1, int f2) {
-    return (((f1 == f2) && (! isNaN(f1))) || (isZero(f1) && isZero(f2)));
+    return (((f1 == f2) && (!isNaN(f1))) || (isZero(f1) && isZero(f2)));
   }
 
   /**
-   * Returns <code>true</code> if the specified numbers are considered unequal
-   * according to
-   * <a href="http://java.sun.com/docs/books/jls/second_edition/html/expressions.doc.html#5198">section
+   * Returns <code>true</code> if the specified numbers are considered unequal according to
+   * <a
+   * href="http://java.sun.com/docs/books/jls/second_edition/html/expressions.doc.html#5198">section
    * 15.21.1 of the JLS</a>.  Special cases:
    * <ul>
    * <li>If either operand is NaN, then the result is true
@@ -303,19 +319,20 @@ public final class MicroFloat {
    * <p>
    * This method takes the place of the <code>!=</code> operator.
    *
-   * @param   f1   the first <code>float</code> value to be compared.
-   * @param   f2   the second <code>float</code> value to be compared.
-   * @return  <code>true</code> if the two values are considered equal;
-   *          <code>false</code> otherwise.
+   * @param f1 the first <code>float</code> value to be compared.
+   * @param f2 the second <code>float</code> value to be compared.
+   * @return <code>true</code> if the two values are considered equal;
+   * <code>false</code> otherwise.
    */
   public static boolean ne(int f1, int f2) {
-    return (! eq(f1, f2));
+    return (!eq(f1, f2));
   }
 
   /**
-   * Returns <code>true</code> if the first argument is considered less than
-   * the second argument according to
-   * <a href="http://java.sun.com/docs/books/jls/second_edition/html/expressions.doc.html#153654">section
+   * Returns <code>true</code> if the first argument is considered less than the second argument
+   * according to
+   * <a
+   * href="http://java.sun.com/docs/books/jls/second_edition/html/expressions.doc.html#153654">section
    * 15.20.1 of the JLS</a>.  Special cases:
    * <ul>
    * <li>If either operand is NaN, then the result is false
@@ -326,10 +343,10 @@ public final class MicroFloat {
    * <p>
    * This method takes the place of the <code>&lt;</code> operator.
    *
-   * @param   f1   the first <code>float</code> value to be compared.
-   * @param   f2   the second <code>float</code> value to be compared.
-   * @return  <code>true</code> if the first value is less than the second value;
-   *          <code>false</code> otherwise.
+   * @param f1 the first <code>float</code> value to be compared.
+   * @param f2 the second <code>float</code> value to be compared.
+   * @return <code>true</code> if the first value is less than the second value;
+   * <code>false</code> otherwise.
    */
   public static boolean lt(int f1, int f2) {
     if (isNaN(f1) || isNaN(f2)) {
@@ -341,9 +358,10 @@ public final class MicroFloat {
   }
 
   /**
-   * Returns <code>true</code> if the first argument is considered less than
-   * or equal to the second argument according to
-   * <a href="http://java.sun.com/docs/books/jls/second_edition/html/expressions.doc.html#153654">section
+   * Returns <code>true</code> if the first argument is considered less than or equal to the second
+   * argument according to
+   * <a
+   * href="http://java.sun.com/docs/books/jls/second_edition/html/expressions.doc.html#153654">section
    * 15.20.1 of the JLS</a>.  Special cases:
    * <ul>
    * <li>If either operand is NaN, then the result is false
@@ -354,10 +372,10 @@ public final class MicroFloat {
    * <p>
    * This method takes the place of the <code>&lt;=</code> operator.
    *
-   * @param   f1   the first <code>float</code> value to be compared.
-   * @param   f2   the second <code>float</code> value to be compared.
-   * @return  <code>true</code> if the first value is less than or equal to
-   *          the second value; <code>false</code> otherwise.
+   * @param f1 the first <code>float</code> value to be compared.
+   * @param f2 the second <code>float</code> value to be compared.
+   * @return <code>true</code> if the first value is less than or equal to
+   * the second value; <code>false</code> otherwise.
    */
   public static boolean le(int f1, int f2) {
     if (isNaN(f1) || isNaN(f2)) {
@@ -369,9 +387,10 @@ public final class MicroFloat {
   }
 
   /**
-   * Returns <code>true</code> if the first argument is considered greater than
-   * the second argument according to
-   * <a href="http://java.sun.com/docs/books/jls/second_edition/html/expressions.doc.html#153654">section
+   * Returns <code>true</code> if the first argument is considered greater than the second argument
+   * according to
+   * <a
+   * href="http://java.sun.com/docs/books/jls/second_edition/html/expressions.doc.html#153654">section
    * 15.20.1 of the JLS</a>.  Special cases:
    * <ul>
    * <li>If either operand is NaN, then the result is false
@@ -382,10 +401,10 @@ public final class MicroFloat {
    * <p>
    * This method takes the place of the <code>&gt;</code> operator.
    *
-   * @param   f1   the first <code>float</code> value to be compared.
-   * @param   f2   the second <code>float</code> value to be compared.
-   * @return  <code>true</code> if the first value is greater than the second value;
-   *          <code>false</code> otherwise.
+   * @param f1 the first <code>float</code> value to be compared.
+   * @param f2 the second <code>float</code> value to be compared.
+   * @return <code>true</code> if the first value is greater than the second value;
+   * <code>false</code> otherwise.
    */
   public static boolean gt(int f1, int f2) {
     if (isNaN(f1) || isNaN(f2)) {
@@ -397,9 +416,10 @@ public final class MicroFloat {
   }
 
   /**
-   * Returns <code>true</code> if the first argument is considered greater than
-   * or equal to the second argument according to
-   * <a href="http://java.sun.com/docs/books/jls/second_edition/html/expressions.doc.html#153654">section
+   * Returns <code>true</code> if the first argument is considered greater than or equal to the
+   * second argument according to
+   * <a
+   * href="http://java.sun.com/docs/books/jls/second_edition/html/expressions.doc.html#153654">section
    * 15.20.1 of the JLS</a>.  Special cases:
    * <ul>
    * <li>If either operand is NaN, then the result is false
@@ -410,10 +430,10 @@ public final class MicroFloat {
    * <p>
    * This method takes the place of the <code>&gt;=</code> operator.
    *
-   * @param   f1   the first <code>float</code> value to be compared.
-   * @param   f2   the second <code>float</code> value to be compared.
-   * @return  <code>true</code> if the first value is greater than or equal to
-   *          the second value; <code>false</code> otherwise.
+   * @param f1 the first <code>float</code> value to be compared.
+   * @param f2 the second <code>float</code> value to be compared.
+   * @return <code>true</code> if the first value is greater than or equal to
+   * the second value; <code>false</code> otherwise.
    */
   public static boolean ge(int f1, int f2) {
     if (isNaN(f1) || isNaN(f2)) {
@@ -427,18 +447,19 @@ public final class MicroFloat {
 
   /**
    * Mimics
-   * <a href="http://java.sun.com/j2se/1.4.2/docs/api/java/lang/Float.html#compare(float, float)">Float.compare(float, float)</a>.
+   * <a href="http://java.sun.com/j2se/1.4.2/docs/api/java/lang/Float.html#compare(float,
+   * float)">Float.compare(float, float)</a>.
    * <p>
-   * Note that when using this method (as well as <code>Float.compare</code>),
-   * the following rules apply:
+   * Note that when using this method (as well as <code>Float.compare</code>), the following rules
+   * apply:
    * <ul><li>
-   *		<code>NaN</code> is considered
-   *		to be equal to itself and greater than all other
-   *		<code>float</code> values (including
-   *		<code>POSITIVE_INFINITY</code>).
+   * 		<code>NaN</code> is considered
+   * 		to be equal to itself and greater than all other
+   * 		<code>float</code> values (including
+   * 		<code>POSITIVE_INFINITY</code>).
    * <li>
-   *		<code>0.0</code> is considered to be greater
-   *		than <code>-0.0</code>.
+   * 		<code>0.0</code> is considered to be greater
+   * 		than <code>-0.0</code>.
    * </ul>
    */
   public static int compare(int f1, int f2) {
@@ -455,7 +476,8 @@ public final class MicroFloat {
 
   /**
    * Mimics
-   * <a href="http://java.sun.com/j2se/1.4.2/docs/api/java/lang/Math.html#max(float, float)">Math.max(float, float)</a>.
+   * <a href="http://java.sun.com/j2se/1.4.2/docs/api/java/lang/Math.html#max(float,
+   * float)">Math.max(float, float)</a>.
    */
   public static int max(int f1, int f2) {
     if (isNaN(f1) || isNaN(f2)) {
@@ -466,7 +488,8 @@ public final class MicroFloat {
 
   /**
    * Mimics
-   * <a href="http://java.sun.com/j2se/1.4.2/docs/api/java/lang/Math.html#min(float, float)">Math.min(float, float)</a>.
+   * <a href="http://java.sun.com/j2se/1.4.2/docs/api/java/lang/Math.html#min(float,
+   * float)">Math.min(float, float)</a>.
    */
   public static int min(int f1, int f2) {
     if (isNaN(f1) || isNaN(f2)) {
@@ -489,18 +512,17 @@ public final class MicroFloat {
     }
   }
 
-
   /////////////////////////////////////////////////////////////////////////////
   // Type conversion
   /////////////////////////////////////////////////////////////////////////////
 
   /**
-   * Convert the given <code>int</code> to a <code>float</code> as would happen
-   * in a casting operation specified by
-   * <a href="http://java.sun.com/docs/books/jls/second_edition/html/conversions.doc.html#25214">section
-   * 5.1.2 of the JLS</a>.  This is a widening primitive conversion which
-   * will not result in a loss of magnitude, but might result in a loss of
-   * precision.
+   * Convert the given <code>int</code> to a <code>float</code> as would happen in a casting
+   * operation specified by
+   * <a
+   * href="http://java.sun.com/docs/books/jls/second_edition/html/conversions.doc.html#25214">section
+   * 5.1.2 of the JLS</a>.  This is a widening primitive conversion which will not result in a loss
+   * of magnitude, but might result in a loss of precision.
    *
    * @param x the <code>int</code> to be converted
    * @return the <code>float</code> representation of the argument
@@ -513,12 +535,12 @@ public final class MicroFloat {
   }
 
   /**
-   * Convert the given <code>long</code> to a <code>float</code> as would happen
-   * in a casting operation specified by
-   * <a href="http://java.sun.com/docs/books/jls/second_edition/html/conversions.doc.html#25214">section
-   * 5.1.2 of the JLS</a>.  This is a widening primitive conversion which
-   * will not result in a loss of magnitude, but might result in a loss of
-   * precision.
+   * Convert the given <code>long</code> to a <code>float</code> as would happen in a casting
+   * operation specified by
+   * <a
+   * href="http://java.sun.com/docs/books/jls/second_edition/html/conversions.doc.html#25214">section
+   * 5.1.2 of the JLS</a>.  This is a widening primitive conversion which will not result in a loss
+   * of magnitude, but might result in a loss of precision.
    *
    * @param x the <code>long</code> to be converted
    * @return the <code>float</code> representation of the argument
@@ -531,11 +553,12 @@ public final class MicroFloat {
   }
 
   /**
-   * Convert the given <code>double</code> to a <code>float</code> as would happen
-   * in a casting operation specified by
-   * <a href="http://java.sun.com/docs/books/jls/second_edition/html/conversions.doc.html#25363">section
-   * 5.1.3 of the JLS</a>.  This is a narrowing primitive conversion which
-   * may result in a loss of magnitude and/or precision.
+   * Convert the given <code>double</code> to a <code>float</code> as would happen in a casting
+   * operation specified by
+   * <a
+   * href="http://java.sun.com/docs/books/jls/second_edition/html/conversions.doc.html#25363">section
+   * 5.1.3 of the JLS</a>.  This is a narrowing primitive conversion which may result in a loss of
+   * magnitude and/or precision.
    *
    * @param d the <code>double</code> to be converted
    * @return the <code>float</code> representation of the argument
@@ -556,14 +579,15 @@ public final class MicroFloat {
   }
 
   /**
-   * Convert the given <code>float</code> to a <code>byte</code> as would happen
-   * in a casting operation specified by
-   * <a href="http://java.sun.com/docs/books/jls/second_edition/html/conversions.doc.html#25363">section
-   * 5.1.3 of the JLS</a>.  This is a narrowing primitive conversion which
-   * may result in a loss of magnitude and/or precision.
+   * Convert the given <code>float</code> to a <code>byte</code> as would happen in a casting
+   * operation specified by
+   * <a
+   * href="http://java.sun.com/docs/books/jls/second_edition/html/conversions.doc.html#25363">section
+   * 5.1.3 of the JLS</a>.  This is a narrowing primitive conversion which may result in a loss of
+   * magnitude and/or precision.
    * <p>
-   * Note that this is a non-intuitive conversion.  If the argument is outside
-   * of the range of the byte type, the result is basically meaningless.
+   * Note that this is a non-intuitive conversion.  If the argument is outside of the range of the
+   * byte type, the result is basically meaningless.
    *
    * @param f the <code>float</code> to be converted
    * @return the <code>byte</code> representation of the argument
@@ -574,14 +598,15 @@ public final class MicroFloat {
   }
 
   /**
-   * Convert the given <code>float</code> to a <code>short</code> as would happen
-   * in a casting operation specified by
-   * <a href="http://java.sun.com/docs/books/jls/second_edition/html/conversions.doc.html#25363">section
-   * 5.1.3 of the JLS</a>.  This is a narrowing primitive conversion which
-   * may result in a loss of magnitude and/or precision.
+   * Convert the given <code>float</code> to a <code>short</code> as would happen in a casting
+   * operation specified by
+   * <a
+   * href="http://java.sun.com/docs/books/jls/second_edition/html/conversions.doc.html#25363">section
+   * 5.1.3 of the JLS</a>.  This is a narrowing primitive conversion which may result in a loss of
+   * magnitude and/or precision.
    * <p>
-   * Note that this is a non-intuitive conversion.  If the argument is outside
-   * of the range of the short type, the result is basically meaningless.
+   * Note that this is a non-intuitive conversion.  If the argument is outside of the range of the
+   * short type, the result is basically meaningless.
    *
    * @param f the <code>float</code> to be converted
    * @return the <code>short</code> representation of the argument
@@ -592,11 +617,12 @@ public final class MicroFloat {
   }
 
   /**
-   * Convert the given <code>float</code> to an <code>int</code> as would happen
-   * in a casting operation specified by
-   * <a href="http://java.sun.com/docs/books/jls/second_edition/html/conversions.doc.html#25363">section
-   * 5.1.3 of the JLS</a>.  This is a narrowing primitive conversion which
-   * may result in a loss of magnitude and/or precision.
+   * Convert the given <code>float</code> to an <code>int</code> as would happen in a casting
+   * operation specified by
+   * <a
+   * href="http://java.sun.com/docs/books/jls/second_edition/html/conversions.doc.html#25363">section
+   * 5.1.3 of the JLS</a>.  This is a narrowing primitive conversion which may result in a loss of
+   * magnitude and/or precision.
    *
    * @param f the <code>float</code> to be converted
    * @return the <code>int</code> representation of the argument
@@ -612,11 +638,12 @@ public final class MicroFloat {
   }
 
   /**
-   * Convert the given <code>float</code> to a <code>long</code> as would happen
-   * in a casting operation specified by
-   * <a href="http://java.sun.com/docs/books/jls/second_edition/html/conversions.doc.html#25363">section
-   * 5.1.3 of the JLS</a>.  This is a narrowing primitive conversion which
-   * may result in a loss of magnitude and/or precision.
+   * Convert the given <code>float</code> to a <code>long</code> as would happen in a casting
+   * operation specified by
+   * <a
+   * href="http://java.sun.com/docs/books/jls/second_edition/html/conversions.doc.html#25363">section
+   * 5.1.3 of the JLS</a>.  This is a narrowing primitive conversion which may result in a loss of
+   * magnitude and/or precision.
    *
    * @param f the <code>float</code> to be converted
    * @return the <code>long</code> representation of the argument
@@ -629,7 +656,7 @@ public final class MicroFloat {
     int x = unpackExponent(f);
     long m = unpackMantissa(f);
     if (x > 0) {
-      if ((x >= 63) || ((m >> (63 - x)) != 0))  {
+      if ((x >= 63) || ((m >> (63 - x)) != 0)) {
         return (n ? Long.MIN_VALUE : Long.MAX_VALUE);
       }
       m <<= x;
@@ -642,11 +669,12 @@ public final class MicroFloat {
   }
 
   /**
-   * Convert the given <code>float</code> to a <code>double</code> as would happen
-   * in a casting operation specified by
-   * <a href="http://java.sun.com/docs/books/jls/second_edition/html/conversions.doc.html#25214">section
-   * 5.1.2 of the JLS</a>.  This is a widening primitive conversion which
-   * will result in neither a loss of magnitude nor precision.
+   * Convert the given <code>float</code> to a <code>double</code> as would happen in a casting
+   * operation specified by
+   * <a
+   * href="http://java.sun.com/docs/books/jls/second_edition/html/conversions.doc.html#25214">section
+   * 5.1.2 of the JLS</a>.  This is a widening primitive conversion which will result in neither a
+   * loss of magnitude nor precision.
    *
    * @param f the <code>float</code> to be converted
    * @return the <code>double</code> representation of the argument
@@ -655,21 +683,21 @@ public final class MicroFloat {
     return MicroDouble.floatToDouble(f);
   }
 
-
   /////////////////////////////////////////////////////////////////////////////
   // Basic arithmetic
   /////////////////////////////////////////////////////////////////////////////
 
   /**
    * Returns the sum of the two <code>float</code> arguments according to
-   * <a href="http://java.sun.com/docs/books/jls/second_edition/html/expressions.doc.html#13510">section
+   * <a
+   * href="http://java.sun.com/docs/books/jls/second_edition/html/expressions.doc.html#13510">section
    * 15.18.2 of the JLS</a>.
    * <p>
    * This method takes the place of the binary <code>+</code> operator.
    *
-   * @param   f1   the first <code>float</code> value to be summed.
-   * @param   f2   the second <code>float</code> value to be summed.
-   * @return  the sum of the two arguments
+   * @param f1 the first <code>float</code> value to be summed.
+   * @param f2 the second <code>float</code> value to be summed.
+   * @return the sum of the two arguments
    */
   public static int add(int f1, int f2) {
     if (isNaN(f1) || isNaN(f2)) {
@@ -756,14 +784,15 @@ public final class MicroFloat {
 
   /**
    * Returns the difference of the two <code>float</code> arguments according to
-   * <a href="http://java.sun.com/docs/books/jls/second_edition/html/expressions.doc.html#13510">section
+   * <a
+   * href="http://java.sun.com/docs/books/jls/second_edition/html/expressions.doc.html#13510">section
    * 15.18.2 of the JLS</a>.
    * <p>
    * This method takes the place of the binary <code>-</code> operator.
    *
-   * @param   f1   the first <code>float</code> value
-   * @param   f2   the second <code>float</code> value
-   * @return  the difference of the two arguments
+   * @param f1 the first <code>float</code> value
+   * @param f2 the second <code>float</code> value
+   * @return the difference of the two arguments
    */
   public static int sub(int f1, int f2) {
     return add(f1, negate(f2));
@@ -771,14 +800,15 @@ public final class MicroFloat {
 
   /**
    * Returns the product of the two <code>float</code> arguments according to
-   * <a href="http://java.sun.com/docs/books/jls/second_edition/html/expressions.doc.html#5036">section
+   * <a
+   * href="http://java.sun.com/docs/books/jls/second_edition/html/expressions.doc.html#5036">section
    * 15.17.1 of the JLS</a>.
    * <p>
    * This method takes the place of the <code>*</code> operator.
    *
-   * @param   f1   the first <code>float</code> value
-   * @param   f2   the second <code>float</code> value
-   * @return  the product of the two arguments
+   * @param f1 the first <code>float</code> value
+   * @param f2 the second <code>float</code> value
+   * @return the product of the two arguments
    */
   public static int mul(int f1, int f2) {
     if (isNaN(f1) || isNaN(f2)) {
@@ -814,14 +844,15 @@ public final class MicroFloat {
 
   /**
    * Returns the quotient of the two <code>float</code> arguments according to
-   * <a href="http://java.sun.com/docs/books/jls/second_edition/html/expressions.doc.html#5047">section
+   * <a
+   * href="http://java.sun.com/docs/books/jls/second_edition/html/expressions.doc.html#5047">section
    * 15.17.2 of the JLS</a>.
    * <p>
    * This method takes the place of the <code>/</code> operator.
    *
-   * @param   f1   the <code>float</code> dividend
-   * @param   f2   the <code>float</code> divisor
-   * @return  the quotient of the two arguments
+   * @param f1 the <code>float</code> dividend
+   * @param f2 the <code>float</code> divisor
+   * @return the quotient of the two arguments
    */
   public static int div(int f1, int f2) {
     if (isNaN(f1) || isNaN(f2)) {
@@ -881,14 +912,15 @@ public final class MicroFloat {
 
   /**
    * Returns the remainder of the two <code>float</code> arguments according to
-   * <a href="http://java.sun.com/docs/books/jls/second_edition/html/expressions.doc.html#24956">section
+   * <a
+   * href="http://java.sun.com/docs/books/jls/second_edition/html/expressions.doc.html#24956">section
    * 15.17.3 of the JLS</a>.
    * <p>
    * This method takes the place of the <code>%</code> operator.
    *
-   * @param   f1   the <code>float</code> dividend
-   * @param   f2   the <code>float</code> divisor
-   * @return  the remainder of the two arguments
+   * @param f1 the <code>float</code> dividend
+   * @param f2 the <code>float</code> divisor
+   * @return the remainder of the two arguments
    */
   public static int mod(int f1, int f2) {
     if (isNaN(f1) || isNaN(f2) || isInfinite(f1) || isZero(f2)) {
@@ -920,24 +952,22 @@ public final class MicroFloat {
     return pack(n, x1, m1);
   }
 
-
   /////////////////////////////////////////////////////////////////////////////
   // Rounding
   /////////////////////////////////////////////////////////////////////////////
 
   /**
-   * Returns the <code>float</code> of greatest magnitude (furthest from zero)
-   * that is equal to a mathematical integer and which has a mignitude not
-   * greater than the argument's magnitude.  Special cases:
+   * Returns the <code>float</code> of greatest magnitude (furthest from zero) that is equal to a
+   * mathematical integer and which has a mignitude not greater than the argument's magnitude.
+   * Special cases:
    * <ul><li>If the argument value is already equal to a mathematical
    * integer, then the result is the same as the argument.
    * <li>If the argument is NaN or an infinity or positive zero or
    * negative zero, then the result is the same as the argument.</ul>
    *
-   * @param   f   a <code>float</code> value.
-   * @return the <code>float</code> of greatest magnitude (furthest from zero)
-   *         whose magnitude is not greater than the argument's and which
-   *         is equal to a mathematical integer.
+   * @param f a <code>float</code> value.
+   * @return the <code>float</code> of greatest magnitude (furthest from zero) whose magnitude is
+   * itude is not greater than the argument's and which is equal to a mathematical integer.
    */
   public static int truncate(int f) {
     return round(f, false, unpackSign(f));
@@ -945,7 +975,8 @@ public final class MicroFloat {
 
   /**
    * Mimics
-   * <a href="http://java.sun.com/j2se/1.4.2/docs/api/java/lang/Math.html#rint(double)">Math.rint(double)</a>,
+   * <a
+   * href="http://java.sun.com/j2se/1.4.2/docs/api/java/lang/Math.html#rint(double)">Math.rint(double)</a>,
    * using single precision.
    */
   public static int rint(int f) {
@@ -954,7 +985,8 @@ public final class MicroFloat {
 
   /**
    * Mimics
-   * <a href="http://java.sun.com/j2se/1.4.2/docs/api/java/lang/Math.html#floor(double)">Math.floor(double)</a>,
+   * <a
+   * href="http://java.sun.com/j2se/1.4.2/docs/api/java/lang/Math.html#floor(double)">Math.floor(double)</a>,
    * using single precision.
    */
   public static int floor(int f) {
@@ -963,7 +995,8 @@ public final class MicroFloat {
 
   /**
    * Mimics
-   * <a href="http://java.sun.com/j2se/1.4.2/docs/api/java/lang/Math.html#ceil(double)">Math.ceil(double)</a>,
+   * <a
+   * href="http://java.sun.com/j2se/1.4.2/docs/api/java/lang/Math.html#ceil(double)">Math.ceil(double)</a>,
    * using single precision.
    */
   public static int ceil(int f) {
@@ -972,7 +1005,8 @@ public final class MicroFloat {
 
   /**
    * Mimics
-   * <a href="http://java.sun.com/j2se/1.4.2/docs/api/java/lang/Math.html#round(double)">Math.round(double)</a>,
+   * <a
+   * href="http://java.sun.com/j2se/1.4.2/docs/api/java/lang/Math.html#round(double)">Math.round(double)</a>,
    * using single precision.
    */
   public static int round(int f) {
@@ -1009,35 +1043,34 @@ public final class MicroFloat {
     return pack(n, 0, m);
   }
 
-
   /////////////////////////////////////////////////////////////////////////////
   // String conversion
-  /////////////////////////////////////////////////////////////////////////////
+  /// //////////////////////////////////////////////////////////////////////////
 
   // decimal -> binary
 
   // base 2 mantissas for 10**-54 through 10**38, at intervals of 100
   private static final int[] pow10m = {
-          0xc428d05b, 0x993fe2c7, 0xef73d257, 0xbb127c54, 0x92267121,
-          0xe45c10c4, 0xb267ed19, 0x8b61313c, 0xd9c7dced, 0xaa242499,
-          0x84ec3c98, 0xcfb11ead, 0xa2425ff7, 0xfd87b5f3, 0xc6120625,
-          0x9abe14cd, 0xf1c90081, 0xbce50865, 0x9392ee8f, 0xe69594bf,
-          0xb424dc35, 0x8cbccc09, 0xdbe6fecf, 0xabcc7712, 0x8637bd06,
-          0xd1b71759, 0xa3d70a3d, 0x80000000, 0xc8000000, 0x9c400000,
-          0xf4240000, 0xbebc2000, 0x9502f900, 0xe8d4a510, 0xb5e620f5,
-          0x8e1bc9bf, 0xde0b6b3a, 0xad78ebc6, 0x87867832, 0xd3c21bcf,
-          0xa56fa5ba, 0x813f3979, 0xc9f2c9cd, 0x9dc5ada8, 0xf684df57,
-          0xc097ce7c, 0x96769951,
+      0xc428d05b, 0x993fe2c7, 0xef73d257, 0xbb127c54, 0x92267121,
+      0xe45c10c4, 0xb267ed19, 0x8b61313c, 0xd9c7dced, 0xaa242499,
+      0x84ec3c98, 0xcfb11ead, 0xa2425ff7, 0xfd87b5f3, 0xc6120625,
+      0x9abe14cd, 0xf1c90081, 0xbce50865, 0x9392ee8f, 0xe69594bf,
+      0xb424dc35, 0x8cbccc09, 0xdbe6fecf, 0xabcc7712, 0x8637bd06,
+      0xd1b71759, 0xa3d70a3d, 0x80000000, 0xc8000000, 0x9c400000,
+      0xf4240000, 0xbebc2000, 0x9502f900, 0xe8d4a510, 0xb5e620f5,
+      0x8e1bc9bf, 0xde0b6b3a, 0xad78ebc6, 0x87867832, 0xd3c21bcf,
+      0xa56fa5ba, 0x813f3979, 0xc9f2c9cd, 0x9dc5ada8, 0xf684df57,
+      0xc097ce7c, 0x96769951,
   };
 
   // base 2 exponents for 10**-54 through 10**38, at intervals of 100
   private static final short[] pow10x = {
-          -211, -204, -198, -191, -184, -178, -171, -164,
-          -158, -151, -144, -138, -131, -125, -118, -111,
-          -105, -98, -91, -85, -78, -71, -65, -58,
-          -51, -45, -38, -31, -25, -18, -12, -5,
-          2, 8, 15, 22, 28, 35, 42, 48,
-          55, 62, 68, 75, 81, 88, 95,
+      -211, -204, -198, -191, -184, -178, -171, -164,
+      -158, -151, -144, -138, -131, -125, -118, -111,
+      -105, -98, -91, -85, -78, -71, -65, -58,
+      -51, -45, -38, -31, -25, -18, -12, -5,
+      2, 8, 15, 22, 28, 35, 42, 48,
+      55, 62, 68, 75, 81, 88, 95,
   };
 
   private static int decToFloat(boolean negative, int base10x, int base10m) {
@@ -1074,15 +1107,15 @@ public final class MicroFloat {
 
   /**
    * Mimics
-   * <a href="http://java.sun.com/j2se/1.4.2/docs/api/java/lang/Float.html#parseFloat(String)">Float.parseFloat(String)</a>.
+   * <a
+   * href="http://java.sun.com/j2se/1.4.2/docs/api/java/lang/Float.html#parseFloat(String)">Float.parseFloat(String)</a>.
    * <p>
    * <b>This implementation is known to be inaccurate, and
    * does not always return the same value as
    * <code>Float.parseFloat</code>.</b>  However the difference should be no
    * greater than 1 ulp.
    *
-   * @exception  NumberFormatException  if the string does not contain a
-   *               parsable number.
+   * @throws NumberFormatException if the string does not contain a parsable number.
    */
   public static int parseFloat(String s) {
     // remove leading & trailing whitespace
@@ -1143,7 +1176,7 @@ public final class MicroFloat {
             exponent--;
           }
         } else {
-          if (! readingFraction) {
+          if (!readingFraction) {
             exponent++;
           }
           sticky |= (c != '0');
@@ -1176,30 +1209,31 @@ public final class MicroFloat {
 
   // base 10 mantissas for 2**-150 through 2**98, at intervals of 2**8
   private static final int[] pow2m = {
-          0xb35dbf82, 0x2deaf18a, 0x758ca7c7,
-          0x1e17b843, 0x4d0985cb, 0xc5371912,
-          0x327cb273, 0x813f3979, 0x21165458,
-          0x54b40b20, 0xd8d726b7, 0x3782dacf,
-          0x8e1bc9bf, 0x246139cb, 0x5d21dba0,
-          0xee6b2800, 0x3d090000, 0x9c400000,
-          0x28000000, 0x66666666, 0x1a36e2eb,
-          0x431bde83, 0xabcc7712, 0x2bfaffc3,
-          0x709709a1, 0x1cd2b298, 0x49c97747,
-          0xbce50865, 0x305b6680, 0x7bcb43d7,
-          0x1fb0f6be, 0x51212ffc,
+      0xb35dbf82, 0x2deaf18a, 0x758ca7c7,
+      0x1e17b843, 0x4d0985cb, 0xc5371912,
+      0x327cb273, 0x813f3979, 0x21165458,
+      0x54b40b20, 0xd8d726b7, 0x3782dacf,
+      0x8e1bc9bf, 0x246139cb, 0x5d21dba0,
+      0xee6b2800, 0x3d090000, 0x9c400000,
+      0x28000000, 0x66666666, 0x1a36e2eb,
+      0x431bde83, 0xabcc7712, 0x2bfaffc3,
+      0x709709a1, 0x1cd2b298, 0x49c97747,
+      0xbce50865, 0x305b6680, 0x7bcb43d7,
+      0x1fb0f6be, 0x51212ffc,
   };
 
   // base 10 exponents for 2 ^ -150 through 2 ^ 98, at intervals of 2 ^ 8
   private static final byte[] pow2x = {
-          -45, -42, -40, -37, -35, -33, -30, -28,
-          -25, -23, -21, -18, -16, -13, -11, -9,
-          -6, -4, -1, 1, 4, 6, 8, 11,
-          13, 16, 18, 20, 23, 25, 28, 30,
+      -45, -42, -40, -37, -35, -33, -30, -28,
+      -25, -23, -21, -18, -16, -13, -11, -9,
+      -6, -4, -1, 1, 4, 6, 8, 11,
+      13, 16, 18, 20, 23, 25, 28, 30,
   };
 
   /**
    * Mimics
-   * <a href="http://java.sun.com/j2se/1.4.2/docs/api/java/lang/Float.html#toString(float)">Float.toString(float)</a>.
+   * <a
+   * href="http://java.sun.com/j2se/1.4.2/docs/api/java/lang/Float.html#toString(float)">Float.toString(float)</a>.
    * <p>
    * <b>This implementation is known to be inaccurate, and
    * does not always return the same value as
@@ -1247,7 +1281,7 @@ public final class MicroFloat {
       int mt = base10m / 10;
       int xt = base10x + 1;
       if (r != 0) {
-        if ((r > 5) || ((r == 5) && (! roundedUp))) {
+        if ((r > 5) || ((r == 5) && (!roundedUp))) {
           roundedUp = true;
           mt++;
         } else {
@@ -1284,7 +1318,7 @@ public final class MicroFloat {
         sb.append('0');
       }
     }
-    for (int i=0; i<dp; i++) {
+    for (int i = 0; i < dp; i++) {
       if (i < s.length()) {
         sb.append(s.charAt(i));
       } else {
@@ -1295,7 +1329,7 @@ public final class MicroFloat {
     if (dp >= s.length()) {
       sb.append('0');
     } else {
-      for (int i=dp; i<s.length(); i++) {
+      for (int i = dp; i < s.length(); i++) {
         if (i < 0) {
           sb.append('0');
         } else {
@@ -1310,13 +1344,11 @@ public final class MicroFloat {
     return sb.toString();
   }
 
-
   /////////////////////////////////////////////////////////////////////////////
   // Instance members
-  /////////////////////////////////////////////////////////////////////////////
+  /// //////////////////////////////////////////////////////////////////////////
 
   private final int value;
-
 
   /////////////////////////////////////////////////////////////////////////////
   // Constructors
@@ -1324,8 +1356,7 @@ public final class MicroFloat {
 
 
   /**
-   * Constructs a newly-allocated <code>MicroFloat</code> object that represents
-   * the argument.
+   * Constructs a newly-allocated <code>MicroFloat</code> object that represents the argument.
    *
    * @param f the <code>float</code> value to be represented by the <code>MicroFloat</code>.
    */
@@ -1338,34 +1369,30 @@ public final class MicroFloat {
   }
 
   /**
-   * Constructs a newly-allocated <code>MicroFloat</code> object that represents
-   * the argument.
+   * Constructs a newly-allocated <code>MicroFloat</code> object that represents the argument.
    *
    * @param s a <code>String</code> to be converted to a <code>MicroFloat</code>.
-   * @throws NumberFormatException if the <code>String</code> does not contain a
-   *         parsable number.
+   * @throws NumberFormatException if the <code>String</code> does not contain a parsable number.
    * @see #parseFloat(String)
    */
   public MicroFloat(String s) {
     this(parseFloat(s));
   }
 
-
   /////////////////////////////////////////////////////////////////////////////
   // Instance methods
   /////////////////////////////////////////////////////////////////////////////
 
   /**
-   * Returns the <code>float</code> value of this <code>MicroFloat</code>
-   * object.
+   * Returns the <code>float</code> value of this <code>MicroFloat</code> object.
    */
   public int floatValue() {
     return value;
   }
 
   /**
-   * Returns a String object representing this MicroFloat's value.
-   * Equivalent to <code>toString(floatValue())</code>.
+   * Returns a String object representing this MicroFloat's value. Equivalent to
+   * <code>toString(floatValue())</code>.
    *
    * @see #toString(int)
    */
@@ -1374,22 +1401,21 @@ public final class MicroFloat {
   }
 
   /**
-   * Returns a hash code for this <code>MicroFloat</code> object.
-   * Equivalent to floatValue().
+   * Returns a hash code for this <code>MicroFloat</code> object. Equivalent to floatValue().
    */
   public int hashCode() {
     return value;
   }
 
   /**
-   * Compares this object against the specified object.
-   * Equivalent to <code>((obj instanceof MicroFloat) && (compare(((MicroFloat) obj).floatValue(), floatValue()) == 0))</code>
+   * Compares this object against the specified object. Equivalent to <code>((obj instanceof
+   * MicroFloat) && (compare(((MicroFloat) obj).floatValue(), floatValue()) == 0))</code>
    *
    * @see #compare(int, int)
    */
   public boolean equals(Object obj) {
     return ((obj instanceof MicroFloat)
-            && (((MicroFloat) obj).value == value));
+        && (((MicroFloat) obj).value == value));
   }
 
 }

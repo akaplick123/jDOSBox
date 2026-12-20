@@ -22,8 +22,8 @@ package jdos.util;
  */
 
 /**
- * Helper class providing bit-shift functions which are used internally by
- * the <code>Float</code> and <code>Double</code> classes.
+ * Helper class providing bit-shift functions which are used internally by the <code>Float</code>
+ * and <code>Double</code> classes.
  */
 final public class BitUtils {
 
@@ -31,24 +31,22 @@ final public class BitUtils {
   }
 
   /**
-   * Returns the number of contiguous 0 bits starting with the most significant
-   * bit of x.
+   * Returns the number of contiguous 0 bits starting with the most significant bit of x.
    */
   static int countLeadingZeros(int x) {
-      return Integer.numberOfLeadingZeros(x);
+    return Integer.numberOfLeadingZeros(x);
   }
 
   /**
-   * Returns the number of contiguous 0 bits starting with the most significant
-   * bit of x.
+   * Returns the number of contiguous 0 bits starting with the most significant bit of x.
    */
   static int countLeadingZeros(long x) {
-      return Long.numberOfLeadingZeros(x);
+    return Long.numberOfLeadingZeros(x);
   }
 
   /**
-   * Right-shift x by count bits, and if any of the shifted-off bits are 1,
-   * set the least significant bit of the return value to 1.
+   * Right-shift x by count bits, and if any of the shifted-off bits are 1, set the least
+   * significant bit of the return value to 1.
    */
   static public int stickyRightShift(int x, int count) {
     if (count >= 32) {
@@ -61,8 +59,8 @@ final public class BitUtils {
   }
 
   /**
-   * Right-shift x by count bits, and if any of the shifted-off bits are 1,
-   * set the least significant bit of the return value to 1.
+   * Right-shift x by count bits, and if any of the shifted-off bits are 1, set the least
+   * significant bit of the return value to 1.
    */
   static public long stickyRightShift(long x, int count) {
     if (count >= 64) {
@@ -74,28 +72,28 @@ final public class BitUtils {
     }
   }
 
-   static public void shift64ExtraRightJamming(long a0, long a1, int count, LongRef z0Ptr, LongRef z1Ptr)
-   {
-        long z0, z1;
-        int negCount = (-count) & 63;
+  static public void shift64ExtraRightJamming(long a0, long a1, int count, LongRef z0Ptr,
+      LongRef z1Ptr) {
+    long z0, z1;
+    int negCount = (-count) & 63;
 
-        if (count == 0) {
-            z1 = a1;
-            z0 = a0;
-        } else if (count < 64) {
-            z1 = (a0<<negCount) | ((a1 != 0)?1:0);
-            z0 = a0>>count;
-        } else {
-            if (count == 64) {
-                z1 = a0 | ((a1 != 0)?1:0);
-            } else {
-                z1 = ((a0 | a1) != 0)?1:0;
-            }
-            z0 = 0;
-        }
-        z1Ptr.value = z1;
-        z0Ptr.value = z0;
+    if (count == 0) {
+      z1 = a1;
+      z0 = a0;
+    } else if (count < 64) {
+      z1 = (a0 << negCount) | ((a1 != 0) ? 1 : 0);
+      z0 = a0 >> count;
+    } else {
+      if (count == 64) {
+        z1 = a0 | ((a1 != 0) ? 1 : 0);
+      } else {
+        z1 = ((a0 | a1) != 0) ? 1 : 0;
+      }
+      z0 = 0;
     }
+    z1Ptr.value = z1;
+    z0Ptr.value = z0;
+  }
 
   /**
    * Right-shift x by count bits, and round the result using half-even rounding.

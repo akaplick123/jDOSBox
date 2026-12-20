@@ -9,114 +9,154 @@ import jdos.util.ShortRef;
 import jdos.util.StringHelper;
 
 public class Serial {
-    //  DUMMY
-    public boolean Getchar(ShortRef data, ShortRef lsr, boolean wait_dsr, /*Bitu*/int timeout) {
+
+  //  DUMMY
+  public boolean Getchar(ShortRef data, ShortRef lsr, boolean wait_dsr, /*Bitu*/int timeout) {
+    return false;
+  }
+
+  public boolean Putchar(short data, boolean wait_dtr, boolean wait_rts, /*Bitu*/int timeout) {
+    return false;
+  }
+
+  /// ////////////////////////
+
+  private static final boolean SERIAL_DEBUG = false;
+  // Serial port interface
+
+  static private class MyFifo {
+
+    MyFifo(/*Bitu*/int maxsize_) {
+      maxsize = size = maxsize_;
+      pos = used = 0;
+      data = new /*Bit8u*/short[size];
+    }
+
+    /*Bitu*/int getFree() {
+      return size - used;
+    }
+
+    boolean isEmpty() {
+      return used == 0;
+    }
+
+    boolean isFull() {
+      return (size - used) == 0;
+    }
+
+    /*Bitu*/int getUsage() {
+      return used;
+    }
+
+    void setSize(/*Bitu*/int newsize) {
+      size = newsize;
+      pos = used = 0;
+    }
+
+    void clear() {
+      pos = used = 0;
+      data[0] = 0;
+    }
+
+    boolean addb(/*Bit8u*/short _val) {
+      /*Bitu*/
+      int where = pos + used;
+      if (where >= size) {
+        where -= size;
+      }
+      if (used >= size) {
+        // overwrite last byte
+        if (where == 0) {
+          where = size - 1;
+        } else {
+          where--;
+        }
+        data[where] = _val;
         return false;
-    }
-    public boolean Putchar(short data, boolean wait_dtr, boolean wait_rts, /*Bitu*/int timeout) {
-        return false;
-    }
-    ///////////////////////////
-
-    private static final boolean SERIAL_DEBUG = false;
-    // Serial port interface
-
-    static private class MyFifo {
-        MyFifo(/*Bitu*/int maxsize_) {
-            maxsize=size=maxsize_;
-            pos=used=0;
-            data=new /*Bit8u*/short[size];
-        }
-        /*Bitu*/int getFree() {
-            return size-used;
-        }
-        boolean isEmpty() {
-            return used==0;
-        }
-        boolean isFull() {
-            return (size-used)==0;
-        }
-
-        /*Bitu*/int getUsage() {
-            return used;
-        }
-        void setSize(/*Bitu*/int newsize)
-        {
-            size=newsize;
-            pos=used=0;
-        }
-        void clear() {
-            pos=used=0;
-            data[0]=0;
-        }
-
-        boolean addb(/*Bit8u*/short _val) {
-            /*Bitu*/int where=pos+used;
-            if (where>=size) where-=size;
-            if(used>=size) {
-                // overwrite last byte
-                if(where==0) where=size-1;
-                else where--;
-                data[where]=_val;
-                return false;
-            }
-            data[where]=_val;
-            used++;
-            return true;
-        }
-        /*Bit8u*/short getb() {
-            if (used==0) return data[pos];
-            /*Bitu*/int where=pos;
-            used--;
-            if(used!=0) pos++;
-            if (pos>=size) pos-=size;
-            return data[where];
-        }
-        /*Bit8u*/short getTop() {
-            /*Bitu*/int where=pos+used;
-            if (where>=size) where-=size;
-            if(used>=size) {
-                if(where==0) where=size-1;
-                else where--;
-            }
-            return data[where];
-        }
-
-        /*Bit8u*/short probeByte() {
-            return data[pos];
-        }
-        /*Bit8u*/short[] data;
-        /*Bitu*/int maxsize,size,pos,used;
+      }
+      data[where] = _val;
+      used++;
+      return true;
     }
 
-	FileIO debugfp;
-	boolean dbg_modemcontrol; // RTS,CTS,DTR,DSR,RI,CD
-	boolean dbg_serialtraffic;
-	boolean dbg_register;
-	boolean dbg_interrupt;
-	boolean dbg_aux;
-	void log_ser(boolean active, String format) {
-        if(active) {
-            String buf = StringHelper.format(Pic.PIC_FullIndex(), 3)+" ["+StringHelper.format(Main.GetTicks(), 7)+"] ";
-            buf+=format;
-            if(!buf.endsWith("\n")) buf+="\r\n";
-            try {debugfp.write(buf.getBytes());} catch (Exception e){}
-        }
+    /*Bit8u*/short getb() {
+      if (used == 0) {
+        return data[pos];
+      }
+      /*Bitu*/
+      int where = pos;
+      used--;
+      if (used != 0) {
+        pos++;
+      }
+      if (pos >= size) {
+        pos -= size;
+      }
+      return data[where];
     }
 
-	static boolean getBituSubstring(String name,/*Bitu*/IntRef data, CommandLine cmd) {
-        String tmpstring;
-        if((tmpstring=cmd.FindStringBegin(name,false))==null) return false;
-        try {
-            data.value = Integer.parseInt(tmpstring);
-            return true;
-        } catch (Exception e) {
+    /*Bit8u*/short getTop() {
+      /*Bitu*/
+      int where = pos + used;
+      if (where >= size) {
+        where -= size;
+      }
+      if (used >= size) {
+        if (where == 0) {
+          where = size - 1;
+        } else {
+          where--;
         }
-        return false;
+      }
+      return data[where];
     }
 
-	boolean InstallationSuccessful;// check after constructing. If
-								// something was wrong, delete it right away.
+    /*Bit8u*/short probeByte() {
+      return data[pos];
+    }
+
+    /*Bit8u*/ short[] data;
+    /*Bitu*/ int maxsize, size, pos, used;
+  }
+
+  FileIO debugfp;
+  boolean dbg_modemcontrol; // RTS,CTS,DTR,DSR,RI,CD
+  boolean dbg_serialtraffic;
+  boolean dbg_register;
+  boolean dbg_interrupt;
+  boolean dbg_aux;
+
+  void log_ser(boolean active, String format) {
+    if (active) {
+      String buf =
+          StringHelper.format(Pic.PIC_FullIndex(), 3) + " [" + StringHelper.format(Main.GetTicks(),
+              7) + "] ";
+      buf += format;
+      if (!buf.endsWith("\n")) {
+        buf += "\r\n";
+      }
+      try {
+        debugfp.write(buf.getBytes());
+      } catch (Exception e) {
+      }
+    }
+  }
+
+  static boolean getBituSubstring(String name,/*Bitu*/IntRef data, CommandLine cmd) {
+    String tmpstring;
+    if ((tmpstring = cmd.FindStringBegin(name, false)) == null) {
+      return false;
+    }
+    try {
+      data.value = Integer.parseInt(tmpstring);
+      return true;
+    } catch (Exception e) {
+    }
+    return false;
+  }
+
+  boolean InstallationSuccessful;// check after constructing. If
+  // something was wrong, delete it right away.
 
 //	// Constructor takes com port number (0-3)
 //	Serial(/*Bitu*/int id, CommandLine cmd) {

@@ -37,7 +37,6 @@ public class Log {
 
   static public void exit(String msg) {
     System.out.print(msg);
-    Debug.close();
     System.exit(0);
   }
 

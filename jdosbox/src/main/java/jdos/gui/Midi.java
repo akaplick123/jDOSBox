@@ -67,8 +67,8 @@ public class Midi extends Module_base {
   }
 
   static private _midi midi;
-  static private ShortMessage msg = new ShortMessage();
-  static private SysexMessage sysex_msg = new SysexMessage();
+  static private final ShortMessage msg = new ShortMessage();
+  static private final SysexMessage sysex_msg = new SysexMessage();
 
   static public void MIDI_RawOutByte(/*Bit8u*/int data) {
     if (midi.sysex.start != 0) {

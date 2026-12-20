@@ -264,7 +264,7 @@ public class Render {
     render.active = true;
   }
 
-  static private Main.GFX_CallBack_t RENDER_CallBack = new Main.GFX_CallBack_t() {
+  static private final Main.GFX_CallBack_t RENDER_CallBack = new Main.GFX_CallBack_t() {
     public void call(int function) {
       if (function == Main.GFX_CallBackFunctions_t.GFX_CallBackStop) {
         RENDER_Halt();
@@ -300,7 +300,7 @@ public class Render {
     RENDER_Reset();
   }
 
-  private static Mapper.MAPPER_Handler IncreaseFrameSkip = new Mapper.MAPPER_Handler() {
+  private static final Mapper.MAPPER_Handler IncreaseFrameSkip = new Mapper.MAPPER_Handler() {
     public void call(boolean pressed) {
       if (!pressed) {
         return;
@@ -313,7 +313,7 @@ public class Render {
     }
   };
 
-  private static Mapper.MAPPER_Handler DecreaseFrameSkip = new Mapper.MAPPER_Handler() {
+  private static final Mapper.MAPPER_Handler DecreaseFrameSkip = new Mapper.MAPPER_Handler() {
     public void call(boolean pressed) {
       if (!pressed) {
         return;

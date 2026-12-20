@@ -39,12 +39,12 @@ public class MainBase {
     static final public int GFX_CallBackRedraw = 2;
   }
 
-  public static interface GFX_CallBack_t {
+  public interface GFX_CallBack_t {
 
-    public void call(int function);
+    void call(int function);
   }
 
-  static private long startTime = System.currentTimeMillis();
+  static private final long startTime = System.currentTimeMillis();
 
   // emulate SDL_GetTicks -- Gets the number of milliseconds since SDL library initialization.
   static public long GetTicks() {
@@ -211,7 +211,7 @@ public class MainBase {
     }
   }
 
-  private static Section.SectionFunction GUI_ShutDown = new Section.SectionFunction() {
+  private static final Section.SectionFunction GUI_ShutDown = new Section.SectionFunction() {
     public void call(Section section) {
       //GFX_Stop();
       //if (sdl.draw.callback) (sdl.draw.callback)( GFX_CallBackStop );
@@ -222,7 +222,7 @@ public class MainBase {
     }
   };
 
-  private static Mapper.MAPPER_Handler KillSwitch = new Mapper.MAPPER_Handler() {
+  private static final Mapper.MAPPER_Handler KillSwitch = new Mapper.MAPPER_Handler() {
     public void call(boolean pressed) {
       if (pressed) {
         throw new KillException();
@@ -230,7 +230,7 @@ public class MainBase {
     }
   };
 
-  private static Mapper.MAPPER_Handler CaptureMouse = new Mapper.MAPPER_Handler() {
+  private static final Mapper.MAPPER_Handler CaptureMouse = new Mapper.MAPPER_Handler() {
     public void call(boolean pressed) {
       if (pressed) {
         GFX_CaptureMouse();
@@ -238,7 +238,7 @@ public class MainBase {
     }
   };
 
-  private static Mapper.MAPPER_Handler SwitchFullScreen = new Mapper.MAPPER_Handler() {
+  private static final Mapper.MAPPER_Handler SwitchFullScreen = new Mapper.MAPPER_Handler() {
     public void call(boolean pressed) {
       if (pressed) {
         gui.fullScreenToggle();
@@ -248,7 +248,7 @@ public class MainBase {
 
   protected static boolean paused = false;
   public static boolean keyboardPaused = false;
-  private static Mapper.MAPPER_Handler PauseDOSBox = new Mapper.MAPPER_Handler() {
+  private static final Mapper.MAPPER_Handler PauseDOSBox = new Mapper.MAPPER_Handler() {
     public void call(boolean pressed) {
       if (!pressed) {
         return;
@@ -281,7 +281,7 @@ public class MainBase {
   private static int priority_focus;
   private static int priority_nofocus;
 
-  private static Section.SectionFunction GUI_StartUp = new Section.SectionFunction() {
+  private static final Section.SectionFunction GUI_StartUp = new Section.SectionFunction() {
     public void call(Section sec) {
       sec.AddDestroyFunction(GUI_ShutDown);
       Section_prop section = (Section_prop) sec;
@@ -401,7 +401,7 @@ public class MainBase {
     Pstring = Pmulti.GetSection().Add_string("active", Property.Changeable.Always, "higher");
     Pstring.Set_values(actt);
 
-    String inactt[] = {"lowest", "lower", "normal", "higher", "highest", "pause"};
+    String[] inactt = {"lowest", "lower", "normal", "higher", "highest", "pause"};
     Pstring = Pmulti.GetSection().Add_string("inactive", Property.Changeable.Always, "normal");
     Pstring.Set_values(inactt);
 

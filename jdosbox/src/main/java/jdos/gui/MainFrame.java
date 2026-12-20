@@ -64,18 +64,18 @@ public class MainFrame implements GUI {
       eatNextMouseMove = false;
       return;
     }
-      if (!Main.mouse_locked || robot == null) {
-          Main.addMouseEvent(new Main.MouseEvent1(e, offX, offY));
-      } else {
-          int rel_x = e.getX() - last_x - offX;
-          int rel_y = e.getY() - last_y - offY;
-          float abs_x =
-              (Mouse.mouse.x + rel_x * Main.mouse_sensitivity / 100.0f) / (Mouse.mouse.max_x);
-          float abs_y =
-              (Mouse.mouse.y + rel_y * Main.mouse_sensitivity / 100.0f) / (Mouse.mouse.max_y);
-          Main.addMouseEvent(new Main.MouseEvent2(e, rel_x, rel_y, abs_x, abs_y, offX, offY));
-          robotCenter(rel);
-      }
+    if (!Main.mouse_locked || robot == null) {
+      Main.addMouseEvent(new Main.MouseEvent1(e, offX, offY));
+    } else {
+      int rel_x = e.getX() - last_x - offX;
+      int rel_y = e.getY() - last_y - offY;
+      float abs_x =
+          (Mouse.mouse.x + rel_x * Main.mouse_sensitivity / 100.0f) / (Mouse.mouse.max_x);
+      float abs_y =
+          (Mouse.mouse.y + rel_y * Main.mouse_sensitivity / 100.0f) / (Mouse.mouse.max_y);
+      Main.addMouseEvent(new Main.MouseEvent2(e, rel_x, rel_y, abs_x, abs_y, offX, offY));
+      robotCenter(rel);
+    }
   }
 
   static public void robotCenter(Point rel) {
@@ -90,17 +90,17 @@ public class MainFrame implements GUI {
   }
 
   public void showCursor(boolean on) {
-      if (on) {
-          frame.setCursor(Cursor.getDefaultCursor());
-      } else {
-          frame.setCursor(transparentCursor);
-      }
+    if (on) {
+      frame.setCursor(Cursor.getDefaultCursor());
+    } else {
+      frame.setCursor(transparentCursor);
+    }
   }
 
   public void setCursor(Cursor cursor) {
-      if (cursor == null) {
-          cursor = transparentCursor;
-      }
+    if (cursor == null) {
+      cursor = transparentCursor;
+    }
     frame.setCursor(cursor);
   }
 
@@ -138,17 +138,17 @@ public class MainFrame implements GUI {
   }
 
   public void setSize(int width, int height) {
-      if (fullscreen) {
-          return;
-      }
+    if (fullscreen) {
+      return;
+    }
     panel.setMinimumSize(new Dimension(width, height));
     panel.setMaximumSize(new Dimension(width, height));
     panel.setPreferredSize(new Dimension(width, height));
     frame.getContentPane().doLayout();
     frame.pack();
-      if (!frame.isVisible()) {
-          frame.setVisible(true);
-      }
+    if (!frame.isVisible()) {
+      frame.setVisible(true);
+    }
   }
 
   public void dopaint() {
@@ -156,9 +156,9 @@ public class MainFrame implements GUI {
   }
 
   public void setTitle(String title) {
-      if (frame != null) {
-          frame.setTitle(title);
-      }
+    if (frame != null) {
+      frame.setTitle(title);
+    }
   }
 
   public static GraphicsConfiguration getDefaultConfiguration() {
@@ -171,12 +171,12 @@ public class MainFrame implements GUI {
 
   public static BufferedImage resizeImage(BufferedImage source, int destWidth, int destHeight,
       Object interpolation) {
-      if (source == null) {
-          throw new NullPointerException("source image is NULL!");
-      }
-      if (destWidth <= 0 && destHeight <= 0) {
-          throw new IllegalArgumentException("destination width & height are both <=0!");
-      }
+    if (source == null) {
+      throw new NullPointerException("source image is NULL!");
+    }
+    if (destWidth <= 0 && destHeight <= 0) {
+      throw new IllegalArgumentException("destination width & height are both <=0!");
+    }
     int sourceWidth = source.getWidth();
     int sourceHeight = source.getHeight();
     double xScale = ((double) destWidth) / (double) sourceWidth;
@@ -206,9 +206,9 @@ public class MainFrame implements GUI {
       AffineTransform at = AffineTransform.getScaleInstance(xScale, yScale);
       g2d.drawRenderedImage(source, at);
     } finally {
-        if (g2d != null) {
-            g2d.dispose();
-        }
+      if (g2d != null) {
+        g2d.dispose();
+      }
     }
     return tmpImage;
   }
@@ -233,8 +233,8 @@ public class MainFrame implements GUI {
       }
       try {
         Class c = Class.forName("jdos.host.FowardPCapEthernet");
-        Method method = c.getDeclaredMethod("startServer", new Class[]{String.class, Integer.TYPE});
-        method.invoke(null, new Object[]{nic, port});
+        Method method = c.getDeclaredMethod("startServer", String.class, Integer.TYPE);
+        method.invoke(null, nic, port);
       } catch (Exception e) {
         e.printStackTrace();
       }

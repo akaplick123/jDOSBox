@@ -69,8 +69,7 @@ public class Main extends MainBase {
     if (event.getID() == MouseEvent.MOUSE_MOVED || event.getID() == MouseEvent.MOUSE_DRAGGED) {
       // :TODO: test relative mouse with lucas arts games (indy3, indy4)
       if (mouse_locked || !mouse_autoenable) {
-        if (event instanceof MouseEvent2) {
-          MouseEvent2 event2 = (MouseEvent2) event;
+        if (event instanceof MouseEvent2 event2) {
           Mouse.Mouse_CursorMoved((float) event2.rel_x * mouse_sensitivity / 100.0f,
               (float) (event2.rel_y) * mouse_sensitivity / 100.0f,
               event2.abs_x,
@@ -114,9 +113,9 @@ public class Main extends MainBase {
     }
   }
 
-  static public interface KeyboardHandler {
+  public interface KeyboardHandler {
 
-    public void handle(KeyEvent key);
+    void handle(KeyEvent key);
   }
 
   static public KeyboardHandler defaultKeyboardHandler;
@@ -141,9 +140,9 @@ public class Main extends MainBase {
     }
   }
 
-  static public interface MouseHandler {
+  public interface MouseHandler {
 
-    public void handle(MouseEvent event);
+    void handle(MouseEvent event);
   }
 
   static public MouseHandler defaultMouseHandler;
@@ -166,7 +165,7 @@ public class Main extends MainBase {
     if (pitch != 0) {
       if (startupTime != 0) {
         System.out.println(
-            "Startup time: " + String.valueOf(System.currentTimeMillis() - startupTime) + "ms");
+            "Startup time: " + (System.currentTimeMillis() - startupTime) + "ms");
         startupTime = 0;
       }
       long startTime = 0;

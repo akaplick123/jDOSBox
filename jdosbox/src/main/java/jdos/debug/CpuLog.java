@@ -227,10 +227,12 @@ class CpuLog {
 
     String disassembly = CpuDisassembler.disassemble(offset, bytes, CPU_Regs.flags);
     String disassemblyField = String.format(Locale.ROOT, "%-40s", disassembly);
+    String memoryValue = formatMemoryValue(bytes, disassembly);
 
     StringBuilder result = new StringBuilder();
     result.append(String.format(Locale.ROOT, "%04X:%08X  ", segment, offset));
     result.append(disassemblyField);
+    result.append(memoryValue);
     result.append(String.format(Locale.ROOT,
         " EAX:%08X EBX:%08X ECX:%08X EDX:%08X",
         CPU_Regs.reg_eax.dword,
@@ -288,8 +290,117 @@ class CpuLog {
 
     String disassembly = CpuDisassembler.disassemble(offset, bytes, CPU_Regs.flags)
         .replaceAll("\\s+", " ").trim();
-    return String.format(Locale.ROOT, "%04X:%08X | %s | %s%n",
-        segment, offset, instructionBytes, disassembly);
+    String memoryValue = formatMemoryValue(bytes, disassembly).trim();
+    return String.format(Locale.ROOT, "%04X:%08X | %s | %s | %s%n",
+        segment, offset, instructionBytes, memoryValue, disassembly);
+  }
+
+  private String formatMemoryValue(int[] bytes, String disassembly) {
+    if (!disassembly.contains("[") || bytes == null) {
+      return "";
+    }
+
+    int index = 0;
+    int segmentOverride = -1;
+    while (index < bytes.length && isInstructionPrefix(bytes[index])) {
+      switch (bytes[index]) {
+        case 0x26 -> segmentOverride = CPU_Regs.es;
+        case 0x2E -> segmentOverride = CPU_Regs.cs;
+        case 0x36 -> segmentOverride = CPU_Regs.ss;
+        case 0x3E -> segmentOverride = CPU_Regs.ds;
+        case 0x64 -> segmentOverride = CPU_Regs.fs;
+        case 0x65 -> segmentOverride = CPU_Regs.gs;
+        case 0x67 -> {
+          return "";
+        }
+        default -> { }
+      }
+      index++;
+    }
+
+    if (index >= bytes.length || bytes[index] < 0) {
+      return "";
+    }
+    int opcode = bytes[index];
+    int modRmIndex = opcode == 0x0F ? index + 2 : index + 1;
+    if (modRmIndex >= bytes.length || bytes[modRmIndex] < 0) {
+      return "";
+    }
+
+    int modRm = bytes[modRmIndex];
+    int mod = (modRm >>> 6) & 3;
+    int rm = modRm & 7;
+    if (mod == 3) {
+      return "";
+    }
+
+    int displacementIndex = modRmIndex + 1;
+    int effectiveOffset;
+    if (mod == 0 && rm == 6) {
+      effectiveOffset = readWord(bytes, displacementIndex);
+    } else {
+      effectiveOffset = switch (rm) {
+        case 0 -> CPU_Regs.reg_ebx.word() + CPU_Regs.reg_esi.word();
+        case 1 -> CPU_Regs.reg_ebx.word() + CPU_Regs.reg_edi.word();
+        case 2 -> CPU_Regs.reg_ebp.word() + CPU_Regs.reg_esi.word();
+        case 3 -> CPU_Regs.reg_ebp.word() + CPU_Regs.reg_edi.word();
+        case 4 -> CPU_Regs.reg_esi.word();
+        case 5 -> CPU_Regs.reg_edi.word();
+        case 6 -> CPU_Regs.reg_ebp.word();
+        default -> CPU_Regs.reg_ebx.word();
+      };
+      if (mod == 1) {
+        effectiveOffset += (byte) bytes[displacementIndex];
+      } else if (mod == 2) {
+        effectiveOffset += readWord(bytes, displacementIndex);
+      }
+    }
+    effectiveOffset &= 0xFFFF;
+
+    if (segmentOverride < 0) {
+      segmentOverride = mod != 0 && (rm == 2 || rm == 3 || rm == 6)
+          ? CPU_Regs.ss : CPU_Regs.ds;
+    }
+    int segmentBase = switch (segmentOverride) {
+      case CPU_Regs.es -> CPU_Regs.reg_esPhys.dword;
+      case CPU_Regs.cs -> CPU_Regs.reg_csPhys.dword;
+      case CPU_Regs.ss -> CPU_Regs.reg_ssPhys.dword;
+      case CPU_Regs.ds -> CPU_Regs.reg_dsPhys.dword;
+      case CPU_Regs.fs -> CPU_Regs.reg_fsPhys.dword;
+      case CPU_Regs.gs -> CPU_Regs.reg_gsPhys.dword;
+      default -> throw new IllegalStateException("Unknown segment override");
+    };
+    String segmentName = switch (segmentOverride) {
+      case CPU_Regs.es -> "es";
+      case CPU_Regs.cs -> "cs";
+      case CPU_Regs.ss -> "ss";
+      case CPU_Regs.ds -> "ds";
+      case CPU_Regs.fs -> "fs";
+      case CPU_Regs.gs -> "gs";
+      default -> throw new IllegalStateException("Unknown segment override");
+    };
+
+    String value;
+    try {
+      value = String.format(Locale.ROOT, "%04X",
+          Memory.mem_readw(segmentBase + effectiveOffset) & 0xFFFF);
+    } catch (RuntimeException e) {
+      value = "????";
+    }
+    return String.format(Locale.ROOT, " %s:[%04X]=%s",
+        segmentName, effectiveOffset, value);
+  }
+
+  private static boolean isInstructionPrefix(int opcode) {
+    return opcode == 0x26 || opcode == 0x2E || opcode == 0x36 || opcode == 0x3E
+        || opcode == 0x64 || opcode == 0x65 || opcode == 0x66 || opcode == 0x67
+        || opcode == 0xF0 || opcode == 0xF2 || opcode == 0xF3;
+  }
+
+  private static int readWord(int[] bytes, int index) {
+    int low = index < bytes.length ? bytes[index] & 0xFF : 0;
+    int high = index + 1 < bytes.length ? bytes[index + 1] & 0xFF : 0;
+    return low | high << 8;
   }
 
   private String formatCurrentInstruction() {

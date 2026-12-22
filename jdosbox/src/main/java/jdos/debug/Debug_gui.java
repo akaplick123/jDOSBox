@@ -92,6 +92,8 @@ public class Debug_gui {
   private static volatile int displayedCodeAddress;
   private static MemoryView memoryView = MemoryView.DATA;
   private static int memorySnapshotAddress;
+  private static int memorySnapshotSegment;
+  private static int memorySnapshotOffset;
   private static int customMemorySegment;
   private static int customMemoryOffset;
   private static int memoryOffsetDelta;
@@ -342,7 +344,12 @@ public class Debug_gui {
       int row = 6 + line;
       clearRow(row);
       StringBuilder text = new StringBuilder();
-      text.append(String.format(Locale.ROOT, "%08X  ", start + line * 16));
+      if (memoryView == MemoryView.CODE) {
+        text.append(String.format(Locale.ROOT, "%04X:%04X  ",
+            memorySnapshotSegment, memorySnapshotOffset + memoryOffsetDelta + line * 16));
+      } else {
+        text.append(String.format(Locale.ROOT, "%08X  ", start + line * 16));
+      }
       StringBuilder chars = new StringBuilder();
       for (int i = 0; i < 16; i++) {
         String value = readByte(start + line * 16 + i);
@@ -895,7 +902,11 @@ public class Debug_gui {
     memoryView = view;
     memoryOffsetDelta = 0;
     memorySnapshotAddress = switch (view) {
-      case CODE -> CPU_Regs.reg_csPhys.dword + CPU_Regs.reg_eip;
+      case CODE -> {
+        memorySnapshotSegment = CPU_Regs.reg_csVal.dword & 0xFFFF;
+        memorySnapshotOffset = CPU_Regs.reg_eip;
+        yield CPU_Regs.reg_csPhys.dword + CPU_Regs.reg_eip;
+      }
       case STACK -> {
         int stackOffset = getMemoryRegisterOffset(CPU_Regs.reg_esp.dword);
         yield CPU_Regs.reg_ssPhys.dword + stackOffset;
@@ -923,6 +934,9 @@ public class Debug_gui {
 
   private static void adjustMemoryOffset(int delta) {
     memorySnapshotAddress += delta;
+    if (memoryView == MemoryView.CODE) {
+      memorySnapshotOffset += delta;
+    }
     memoryOffsetDelta = 0;
     refreshMemoryPanel();
   }

@@ -46,6 +46,8 @@ class CpuLogTest {
     CPU_Regs.reg_fsVal.dword = 0;
     CPU_Regs.reg_gsVal.dword = 0;
     CPU_Regs.reg_ssVal.dword = 0;
+    CPU_Regs.SegSet16DS(0);
+    CPU_Regs.SegSet16SS(0);
     CPU_Regs.flags = CPU_Regs.CF | CPU_Regs.ZF;
   }
 
@@ -77,7 +79,7 @@ class CpuLogTest {
     cpuLog.logCurrentInstruction();
 
     assertThat(output.toString()).isEqualTo(
-        "1234:00000020 | 83 C3 3C       | add bx,003C\n");
+        "1234:00000020 | 83 C3 3C       |  | add bx,003C\n");
   }
 
   @Test
@@ -93,6 +95,44 @@ class CpuLogTest {
 
     assertThat(output.toString()).startsWith(
         "1234:00000020 | 81 06 34 12 78 56 | ");
+  }
+
+  @Test
+  void customLogShowsMemoryOperandSegmentAddressAndWordValue() {
+    CPU_Regs.SegSet16DS(0x0192);
+    CPU_Regs.reg_ebx.word(0x5048);
+    int instructionAddress = CPU_Regs.reg_csPhys.dword + CPU_Regs.reg_eip;
+    Memory.phys_writeb(instructionAddress, 0x30);
+    Memory.phys_writeb(instructionAddress + 1, 0x47);
+    Memory.phys_writeb(instructionAddress + 2, 0x05);
+    int effectiveAddress = CPU_Regs.reg_dsPhys.dword + 0x504D;
+    Memory.phys_writeb(effectiveAddress, 0xFF);
+    Memory.phys_writeb(effectiveAddress + 1, 0x46);
+
+    cpuLog.start(CpuLog.LogType.CUSTOM, 1);
+    cpuLog.logCurrentInstruction();
+
+    assertThat(output.toString()).isEqualTo(
+        "1234:00000020 | 30 47 05       | ds:[504D]=46FF | xor [bx+05],al\n");
+  }
+
+  @Test
+  void customLogFormatsWordMemoryImmediateAndReadsItsValue() {
+    CPU_Regs.SegSet16DS(0x0192);
+    int instructionAddress = CPU_Regs.reg_csPhys.dword + CPU_Regs.reg_eip;
+    int[] instruction = {0x81, 0x3E, 0xED, 0x29, 0x02, 0x00};
+    for (int i = 0; i < instruction.length; i++) {
+      Memory.phys_writeb(instructionAddress + i, instruction[i]);
+    }
+    int operandAddress = CPU_Regs.reg_dsPhys.dword + 0x29ED;
+    Memory.phys_writeb(operandAddress, 0x02);
+    Memory.phys_writeb(operandAddress + 1, 0x00);
+
+    cpuLog.start(CpuLog.LogType.CUSTOM, 1);
+    cpuLog.logCurrentInstruction();
+
+    assertThat(output.toString()).isEqualTo(
+        "1234:00000020 | 81 3E ED 29 02 00 | ds:[29ED]=0002 | cmp word [29ED],0002\n");
   }
 
   @Test
@@ -158,6 +198,10 @@ class CpuLogTest {
 
   @Test
   void longLogWritesSixteenInstructionBytes() {
+    CPU_Regs.SegSet16DS(0x0200);
+    int operandAddress = CPU_Regs.reg_dsPhys.dword + CPU_Regs.reg_ebx.word();
+    Memory.phys_writeb(operandAddress, 0xCD);
+    Memory.phys_writeb(operandAddress + 1, 0xAB);
     int address = CPU_Regs.reg_csPhys.dword + CPU_Regs.reg_eip;
     for (int i = 0; i < 16; i++) {
       Memory.phys_writeb(address + i, 0x20 + i);
@@ -166,10 +210,33 @@ class CpuLogTest {
     cpuLog.logCurrentInstruction();
 
     assertThat(output.toString()).isEqualTo(
-        "1234:00000020  and  [bx+di],ah" + " ".repeat(25)
+        "1234:00000020  and  [bx+di],ah" + " ".repeat(25) + " ds:[7788]=ABCD"
             + " EAX:11223344 EBX:55667788 ECX:99AABBCC EDX:DDEEFF00"
             + " ESI:00000000 EDI:00000000 EBP:00000000 ESP:00000000"
-            + " DS:0000 ES:0000 FS:0000 GS:0000 SS:0000"
+            + " DS:0200 ES:0000 FS:0000 GS:0000 SS:0000"
+            + " CF:1 ZF:1 SF:0 OF:0 AF:0 PF:0 IF:0\n");
+  }
+
+  @Test
+  void longLogFormatsNegativeBpDisplacementAndReadsFromStackSegment() {
+    CPU_Regs.SegSet16SS(0x1000);
+    CPU_Regs.reg_ebp.word(0xFCEA);
+    int instructionAddress = CPU_Regs.reg_csPhys.dword + CPU_Regs.reg_eip;
+    Memory.phys_writeb(instructionAddress, 0x8E);
+    Memory.phys_writeb(instructionAddress + 1, 0x46);
+    Memory.phys_writeb(instructionAddress + 2, 0xEA);
+    int operandAddress = CPU_Regs.reg_ssPhys.dword + 0xFCD4;
+    Memory.phys_writeb(operandAddress, 0x97);
+    Memory.phys_writeb(operandAddress + 1, 0x3E);
+
+    cpuLog.start(CpuLog.LogType.LONG, 1);
+    cpuLog.logCurrentInstruction();
+
+    assertThat(output.toString()).isEqualTo(
+        "1234:00000020  mov  es,[bp-16]" + " ".repeat(25) + " ss:[FCD4]=3E97"
+            + " EAX:11223344 EBX:55667788 ECX:99AABBCC EDX:DDEEFF00"
+            + " ESI:00000000 EDI:00000000 EBP:0000FCEA ESP:00000000"
+            + " DS:0000 ES:0000 FS:0000 GS:0000 SS:1000"
             + " CF:1 ZF:1 SF:0 OF:0 AF:0 PF:0 IF:0\n");
   }
 

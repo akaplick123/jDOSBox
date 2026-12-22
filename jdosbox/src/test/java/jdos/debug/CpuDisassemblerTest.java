@@ -26,6 +26,17 @@ class CpuDisassemblerTest {
   }
 
   @Test
+  void disassemblerMarksWordMemoryImmediateAndFormatsNegativeDisplacement() {
+    assertThat(CpuDisassembler.disassemble(0,
+        new int[] {0x81, 0x3E, 0xED, 0x29, 0x02, 0x00}, 0))
+        .isEqualTo("cmp  word [29ED],0002");
+
+    assertThat(CpuDisassembler.disassemble(0,
+        new int[] {0x8E, 0x46, 0xEA}, 0))
+        .isEqualTo("mov  es,[bp-16]");
+  }
+
+  @Test
   void disassemblerPrintsTakenAndNotTakenShortJump() {
     assertThat(CpuDisassembler.disassemble(0x34,
         new int[] {0x75, 0xED}, CPU_Regs.ZF))

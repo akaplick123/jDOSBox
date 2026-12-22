@@ -522,6 +522,7 @@ public final class CpuDisassembler {
       }
       int modrm = bytes[modrmIndex];
       int reg = (modrm >>> 3) & 7;
+      int immediateIndex = modrmIndex + 1 + modRmDisplacementLength(modrm);
       String mnemonic = GROUPS[group][reg];
       if (mnemonic == null) {
         return "db " + String.format(Locale.ROOT, "%02X", bytes[0]);
@@ -529,28 +530,38 @@ public final class CpuDisassembler {
 
       String remainder = template.length() > 3 ? template.substring(3).trim() : "";
       if (remainder.contains("%Ix")) {
-        int immediate = modrmIndex + 1 < bytes.length
-            ? (byte) bytes[modrmIndex + 1] : 0;
+        int immediate = immediateIndex < bytes.length ? (byte) bytes[immediateIndex] : 0;
         int immediate16 = immediate & 0xFFFF;
-        return mnemonic + " " + formatModRm(bytes, modrmIndex, false)
+        String operand = formatModRm(bytes, modrmIndex, remainder.contains("%Eb"));
+        if (isWordMemoryOperand(modrm, remainder)) {
+          operand = (bit32 ? "dword " : "word ") + operand;
+        }
+        return mnemonic + " " + operand
             + String.format(Locale.ROOT, ",%04X", immediate16);
       }
       if (remainder.contains("%Iv")) {
-        int low = modrmIndex + 1 < bytes.length
-            ? bytes[modrmIndex + 1] & 0xFF : 0;
-        int high = modrmIndex + 2 < bytes.length
-            ? bytes[modrmIndex + 2] & 0xFF : 0;
-        return mnemonic + " " + formatModRm(bytes, modrmIndex, false)
+        int low = immediateIndex < bytes.length ? bytes[immediateIndex] & 0xFF : 0;
+        int high = immediateIndex + 1 < bytes.length
+            ? bytes[immediateIndex + 1] & 0xFF : 0;
+        String operand = formatModRm(bytes, modrmIndex, remainder.contains("%Eb"));
+        if (isWordMemoryOperand(modrm, remainder)) {
+          operand = (bit32 ? "dword " : "word ") + operand;
+        }
+        return mnemonic + " " + operand
             + String.format(Locale.ROOT, ",%04X", low | high << 8);
+      }
+      if (remainder.contains("%Ib")) {
+        int immediate = immediateIndex < bytes.length ? bytes[immediateIndex] & 0xFF : 0;
+        boolean byteSize = remainder.contains("%Eb");
+        String operand = formatModRm(bytes, modrmIndex, byteSize);
+        if (isWordMemoryOperand(modrm, remainder)) {
+          operand = (bit32 ? "dword " : "word ") + operand;
+        }
+        return mnemonic + " " + operand
+            + String.format(Locale.ROOT, ",%02X", immediate);
       }
       if (remainder.contains("%Eb") || remainder.contains("%Ev")) {
         return mnemonic + " " + formatModRm(bytes, modrmIndex, remainder.contains("%Eb"));
-      }
-      if (remainder.contains("%Ib")) {
-        int immediate = operandIndex + 1 < bytes.length
-            ? bytes[operandIndex + 1] & 0xFF : 0;
-        return mnemonic + " " + formatModRm(bytes, modrmIndex, false)
-            + String.format(Locale.ROOT, ",%02X", immediate);
       }
       return mnemonic;
     }
@@ -563,6 +574,23 @@ public final class CpuDisassembler {
     result = result.replace("%2", "two-byte");
     result = result.replaceAll("%[A-Za-z][A-Za-z0-9]*", "");
     return result.trim();
+  }
+
+  private static boolean isWordMemoryOperand(int modrm, String remainder) {
+    return ((modrm >>> 6) & 3) != 3 && !remainder.contains("%Eb");
+  }
+
+  private static int modRmDisplacementLength(int modrm) {
+    int mod = (modrm >>> 6) & 3;
+    int rm = modrm & 7;
+    if (mod == 0 && rm == 6) {
+      return 2;
+    }
+    return switch (mod) {
+      case 1 -> 1;
+      case 2 -> 2;
+      default -> 0;
+    };
   }
 
   private static String replaceGeneralRegisterNames(String template, boolean bit32) {
@@ -679,21 +707,32 @@ public final class CpuDisassembler {
     } else if (mod == 1 && displacementIndex < bytes.length) {
       memory = "[" + MEMORY_16[rm] + signedByte(bytes[displacementIndex]) + "]";
     } else if (mod == 2) {
-      memory = "[" + MEMORY_16[rm] + "+" + readWord(bytes, displacementIndex) + "]";
+      memory = "[" + MEMORY_16[rm] + signedWord(bytes, displacementIndex) + "]";
     }
     return memory;
   }
 
   private static String signedByte(int value) {
     int signed = (byte) value;
+    return signed >= 0 ? "+" + String.format(Locale.ROOT, "%02X", signed)
+        : "-" + String.format(Locale.ROOT, "%02X", -signed);
+  }
+
+  private static String signedWord(int[] bytes, int index) {
+    int value = readWordValue(bytes, index);
+    int signed = (short) value;
     return signed >= 0 ? "+" + String.format(Locale.ROOT, "%04X", signed)
-        : String.format(Locale.ROOT, "%04X", 0x10000 + signed);
+        : "-" + String.format(Locale.ROOT, "%04X", -signed);
   }
 
   private static String readWord(int[] bytes, int index) {
+    return String.format(Locale.ROOT, "%04X", readWordValue(bytes, index));
+  }
+
+  private static int readWordValue(int[] bytes, int index) {
     int low = index < bytes.length ? bytes[index] & 0xFF : 0;
     int high = index + 1 < bytes.length ? bytes[index + 1] & 0xFF : 0;
-    return String.format(Locale.ROOT, "%04X", low | high << 8);
+    return low | high << 8;
   }
 
   private static String replaceImmediates(String template, int[] bytes, int operandIndex) {

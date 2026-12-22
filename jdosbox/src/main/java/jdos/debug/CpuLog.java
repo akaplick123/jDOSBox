@@ -18,7 +18,8 @@ class CpuLog {
     SHORT,
     NORMAL,
     LONG,
-    COVERAGE
+    COVERAGE,
+    CUSTOM
   }
 
   public static final String FILE_NAME = "CPULOG.TXT";
@@ -261,6 +262,36 @@ class CpuLog {
     return result.toString() + System.lineSeparator();
   }
 
+  private String formatCustomInstruction(int segment, int offset, int address) {
+    int[] bytes = new int[16];
+    for (int i = 0; i < bytes.length; i++) {
+      try {
+        bytes[i] = Memory.mem_readb(address + i) & 0xFF;
+      } catch (RuntimeException e) {
+        bytes[i] = -1;
+      }
+    }
+
+    int length = Math.clamp(CpuDisassembler.getInstructionLength(bytes), 1, bytes.length);
+    StringBuilder instructionBytes = new StringBuilder();
+    for (int i = 0; i < length; i++) {
+      if (i > 0) {
+        instructionBytes.append(' ');
+      }
+      if (bytes[i] < 0) {
+        instructionBytes.append("??");
+      } else {
+        instructionBytes.append(String.format(Locale.ROOT, "%02X", bytes[i]));
+      }
+    }
+    instructionBytes.repeat(" ", Math.max(0, 5 - length) * 3);
+
+    String disassembly = CpuDisassembler.disassemble(offset, bytes, CPU_Regs.flags)
+        .replaceAll("\\s+", " ").trim();
+    return String.format(Locale.ROOT, "%04X:%08X | %s | %s%n",
+        segment, offset, instructionBytes, disassembly);
+  }
+
   private String formatCurrentInstruction() {
     int segment = CPU_Regs.reg_csVal.dword & 0xFFFF;
     int offset = CPU_Regs.reg_eip;
@@ -268,6 +299,10 @@ class CpuLog {
 
     if (logType == LogType.COVERAGE) {
       return String.format(Locale.ROOT, "%04X:%08X%n", segment, offset);
+    }
+
+    if (logType == LogType.CUSTOM) {
+      return formatCustomInstruction(segment, offset, address);
     }
 
     if (logType == LogType.LONG) {

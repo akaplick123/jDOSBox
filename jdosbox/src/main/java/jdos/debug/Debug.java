@@ -3,13 +3,12 @@ package jdos.debug;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
-import java.util.HashSet;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.HashMap;
-import java.util.Set;
 import jdos.cpu.CPU_Regs;
 import jdos.cpu.Callback;
+import jdos.cpu.CallbackType;
 import jdos.gui.Main;
 import jdos.hardware.Memory;
 import jdos.misc.setup.Section;
@@ -77,19 +76,35 @@ public class Debug {
 
   static public /*Bitu*/ int cycle_count;
   static public /*Bitu*/ int debugCallback;
+  private static int skipBreakpointAddress = Integer.MIN_VALUE;
+
+  private static final Callback.Handler DEBUG_CALLBACK_HANDLER = new Callback.Handler() {
+    @Override
+    public int call() {
+      DEBUG_Pause();
+      return Callback.CBRET_NONE;
+    }
+
+    @Override
+    public String getName() {
+      return "debug breakpoint";
+    }
+  };
 
   private static volatile boolean debuggerPaused;
   private static volatile boolean debuggerStopped;
   private static volatile boolean stepRequested;
   private static volatile boolean singleStepPending;
   private static volatile boolean hasBreakpoints;
-  private static final Set<Integer> breakpoints = new HashSet<>();
-  private static final Set<Integer> memoryBreakpoints = new HashSet<>();
   private static final Map<String, BreakpointDetails> breakpointDetails = new HashMap<>();
 
   public enum BreakpointType {
     INSTRUCTION,
     MEMORY
+  }
+
+  private static void skipBreakpointAtCurrentInstruction() {
+    skipBreakpointAddress = CPU_Regs.reg_csPhys.dword + CPU_Regs.reg_eip;
   }
 
   public static class BreakpointDetails {
@@ -209,6 +224,7 @@ public class Debug {
         stepRequested = false;
         singleStepPending = true;
         debuggerStopped = false;
+        skipBreakpointAtCurrentInstruction();
         Debug_gui.DEBUG_UpdateControls();
         return true;
       }
@@ -221,6 +237,9 @@ public class Debug {
       Main.Delay(10);
     }
     debuggerStopped = false;
+    if (waited) {
+      skipBreakpointAtCurrentInstruction();
+    }
     return waited;
   }
 
@@ -238,6 +257,11 @@ public class Debug {
 
   static public boolean DEBUG_Breakpoint() {
     int address = CPU_Regs.reg_csPhys.dword + CPU_Regs.reg_eip;
+    if (address == skipBreakpointAddress) {
+      return false;
+    }
+    skipBreakpointAddress = Integer.MIN_VALUE;
+
     synchronized (breakpointDetails) {
       BreakpointDetails instruction = breakpointDetails.get(
           breakpointKey(BreakpointType.INSTRUCTION, address));
@@ -271,22 +295,22 @@ public class Debug {
   }
 
   public static boolean DEBUG_ToggleBreakpointAt(int address) {
-    synchronized (breakpoints) {
-      if (breakpoints.remove(address)) {
-        breakpointDetails.remove(breakpointKey(BreakpointType.INSTRUCTION, address));
+    boolean added;
+    synchronized (breakpointDetails) {
+      if (breakpointDetails.remove(breakpointKey(BreakpointType.INSTRUCTION, address)) != null) {
         updateHasBreakpoints();
-        refreshBreakpointViews();
-        return false;
+        added = false;
+      } else {
+        breakpointDetails.put(
+            breakpointKey(BreakpointType.INSTRUCTION, address),
+            new BreakpointDetails(BreakpointType.INSTRUCTION,
+                CPU_Regs.reg_csVal.dword & 0xFFFF, CPU_Regs.reg_eip, address, true));
+        updateHasBreakpoints();
+        added = true;
       }
-      breakpoints.add(address);
-      breakpointDetails.put(
-          breakpointKey(BreakpointType.INSTRUCTION, address),
-          new BreakpointDetails(BreakpointType.INSTRUCTION,
-              CPU_Regs.reg_csVal.dword & 0xFFFF, CPU_Regs.reg_eip, address, true));
-      updateHasBreakpoints();
-      refreshBreakpointViews();
-      return true;
     }
+    refreshBreakpointViews();
+    return added;
   }
 
   public static void DEBUG_AddBreakpointAt(int address) {
@@ -295,8 +319,7 @@ public class Debug {
   }
 
   public static void DEBUG_RemoveBreakpointAt(int address) {
-    synchronized (breakpoints) {
-      breakpoints.remove(address);
+    synchronized (breakpointDetails) {
       breakpointDetails.remove(breakpointKey(BreakpointType.INSTRUCTION, address));
       updateHasBreakpoints();
     }
@@ -305,8 +328,6 @@ public class Debug {
 
   public static void DEBUG_ClearBreakpoints() {
     synchronized (breakpointDetails) {
-      breakpoints.clear();
-      memoryBreakpoints.clear();
       breakpointDetails.clear();
       updateHasBreakpoints();
     }
@@ -314,8 +335,7 @@ public class Debug {
   }
 
   public static void DEBUG_AddInstructionBreakpoint(int segment, int offset, int address) {
-    synchronized (breakpoints) {
-      breakpoints.add(address);
+    synchronized (breakpointDetails) {
       breakpointDetails.put(
           breakpointKey(BreakpointType.INSTRUCTION, address),
           new BreakpointDetails(BreakpointType.INSTRUCTION, segment, offset, address, true));
@@ -325,8 +345,7 @@ public class Debug {
   }
 
   public static void DEBUG_AddMemoryBreakpoint(int segment, int offset, int address) {
-    synchronized (memoryBreakpoints) {
-      memoryBreakpoints.add(address);
+    synchronized (breakpointDetails) {
       breakpointDetails.put(
           breakpointKey(BreakpointType.MEMORY, address),
           new BreakpointDetails(BreakpointType.MEMORY, segment, offset, address, true));
@@ -337,11 +356,6 @@ public class Debug {
 
   public static void DEBUG_RemoveBreakpoint(BreakpointType type, int address) {
     synchronized (breakpointDetails) {
-      if (type == BreakpointType.INSTRUCTION) {
-        breakpoints.remove(address);
-      } else {
-        memoryBreakpoints.remove(address);
-      }
       breakpointDetails.remove(breakpointKey(type, address));
       updateHasBreakpoints();
     }
@@ -421,13 +435,16 @@ public class Debug {
       debuggerStopped = false;
       stepRequested = false;
       singleStepPending = false;
-      synchronized (breakpoints) {
-        breakpoints.clear();
-        memoryBreakpoints.clear();
+      skipBreakpointAddress = Integer.MIN_VALUE;
+      synchronized (breakpointDetails) {
         breakpointDetails.clear();
         hasBreakpoints = false;
       }
       debugCallback = Callback.CALLBACK_Allocate();
+      if (!Callback.CALLBACK_Setup(
+          debugCallback, DEBUG_CALLBACK_HANDLER, CallbackType.CB_IRET, "debug breakpoint")) {
+        throw new IllegalStateException("Unable to set up debugger breakpoint callback");
+      }
     }
   };
 

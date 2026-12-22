@@ -67,6 +67,35 @@ class CpuLogTest {
   }
 
   @Test
+  void customLogWritesAddressBytesAndSingleSpacedDisassembly() {
+    int address = CPU_Regs.reg_csPhys.dword + CPU_Regs.reg_eip;
+    Memory.phys_writeb(address, 0x83);
+    Memory.phys_writeb(address + 1, 0xC3);
+    Memory.phys_writeb(address + 2, 0x3C);
+
+    cpuLog.start(CpuLog.LogType.CUSTOM, 1);
+    cpuLog.logCurrentInstruction();
+
+    assertThat(output.toString()).isEqualTo(
+        "1234:00000020 | 83 C3 3C       | add bx,003C\n");
+  }
+
+  @Test
+  void customLogKeepsInstructionBytesBeyondFive() {
+    int address = CPU_Regs.reg_csPhys.dword + CPU_Regs.reg_eip;
+    int[] instruction = {0x81, 0x06, 0x34, 0x12, 0x78, 0x56};
+    for (int i = 0; i < instruction.length; i++) {
+      Memory.phys_writeb(address + i, instruction[i]);
+    }
+
+    cpuLog.start(CpuLog.LogType.CUSTOM, 1);
+    cpuLog.logCurrentInstruction();
+
+    assertThat(output.toString()).startsWith(
+        "1234:00000020 | 81 06 34 12 78 56 | ");
+  }
+
+  @Test
   void fixedLineCountStopsAndClosesOutput() {
     int[] completions = {0};
     cpuLog.setCompletionListener(() -> completions[0]++);

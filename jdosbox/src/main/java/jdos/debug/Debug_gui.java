@@ -313,7 +313,8 @@ public class Debug_gui {
         }
       }
 
-      String prefix = Debug.DEBUG_HasBreakpoint(address)
+      String prefix = Debug.DEBUG_HasBreakpoint(
+          CPU_Regs.reg_csVal.dword & 0xFFFF, currentOffset, address)
           ? "*"
           : line == 0 ? ">" : " ";
       String text = String.format(Locale.ROOT, "%s%04X:%08X  %-18s %-27s",
@@ -791,7 +792,8 @@ public class Debug_gui {
       Debug.BreakpointDetails breakpoint = breakpointList.getSelectedValue();
       if (breakpoint != null) {
         Debug.DEBUG_RemoveBreakpoint(
-            breakpoint.getType(), breakpoint.getLinearAddress());
+            breakpoint.getType(), breakpoint.getSegment(), breakpoint.getOffset(),
+            breakpoint.getLinearAddress());
         breakpointModel.clear();
         for (Debug.BreakpointDetails remaining : Debug.DEBUG_GetBreakpoints()) {
           breakpointModel.addElement(remaining);
@@ -804,7 +806,8 @@ public class Debug_gui {
       Debug.BreakpointDetails breakpoint = breakpointList.getSelectedValue();
       if (breakpoint != null) {
         Debug.DEBUG_SetBreakpointEnabled(
-            breakpoint.getType(), breakpoint.getLinearAddress(), !breakpoint.isEnabled());
+            breakpoint.getType(), breakpoint.getSegment(), breakpoint.getOffset(),
+            breakpoint.getLinearAddress(), !breakpoint.isEnabled());
         breakpointModel.clear();
         for (Debug.BreakpointDetails remaining : Debug.DEBUG_GetBreakpoints()) {
           breakpointModel.addElement(remaining);

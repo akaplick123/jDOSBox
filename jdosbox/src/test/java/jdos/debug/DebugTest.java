@@ -3,6 +3,7 @@ package jdos.debug;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import jdos.cpu.Callback;
+import jdos.cpu.CPU_Regs;
 import jdos.cpu.Paging;
 import jdos.hardware.Memory;
 import jdos.misc.setup.Property;
@@ -46,5 +47,18 @@ class DebugTest {
     assertThat(result).isEqualTo(Callback.CBRET_NONE);
     assertThat(Debug.DEBUG_IsPauseRequested()).isTrue();
     Debug.DEBUG_Resume();
+  }
+
+  @Test
+  void instructionBreakpointMatchesSegmentAndOffsetNotLinearAddress() {
+    Debug.DEBUG_AddInstructionBreakpoint(0x0A21, 0, 0xA210);
+    CPU_Regs.reg_csPhys.dword = 0xA210;
+    CPU_Regs.reg_eip = 0;
+    CPU_Regs.reg_csVal.dword = 0x2313;
+
+    assertThat(Debug.DEBUG_Breakpoint()).isFalse();
+
+    CPU_Regs.reg_csVal.dword = 0x0A21;
+    assertThat(Debug.DEBUG_Breakpoint()).isTrue();
   }
 }

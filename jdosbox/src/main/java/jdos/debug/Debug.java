@@ -264,7 +264,8 @@ public class Debug {
 
     synchronized (breakpointDetails) {
       BreakpointDetails instruction = breakpointDetails.get(
-          breakpointKey(BreakpointType.INSTRUCTION, address));
+          breakpointKey(BreakpointType.INSTRUCTION,
+              CPU_Regs.reg_csVal.dword & 0xFFFF, CPU_Regs.reg_eip, address));
       if (instruction != null && instruction.isEnabled()) {
         return true;
       }
@@ -291,20 +292,28 @@ public class Debug {
   }
 
   public static boolean DEBUG_ToggleBreakpoint() {
-    return DEBUG_ToggleBreakpointAt(CPU_Regs.reg_csPhys.dword + CPU_Regs.reg_eip);
+    return DEBUG_ToggleBreakpointAt(
+        CPU_Regs.reg_csVal.dword & 0xFFFF,
+        CPU_Regs.reg_eip,
+        CPU_Regs.reg_csPhys.dword + CPU_Regs.reg_eip);
   }
 
   public static boolean DEBUG_ToggleBreakpointAt(int address) {
+    return DEBUG_ToggleBreakpointAt(
+        CPU_Regs.reg_csVal.dword & 0xFFFF, CPU_Regs.reg_eip, address);
+  }
+
+  public static boolean DEBUG_ToggleBreakpointAt(int segment, int offset, int address) {
     boolean added;
     synchronized (breakpointDetails) {
-      if (breakpointDetails.remove(breakpointKey(BreakpointType.INSTRUCTION, address)) != null) {
+      String key = breakpointKey(BreakpointType.INSTRUCTION, segment, offset, address);
+      if (breakpointDetails.remove(key) != null) {
         updateHasBreakpoints();
         added = false;
       } else {
         breakpointDetails.put(
-            breakpointKey(BreakpointType.INSTRUCTION, address),
-            new BreakpointDetails(BreakpointType.INSTRUCTION,
-                CPU_Regs.reg_csVal.dword & 0xFFFF, CPU_Regs.reg_eip, address, true));
+            key,
+            new BreakpointDetails(BreakpointType.INSTRUCTION, segment, offset, address, true));
         updateHasBreakpoints();
         added = true;
       }
@@ -319,8 +328,14 @@ public class Debug {
   }
 
   public static void DEBUG_RemoveBreakpointAt(int address) {
+    DEBUG_RemoveBreakpointAt(
+        CPU_Regs.reg_csVal.dword & 0xFFFF, CPU_Regs.reg_eip, address);
+  }
+
+  public static void DEBUG_RemoveBreakpointAt(int segment, int offset, int address) {
     synchronized (breakpointDetails) {
-      breakpointDetails.remove(breakpointKey(BreakpointType.INSTRUCTION, address));
+      breakpointDetails.remove(
+          breakpointKey(BreakpointType.INSTRUCTION, segment, offset, address));
       updateHasBreakpoints();
     }
     refreshBreakpointViews();
@@ -337,7 +352,7 @@ public class Debug {
   public static void DEBUG_AddInstructionBreakpoint(int segment, int offset, int address) {
     synchronized (breakpointDetails) {
       breakpointDetails.put(
-          breakpointKey(BreakpointType.INSTRUCTION, address),
+          breakpointKey(BreakpointType.INSTRUCTION, segment, offset, address),
           new BreakpointDetails(BreakpointType.INSTRUCTION, segment, offset, address, true));
       updateHasBreakpoints();
     }
@@ -347,7 +362,7 @@ public class Debug {
   public static void DEBUG_AddMemoryBreakpoint(int segment, int offset, int address) {
     synchronized (breakpointDetails) {
       breakpointDetails.put(
-          breakpointKey(BreakpointType.MEMORY, address),
+          breakpointKey(BreakpointType.MEMORY, segment, offset, address),
           new BreakpointDetails(BreakpointType.MEMORY, segment, offset, address, true));
       updateHasBreakpoints();
     }
@@ -355,8 +370,14 @@ public class Debug {
   }
 
   public static void DEBUG_RemoveBreakpoint(BreakpointType type, int address) {
+    DEBUG_RemoveBreakpoint(
+        type, CPU_Regs.reg_csVal.dword & 0xFFFF, CPU_Regs.reg_eip, address);
+  }
+
+  public static void DEBUG_RemoveBreakpoint(
+      BreakpointType type, int segment, int offset, int address) {
     synchronized (breakpointDetails) {
-      breakpointDetails.remove(breakpointKey(type, address));
+      breakpointDetails.remove(breakpointKey(type, segment, offset, address));
       updateHasBreakpoints();
     }
     refreshBreakpointViews();
@@ -364,8 +385,15 @@ public class Debug {
 
   public static void DEBUG_SetBreakpointEnabled(BreakpointType type, int address,
       boolean enabled) {
+    DEBUG_SetBreakpointEnabled(
+        type, CPU_Regs.reg_csVal.dword & 0xFFFF, CPU_Regs.reg_eip, address, enabled);
+  }
+
+  public static void DEBUG_SetBreakpointEnabled(
+      BreakpointType type, int segment, int offset, int address, boolean enabled) {
     synchronized (breakpointDetails) {
-      BreakpointDetails details = breakpointDetails.get(breakpointKey(type, address));
+      BreakpointDetails details = breakpointDetails.get(
+          breakpointKey(type, segment, offset, address));
       if (details != null) {
         details.setEnabled(enabled);
         if (enabled) {
@@ -387,7 +415,11 @@ public class Debug {
     }
   }
 
-  private static String breakpointKey(BreakpointType type, int address) {
+  private static String breakpointKey(
+      BreakpointType type, int segment, int offset, int address) {
+    if (type == BreakpointType.INSTRUCTION) {
+      return type.name() + ":" + (segment & 0xFFFF) + ":" + offset;
+    }
     return type.name() + ":" + address;
   }
 
@@ -416,14 +448,19 @@ public class Debug {
   }
 
   public static boolean DEBUG_HasBreakpoint(int address) {
+    return DEBUG_HasBreakpoint(
+        CPU_Regs.reg_csVal.dword & 0xFFFF, CPU_Regs.reg_eip, address);
+  }
+
+  public static boolean DEBUG_HasBreakpoint(int segment, int offset, int address) {
     synchronized (breakpointDetails) {
       BreakpointDetails instruction = breakpointDetails.get(
-          breakpointKey(BreakpointType.INSTRUCTION, address));
+          breakpointKey(BreakpointType.INSTRUCTION, segment, offset, address));
       if (instruction != null && instruction.isEnabled()) {
         return true;
       }
       BreakpointDetails memory = breakpointDetails.get(
-          breakpointKey(BreakpointType.MEMORY, address));
+          breakpointKey(BreakpointType.MEMORY, segment, offset, address));
       return memory != null && memory.isEnabled();
     }
   }

@@ -19,6 +19,8 @@ atlassian-ide-plugin.xml
 # Log file
 *.log
 CPULOG.txt
+MEMDUMP.BIN
+MEMDUMP.TXT
 
 # BlueJ files
 *.ctxt

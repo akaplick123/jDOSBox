@@ -462,7 +462,8 @@ public class Debug_gui {
   public static void DBGUI_StartUp() {
     Debug.cycle_count = 0;
     int siOffset = getMemoryRegisterOffset(CPU_Regs.reg_esi.dword);
-    memorySnapshotAddress = CPU_Regs.reg_dsPhys.dword + siOffset;
+    memorySnapshotAddress = setMemorySnapshot(
+        CPU_Regs.reg_dsVal.dword, siOffset, CPU_Regs.reg_dsPhys.dword);
     MakePairs();
     MakeSubWindows();
 
@@ -604,9 +605,13 @@ public class Debug_gui {
     nextButton.addActionListener(event -> adjustMemoryOffset(16));
     JButton goToButton = new JButton("Go to...");
     goToButton.addActionListener(event -> promptMemoryAddress());
+    JButton exportButton = new JButton("Export");
+    exportButton.setToolTipText("Write 256 bytes from the current memory address to both dump files");
+    exportButton.addActionListener(event -> exportMemoryDump());
     addressControls.add(previousButton);
     addressControls.add(nextButton);
     addressControls.add(goToButton);
+    addressControls.add(exportButton);
 
     JPanel content = new JPanel(new BorderLayout());
     JPanel controls = new JPanel(new BorderLayout());
@@ -877,8 +882,35 @@ public class Debug_gui {
     int offset = Integer.parseInt(parts[1], 16);
     customMemorySegment = segment;
     customMemoryOffset = offset;
-    memorySnapshotAddress = resolveMemoryAddress(segment, offset);
     setMemoryView(MemoryView.CUSTOM);
+  }
+
+  private static void exportMemoryDump() {
+    String input = JOptionPane.showInputDialog(frame, "How many bytes should be exported?");
+    if (input == null) {
+      return;
+    }
+    long length;
+    try {
+      length = Long.parseLong(input.trim());
+      if (length <= 0 || length > 0xFFFFFFFFL) {
+        throw new NumberFormatException();
+      }
+    } catch (NumberFormatException e) {
+      JOptionPane.showMessageDialog(frame,
+          "Enter a positive byte count up to 4294967295.",
+          "Invalid memory dump length", JOptionPane.ERROR_MESSAGE);
+      return;
+    }
+
+    try {
+      MemDump.export(memorySnapshotSegment, memorySnapshotOffset,
+          memorySnapshotAddress, length);
+    } catch (IOException e) {
+      DEBUG_ShowMsg("DEBUG: Memory dump failed: %s\n", e.getMessage());
+      return;
+    }
+    DEBUG_ShowMsg("DEBUG: Exported %d bytes to MEMDUMP.TXT and MEMDUMP.BIN\n", length);
   }
 
   private static void bindMemoryShortcut(JPanel content, JTextArea area, int keyCode,
@@ -902,41 +934,48 @@ public class Debug_gui {
     memoryView = view;
     memoryOffsetDelta = 0;
     memorySnapshotAddress = switch (view) {
-      case CODE -> {
-        memorySnapshotSegment = CPU_Regs.reg_csVal.dword & 0xFFFF;
-        memorySnapshotOffset = CPU_Regs.reg_eip;
-        yield CPU_Regs.reg_csPhys.dword + CPU_Regs.reg_eip;
-      }
+      case CODE -> setMemorySnapshot(
+          CPU_Regs.reg_csVal.dword, CPU_Regs.reg_eip, CPU_Regs.reg_csPhys.dword);
       case STACK -> {
-        int stackOffset = getMemoryRegisterOffset(CPU_Regs.reg_esp.dword);
-        yield CPU_Regs.reg_ssPhys.dword + stackOffset;
+        int offset = getMemoryRegisterOffset(CPU_Regs.reg_esp.dword);
+        yield setMemorySnapshot(CPU_Regs.reg_ssVal.dword, offset, CPU_Regs.reg_ssPhys.dword);
       }
       case ES_DI -> {
-        int diOffset = getMemoryRegisterOffset(CPU_Regs.reg_edi.dword);
-        yield CPU_Regs.reg_esPhys.dword + diOffset;
+        int offset = getMemoryRegisterOffset(CPU_Regs.reg_edi.dword);
+        yield setMemorySnapshot(CPU_Regs.reg_esVal.dword, offset, CPU_Regs.reg_esPhys.dword);
       }
       case DS_DX -> {
-        int dxOffset = getMemoryRegisterOffset(CPU_Regs.reg_edx.dword);
-        yield CPU_Regs.reg_dsPhys.dword + dxOffset;
+        int offset = getMemoryRegisterOffset(CPU_Regs.reg_edx.dword);
+        yield setMemorySnapshot(CPU_Regs.reg_dsVal.dword, offset, CPU_Regs.reg_dsPhys.dword);
       }
       case ES_BX -> {
-        int bxOffset = getMemoryRegisterOffset(CPU_Regs.reg_ebx.dword);
-        yield CPU_Regs.reg_esPhys.dword + bxOffset;
+        int offset = getMemoryRegisterOffset(CPU_Regs.reg_ebx.dword);
+        yield setMemorySnapshot(CPU_Regs.reg_esVal.dword, offset, CPU_Regs.reg_esPhys.dword);
       }
-      case CUSTOM -> resolveMemoryAddress(customMemorySegment, customMemoryOffset);
-      default -> {
-        int siOffset = getMemoryRegisterOffset(CPU_Regs.reg_esi.dword);
-        yield CPU_Regs.reg_dsPhys.dword + siOffset;
+      case CUSTOM -> setMemorySnapshot(customMemorySegment, customMemoryOffset);
+      case DATA -> {
+        int offset = getMemoryRegisterOffset(CPU_Regs.reg_esi.dword);
+        yield setMemorySnapshot(CPU_Regs.reg_dsVal.dword, offset, CPU_Regs.reg_dsPhys.dword);
       }
     };
     refreshMemoryPanel();
   }
 
+  private static int setMemorySnapshot(int segment, int offset) {
+    memorySnapshotSegment = segment & 0xFFFF;
+    memorySnapshotOffset = offset;
+    return resolveMemoryAddress(segment, offset);
+  }
+
+  private static int setMemorySnapshot(int segment, int offset, int segmentBase) {
+    memorySnapshotSegment = segment & 0xFFFF;
+    memorySnapshotOffset = offset;
+    return segmentBase + offset;
+  }
+
   private static void adjustMemoryOffset(int delta) {
     memorySnapshotAddress += delta;
-    if (memoryView == MemoryView.CODE) {
-      memorySnapshotOffset += delta;
-    }
+    memorySnapshotOffset += delta;
     memoryOffsetDelta = 0;
     refreshMemoryPanel();
   }

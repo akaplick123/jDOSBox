@@ -209,9 +209,18 @@ class CpuLogTest {
     cpuLog.start(CpuLog.LogType.LONG, 1);
     cpuLog.logCurrentInstruction();
 
+    String line = output.toString().stripTrailing();
+    assertThat(line).hasSize(248);
+    assertThat(line.substring(14, 70)).startsWith("and  [bx+di],ah ds:[7788]=ABCD");
+    assertThat(line.substring(74, 82)).isEqualTo("11223344");
+    assertThat(line.substring(87, 95)).isEqualTo("55667788");
+    assertThat(line.substring(177, 181)).isEqualTo("0200");
+    assertThat(line.substring(247, 248)).isEqualTo("0");
+
     assertThat(output.toString()).isEqualTo(
-        "1234:00000020  and  [bx+di],ah" + " ".repeat(25) + " ds:[7788]=ABCD"
-            + " EAX:11223344 EBX:55667788 ECX:99AABBCC EDX:DDEEFF00"
+        "1234:00000020 and  [bx+di],ah ds:[7788]=ABCD"
+            + " ".repeat(56 - "and  [bx+di],ah ds:[7788]=ABCD".length())
+            + "EAX:11223344 EBX:55667788 ECX:99AABBCC EDX:DDEEFF00"
             + " ESI:00000000 EDI:00000000 EBP:00000000 ESP:00000000"
             + " DS:0200 ES:0000 FS:0000 GS:0000 SS:0000"
             + " CF:1 ZF:1 SF:0 OF:0 AF:0 PF:0 IF:0\n");
@@ -233,8 +242,9 @@ class CpuLogTest {
     cpuLog.logCurrentInstruction();
 
     assertThat(output.toString()).isEqualTo(
-        "1234:00000020  mov  es,[bp-16]" + " ".repeat(25) + " ss:[FCD4]=3E97"
-            + " EAX:11223344 EBX:55667788 ECX:99AABBCC EDX:DDEEFF00"
+        "1234:00000020 mov  es,[bp-16] ss:[FCD4]=3E97"
+            + " ".repeat(56 - "mov  es,[bp-16] ss:[FCD4]=3E97".length())
+            + "EAX:11223344 EBX:55667788 ECX:99AABBCC EDX:DDEEFF00"
             + " ESI:00000000 EDI:00000000 EBP:0000FCEA ESP:00000000"
             + " DS:0000 ES:0000 FS:0000 GS:0000 SS:1000"
             + " CF:1 ZF:1 SF:0 OF:0 AF:0 PF:0 IF:0\n");
@@ -266,9 +276,16 @@ class CpuLogTest {
     cpuLog.start(CpuLog.LogType.LONG, 1);
     cpuLog.logCurrentInstruction();
 
+    String line = output.toString().stripTrailing();
+    assertThat(line).hasSize(248);
+    assertThat(line.substring(0, 14)).isEqualTo("4BD8:00000023 ");
+    assertThat(line.substring(14, 70)).startsWith("sub  bp,ax");
+    assertThat(line.substring(74, 82)).isEqualTo("00000E52");
+    assertThat(line.substring(247, 248)).isEqualTo("1");
+
     assertThat(output.toString()).isEqualTo(
-        "4BD8:00000023  sub  bp,ax" + " ".repeat(30)
-            + " EAX:00000E52 EBX:00002020 ECX:00007290 EDX:000002E5"
+        "4BD8:00000023 sub  bp,ax" + " ".repeat(56 - "sub  bp,ax".length())
+            + "EAX:00000E52 EBX:00002020 ECX:00007290 EDX:000002E5"
             + " ESI:0000E51E EDI:0000E51E EBP:00004BD8 ESP:000001FE"
             + " DS:0192 ES:4BD8 FS:0000 GS:0000 SS:4BFE"
             + " CF:0 ZF:0 SF:1 OF:0 AF:0 PF:1 IF:1\n");

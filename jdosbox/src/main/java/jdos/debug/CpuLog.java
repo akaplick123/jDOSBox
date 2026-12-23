@@ -226,15 +226,19 @@ class CpuLog {
     }
 
     String disassembly = CpuDisassembler.disassemble(offset, bytes, CPU_Regs.flags);
-    String disassemblyField = String.format(Locale.ROOT, "%-40s", disassembly);
     String memoryValue = formatMemoryValue(bytes, disassembly);
+    String instructionDescription = disassembly
+        + (memoryValue.isEmpty() ? "" : " " + memoryValue.trim());
+    if (instructionDescription.length() > 56) {
+      instructionDescription = instructionDescription.substring(0, 56);
+    }
+    String disassemblyField = String.format(Locale.ROOT, "%-56s", instructionDescription);
 
     StringBuilder result = new StringBuilder();
-    result.append(String.format(Locale.ROOT, "%04X:%08X  ", segment, offset));
+    result.append(String.format(Locale.ROOT, "%04X:%08X ", segment, offset));
     result.append(disassemblyField);
-    result.append(memoryValue);
     result.append(String.format(Locale.ROOT,
-        " EAX:%08X EBX:%08X ECX:%08X EDX:%08X",
+        "EAX:%08X EBX:%08X ECX:%08X EDX:%08X",
         CPU_Regs.reg_eax.dword,
         CPU_Regs.reg_ebx.dword,
         CPU_Regs.reg_ecx.dword,

@@ -26,6 +26,12 @@ class CpuDisassemblerTest {
   }
 
   @Test
+  void disassemblerPrintsMov9() {
+    assertThat(CpuDisassembler.disassemble(0, new int[] {0xB4, 0x09}, 0))
+        .isEqualTo("mov  ah,09");
+  }
+
+  @Test
   void disassemblerMarksWordMemoryImmediateAndFormatsNegativeDisplacement() {
     assertThat(CpuDisassembler.disassemble(0,
         new int[] {0x81, 0x3E, 0xED, 0x29, 0x02, 0x00}, 0))

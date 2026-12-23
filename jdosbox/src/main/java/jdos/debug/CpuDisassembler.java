@@ -317,10 +317,6 @@ public final class CpuDisassembler {
     return false;
   }
 
-  public static String disassemble(int offset, int[] bytes) {
-    return disassemble(offset, bytes, 0, false);
-  }
-
   public static String disassemble(int offset, int[] bytes, int flags) {
     return disassemble(offset, bytes, flags, false);
   }
@@ -738,7 +734,7 @@ public final class CpuDisassembler {
   private static String replaceImmediates(String template, int[] bytes, int operandIndex) {
     String result = template;
     if (result.contains("%Ib")) {
-      int value = operandIndex + 1 < bytes.length ? bytes[operandIndex + 1] & 0xFF : 0;
+      int value = operandIndex < bytes.length ? bytes[operandIndex] & 0xFF : 0;
       result = result.replace("%Ib", String.format(Locale.ROOT, "%02X", value));
     }
     if (result.contains("%Iw")) {

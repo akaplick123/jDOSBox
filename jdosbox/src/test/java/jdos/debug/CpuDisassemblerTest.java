@@ -40,6 +40,10 @@ class CpuDisassemblerTest {
     assertThat(CpuDisassembler.disassemble(0,
         new int[] {0x8E, 0x46, 0xEA}, 0))
         .isEqualTo("mov  es,[bp-16]");
+
+    assertThat(CpuDisassembler.disassemble(0,
+        new int[] {0x8D, 0x16, 0x02, 0x00}, 0))
+        .isEqualTo("lea  dx,[0002]");
   }
 
   @Test

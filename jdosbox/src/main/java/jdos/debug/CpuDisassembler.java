@@ -48,7 +48,7 @@ public final class CpuDisassembler {
       "%g0 %Eb,%Ib", "%g0 %Ev,%Iv", "%g0 %Eb,%Ib", "%g0 %Ev,%Ix",
       "test %Eb,%Gb", "test %Ev,%Gv", "xchg %Eb,%Gb", "xchg %Ev,%Gv",
       "mov %Eb,%Gb", "mov %Ev,%Gv", "mov %Gb,%Eb", "mov %Gv,%Ev",
-      "mov %Ew,%Sw", "lea %Gv,%M", "mov %Sw,%Ew", "pop %Ev",
+      "mov %Ew,%Sw", "lea %Gv,%M ", "mov %Sw,%Ew", "pop %Ev",
       "nop", "xchg ecx,eax", "xchg edx,eax", "xchg ebx,eax",
       "xchg esp,eax", "xchg ebp,eax", "xchg esi,eax", "xchg edi,eax",
       "cbw", "cwd", "call %Ap", "fwait",

@@ -210,20 +210,20 @@ class CpuLogTest {
     cpuLog.logCurrentInstruction();
 
     String line = output.toString().stripTrailing();
-    assertThat(line).hasSize(248);
-    assertThat(line.substring(14, 70)).startsWith("and  [bx+di],ah ds:[7788]=ABCD");
-    assertThat(line.substring(74, 82)).isEqualTo("11223344");
-    assertThat(line.substring(87, 95)).isEqualTo("55667788");
-    assertThat(line.substring(177, 181)).isEqualTo("0200");
-    assertThat(line.substring(247, 248)).isEqualTo("0");
+    assertThat(line).contains("and  [bx+di],ah");
+    assertThat(line).contains("ds:[7788]=ABCD");
+    assertThat(line).contains("EAX:11223344");
+    assertThat(line).contains("EBX:55667788");
+    assertThat(line).contains("DS:0200");
+    assertThat(line).contains("IF:0");
 
-    assertThat(output.toString()).isEqualTo(
-        "1234:00000020 and  [bx+di],ah ds:[7788]=ABCD"
-            + " ".repeat(56 - "and  [bx+di],ah ds:[7788]=ABCD".length())
-            + "EAX:11223344 EBX:55667788 ECX:99AABBCC EDX:DDEEFF00"
+    assertThat(line).isEqualTo(
+        "1234:00000020 and  [bx+di],ah                          ds:[7788]=ABCD"
+            + " EAX:11223344 EBX:55667788 ECX:99AABBCC EDX:DDEEFF00"
             + " ESI:00000000 EDI:00000000 EBP:00000000 ESP:00000000"
             + " DS:0200 ES:0000 FS:0000 GS:0000 SS:0000"
-            + " CF:1 ZF:1 SF:0 OF:0 AF:0 PF:0 IF:0\n");
+            + " CF:1 ZF:1 SF:0 OF:0 AF:0 PF:0 IF:0");
+    assertThat(line).hasSize(248);
   }
 
   @Test
@@ -242,9 +242,8 @@ class CpuLogTest {
     cpuLog.logCurrentInstruction();
 
     assertThat(output.toString()).isEqualTo(
-        "1234:00000020 mov  es,[bp-16] ss:[FCD4]=3E97"
-            + " ".repeat(56 - "mov  es,[bp-16] ss:[FCD4]=3E97".length())
-            + "EAX:11223344 EBX:55667788 ECX:99AABBCC EDX:DDEEFF00"
+        "1234:00000020 mov  es,[bp-16]                          ss:[FCD4]=3E97"
+            + " EAX:11223344 EBX:55667788 ECX:99AABBCC EDX:DDEEFF00"
             + " ESI:00000000 EDI:00000000 EBP:0000FCEA ESP:00000000"
             + " DS:0000 ES:0000 FS:0000 GS:0000 SS:1000"
             + " CF:1 ZF:1 SF:0 OF:0 AF:0 PF:0 IF:0\n");

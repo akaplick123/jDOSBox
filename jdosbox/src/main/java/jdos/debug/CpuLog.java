@@ -226,11 +226,14 @@ class CpuLog {
     }
 
     String disassembly = CpuDisassembler.disassemble(offset, bytes, CPU_Regs.flags);
-    String memoryValue = formatMemoryValue(bytes, disassembly);
-    String instructionDescription = disassembly
-        + (memoryValue.isEmpty() ? "" : " " + memoryValue.trim());
-    if (instructionDescription.length() > 56) {
-      instructionDescription = instructionDescription.substring(0, 56);
+    String memoryValue = formatMemoryValue(bytes, disassembly).trim();
+    String instructionDescription;
+    if (disassembly.length() + memoryValue.length() < 56) {
+      instructionDescription = disassembly + " ".repeat(55 - memoryValue.length() - disassembly.length()) + memoryValue;
+    } else if (disassembly.length() < 56) {
+      instructionDescription = disassembly;
+    } else {
+      instructionDescription = disassembly.substring(0, 56);
     }
     String disassemblyField = String.format(Locale.ROOT, "%-56s", instructionDescription);
 

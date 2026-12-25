@@ -3,6 +3,8 @@ package jdos.debug;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.HexFormat;
+import java.util.Locale;
+import java.util.Map;
 import java.util.stream.Stream;
 import jdos.cpu.CPU_Regs;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -11,19 +13,33 @@ import org.junit.jupiter.params.provider.MethodSource;
 
 class CpuDisassemblerTest {
 
-  @ParameterizedTest(name = "{1} -> \"{4}\"")
+  private static final Map<String, Integer> FLAG_BITS = Map.of(
+      "CF", CPU_Regs.CF,
+      "PF", CPU_Regs.PF,
+      "ZF", CPU_Regs.ZF,
+      "SF", CPU_Regs.SF,
+      "OF", CPU_Regs.OF);
+
+  @ParameterizedTest(name = "{2} -> \"{3}\"")
   @MethodSource("instructionCases")
   void shouldMatchLengthAndDescription(
-      int ip, String hexBytes, int expectedLength, int flags, String expectedDescription) {
+      String setup, String hexBytes, int expectedLength, String expectedDescription) {
+    DisassemblyState state = parseSetup(setup);
     int[] bytes = parseHex(hexBytes);
 
     assertThat(CpuDisassembler.getInstructionLength(bytes))
         .as("Instruction length for %s", hexBytes)
         .isEqualTo(expectedLength);
 
-    assertThat(CpuDisassembler.disassemble(ip, bytes, flags))
-        .as("Disassembly for %s at IP=0x%X", hexBytes, ip)
-        .isEqualTo(expectedDescription);
+    if (state.ip() == 0) {
+      assertThat(CpuDisassembler.disassemble(0, bytes, state.flags()))
+          .as("Disassembly for %s", hexBytes)
+          .isEqualTo(expectedDescription);
+    } else {
+      assertThat(CpuDisassembler.disassemble(state.ip(), bytes, state.flags()))
+          .as("Disassembly for %s at IP=0x%X", hexBytes, state.ip())
+          .isEqualTo(expectedDescription);
+    }
   }
 
   static Stream<Arguments> instructionCases() {
@@ -67,20 +83,57 @@ class CpuDisassemblerTest {
         arguments("8D 16 02 00", 4, "lea  dx,[0002]"),
 
         // Short & near jumps (taken vs. not taken)
-        arguments(0x34, "75 ED", 2, CPU_Regs.ZF, "jne  00000023 ($-13)            (no jmp)"),
-        arguments(0x34, "75 ED", 2, 0, "jne  00000023 ($-13)            (up)"),
-        arguments(0x34, "EB ED", 2, 0, "jmp  00000023 ($-13)            (up)"),
-        arguments(0x100, "0F 85 80 FF", 4, 0, "jne  00000084 ($-80)            (up)"));
+        arguments("EIP=34;ZF=1", "75 ED", 2, "jne  00000023 ($-13)            (no jmp)"),
+        arguments("EIP=34;ZF=0", "75 ED", 2, "jne  00000023 ($-13)            (up)"),
+        arguments("EIP=34", "EB ED", 2, "jmp  00000023 ($-13)            (up)"),
+        arguments("EIP=100", "0F 85 80 FF", 4, "jne  00000084 ($-80)            (up)"));
   }
 
   private static Arguments arguments(String hexBytes, int expectedLength,
       String expectedDescription) {
-    return arguments(0, hexBytes, expectedLength, 0, expectedDescription);
+    return arguments("", hexBytes, expectedLength, expectedDescription);
   }
 
-  private static Arguments arguments(int ip, String hexBytes, int expectedLength, int flags,
+  private static Arguments arguments(String setup, String hexBytes, int expectedLength,
       String expectedDescription) {
-    return Arguments.of(ip, hexBytes, expectedLength, flags, expectedDescription);
+    return Arguments.of(setup, hexBytes, expectedLength, expectedDescription);
+  }
+
+  private static DisassemblyState parseSetup(String setup) {
+    int ip = 0;
+    int flags = 0;
+    if (setup == null || setup.isBlank()) {
+      return new DisassemblyState(ip, flags);
+    }
+
+    for (String assignment : setup.split(";")) {
+      String[] parts = assignment.trim().split("=", 2);
+      if (parts.length != 2 || parts[0].isBlank() || parts[1].isBlank()) {
+        throw new IllegalArgumentException("Invalid disassembler setup: " + assignment);
+      }
+
+      String name = parts[0].trim().toUpperCase(Locale.ROOT);
+      String value = parts[1].trim();
+      if (name.equals("EIP")) {
+        String hexValue = value.startsWith("0x") ? value.substring(2) : value;
+        ip = Integer.parseUnsignedInt(hexValue, 16);
+      } else {
+        Integer flagBit = FLAG_BITS.get(name);
+        if (flagBit == null) {
+          throw new IllegalArgumentException("Unsupported disassembler state: " + name);
+        }
+        int enabled = Integer.parseInt(value);
+        if (enabled != 0 && enabled != 1) {
+          throw new IllegalArgumentException("Flag value must be 0 or 1: " + assignment);
+        }
+        flags = enabled == 1 ? flags | flagBit : flags & ~flagBit;
+      }
+    }
+    return new DisassemblyState(ip, flags);
+  }
+
+  private record DisassemblyState(int ip, int flags) {
+
   }
 
   private static int[] parseHex(String hex) {

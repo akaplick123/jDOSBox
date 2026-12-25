@@ -175,6 +175,7 @@ public final class CpuDisassembler {
         return operandIndex + 2;
       }
       if ((opcode >= 0x70 && opcode <= 0x7F)
+          || opcode == 0xE0 || opcode == 0xE1
           || opcode == 0xE2 || opcode == 0xE3
           || opcode == 0xEB) {
         return operandIndex + 1;
@@ -583,16 +584,7 @@ public final class CpuDisassembler {
       int rm = modrm & 7;
       int reg = (modrm >>> 3) & 7;
       if (mod == 3) {
-        if (escape == 0) {
-          String[] operations = {
-              "fadd", "fmul", "fcom", "fcomp", "fsub", "fsubr", "fdiv", "fdivr"
-          };
-          int operation = reg;
-          if (operation <= 7) {
-            return operations[operation] + " st0,st" + rm;
-          }
-        }
-        return "fpu";
+        return formatFpuRegister(escape, modrm);
       }
       String[] operations = {
           "fadd", "fmul", "fcom", "fcomp", "fsub", "fsubr", "fdiv", "fdivr"
@@ -618,10 +610,18 @@ public final class CpuDisassembler {
       String remainder = template.length() > 3 ? template.substring(3).trim() : "";
       if (group == 4) {
         boolean farPointer = reg == 3 || reg == 5;
-        boolean byteSize = bytes.length > 0 && bytes[0] == 0xFE;
+        boolean byteSize = bytes[operandIndex - 1] == 0xFE;
         String operand = formatModRm(bytes, modrmIndex, byteSize);
         if (isWordMemoryOperand(modrm, "")) {
           operand = (farPointer ? "dword " : "word ") + operand;
+        }
+        return mnemonic + " " + operand;
+      }
+      if (group == 2) {
+        boolean byteSize = bytes[operandIndex - 1] == 0xF6;
+        String operand = formatModRm(bytes, modrmIndex, byteSize);
+        if (((modrm >>> 6) & 3) != 3) {
+          operand = (byteSize ? "byte " : "word ") + operand;
         }
         return mnemonic + " " + operand;
       }
@@ -673,6 +673,81 @@ public final class CpuDisassembler {
     result = result.replace("%2", "two-byte");
     result = result.replaceAll("%[A-Za-z][A-Za-z0-9]*", "");
     return result.trim();
+  }
+
+  private static String formatFpuRegister(int escape, int modrm) {
+    int reg = (modrm >>> 3) & 7;
+    int rm = modrm & 7;
+    return switch (escape) {
+      case 0 -> {
+        String[] operations = {
+            "fadd", "fmul", "fcom", "fcomp", "fsub", "fsubr", "fdiv", "fdivr"
+        };
+        yield operations[reg] + " st0,st" + rm;
+      }
+      case 1 -> formatFpuD9(modrm, rm);
+      case 2 -> modrm == 0xE9 ? "fucompp" : "fpu";
+      case 3 -> modrm == 0xE3 ? "fninit" : "fpu";
+      case 4 -> {
+        String[] operations = {
+            "fadd", "fmul", "fcom", "fcomp", "fsubr", "fsub", "fdivr", "fdiv"
+        };
+        yield operations[reg] + " st" + rm + ",st0";
+      }
+      case 5 -> {
+        String[] operations = {
+            "ffree", "fpu", "fst", "fstp", "fucom", "fucomp", "fpu", "fpu"
+        };
+        yield operations[reg] + (reg == 1 || reg >= 6 ? "" : " st" + rm);
+      }
+      case 6 -> {
+        String[] operations = {
+            "faddp", "fmulp", "fpu", "fpu", "fsubrp", "fsubp", "fdivrp", "fdivp"
+        };
+        yield operations[reg] + (reg == 2 || reg == 3 ? "" : " st" + rm + ",st0");
+      }
+      case 7 -> modrm == 0xE0 ? "fnstsw ax" : "fpu";
+      default -> "fpu";
+    };
+  }
+
+  private static String formatFpuD9(int modrm, int rm) {
+    if (modrm >= 0xC0 && modrm <= 0xC7) {
+      return "fld st" + rm;
+    }
+    if (modrm >= 0xC8 && modrm <= 0xCF) {
+      return "fxch st" + rm;
+    }
+    return switch (modrm) {
+      case 0xE0 -> "fchs";
+      case 0xE1 -> "fabs";
+      case 0xE4 -> "ftst";
+      case 0xE5 -> "fxam";
+      case 0xE8 -> "fld1";
+      case 0xE9 -> "fldl2t";
+      case 0xEA -> "fldl2e";
+      case 0xEB -> "fldpi";
+      case 0xEC -> "fldlg2";
+      case 0xED -> "fldln2";
+      case 0xEE -> "fldz";
+      case 0xF0 -> "f2xm1";
+      case 0xF1 -> "fyl2x";
+      case 0xF2 -> "fptan";
+      case 0xF3 -> "fpatan";
+      case 0xF4 -> "fxtract";
+      case 0xF5 -> "fprem1";
+      case 0xF6 -> "fdecstp";
+      case 0xF7 -> "fincstp";
+      case 0xF8 -> "fprem";
+      case 0xF9 -> "fyl2xp1";
+      case 0xFA -> "fsqrt";
+      case 0xFB -> "fsincos";
+      case 0xFC -> "frndint";
+      case 0xFD -> "fscale";
+      case 0xFE -> "fsin";
+      case 0xFF -> "fcos";
+      default -> "fpu";
+    };
   }
 
   private static boolean isWordMemoryOperand(int modrm, String remainder) {

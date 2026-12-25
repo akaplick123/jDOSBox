@@ -2,11 +2,15 @@ package jdos.debug;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.charset.StandardCharsets;
 import java.util.HexFormat;
 import java.util.Locale;
 import java.util.Map;
 import java.util.stream.Stream;
 import jdos.cpu.CPU_Regs;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -91,6 +95,8 @@ class CpuDisassemblerTest {
         arguments("3E FF 76 F8 0E", 4, "push word ds:[bp-08]"),
         arguments("2E D8 00", 3, "fadd dword cs:[bx+si]"),
         arguments("2E 8A BF FE FF", 5, "mov  bh,cs:[bx-0002]"),
+        arguments("DE E9", 2, "fsubp st1,st0"),
+        arguments("F7 D0", 2, "not  ax"),
 
         // Single-byte & immediate PUSH / NOP
         arguments("73 08", 2, "jnc  0000000A ($+08)            (down)"),
@@ -110,6 +116,7 @@ class CpuDisassemblerTest {
         arguments("97", 1, "xchg di,ax"),
 
         // ALU, MOV, CMP & LEA
+        arguments("05 01 00", 3, "add  ax,0001"),
         arguments("80 D5 20", 3, "adc  ch,20"),
         arguments("80 E3 20", 3, "and  bl,20"),
         arguments("80 F9 20", 3, "cmp  cl,20"),
@@ -173,6 +180,48 @@ class CpuDisassemblerTest {
         arguments("EIP=34;ZF=0", "75 ED", 2, "jne  00000023 ($-13)            (up)"),
         arguments("EIP=34", "EB ED", 2, "jmp  00000023 ($-13)            (up)"),
         arguments("EIP=100", "0F 85 80 FF", 4, "jne  00000084 ($-80)            (up)"));
+  }
+
+  @ParameterizedTest(name = "Known opcode pattern: {0}")
+  @MethodSource("knownOpcodePatterns")
+  void shouldDecodeEveryKnownOpcodePattern(
+      String pattern, String concreteBytes, String expectedDescription) {
+    int expectedLength = pattern.split(" ").length;
+    int[] bytes = parseHex(concreteBytes);
+
+    assertThat(CpuDisassembler.getInstructionLength(bytes))
+        .as("Instruction length for known pattern %s", pattern)
+        .isEqualTo(expectedLength);
+
+    String disassembly = CpuDisassembler.disassemble(0, bytes, 0);
+    assertThat(disassembly)
+        .as("Disassembly for known pattern %s", pattern)
+        .isEqualTo(expectedDescription);
+  }
+
+  static Stream<Arguments> knownOpcodePatterns() {
+    try (var input = CpuDisassemblerTest.class.getResourceAsStream("known-opcode-patterns.txt")) {
+      if (input == null) {
+        throw new IllegalStateException("Missing known opcode pattern test data");
+      }
+      return new String(input.readAllBytes(), StandardCharsets.UTF_8)
+          .lines()
+          .filter(line -> !line.isBlank() && !line.startsWith("#"))
+          .map(line -> {
+            String[] fields = line.split("\\|", 3);
+            if (fields.length != 3) {
+              throw new IllegalStateException("Invalid known opcode test row: " + line);
+            }
+            return Arguments.of(fields[0].trim(), fields[1].trim(), fields[2].trim());
+          });
+    } catch (IOException e) {
+      throw new UncheckedIOException(e);
+    }
+  }
+
+  @Test
+  void shouldIncludeEveryCatalogPattern() {
+    assertThat(knownOpcodePatterns().count()).isEqualTo(1083);
   }
 
   private static Arguments arguments(String hexBytes, int expectedLength,

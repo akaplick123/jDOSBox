@@ -273,8 +273,8 @@
 26 C7 47 arg1 arg2 arg3 | 26 C7 47 01 00 02 | mov  word es:[bx+01],0200
 26 C7 84 arg1 arg2 arg3 arg4 | 26 C7 84 01 00 02 00 | mov  word es:[si+0001],0002
 26 C7 87 arg1 arg2 arg3 arg4 | 26 C7 87 01 00 02 00 | mov  word es:[bx+0001],0002
-26 F6 47 arg1 arg2 | 26 F6 47 01 00 | test byte es:[bx+01]
-26 F7 47 arg1 arg2 arg3 | 26 F7 47 01 00 02 | test word es:[bx+01]
+26 F6 47 arg1 arg2 | 26 F6 47 01 00 | test byte es:[bx+01],00
+26 F7 47 arg1 arg2 arg3 | 26 F7 47 01 00 02 | test word es:[bx+01],0200
 26 F7 77 arg1 | 26 F7 77 01 | div  word es:[bx+01]
 26 F7 7F arg1 | 26 F7 7F 01 | idiv word es:[bx+01]
 26 FE 0E arg1 arg2 | 26 FE 0E 01 00 | dec  word es:[0001]
@@ -348,7 +348,7 @@
 2E D8 1E arg1 arg2 | 2E D8 1E 01 00 | fcomp dword cs:[0001]
 2E D9 06 arg1 arg2 | 2E D9 06 01 00 | fadd dword cs:[0001]
 2E DB 2E arg1 arg2 | 2E DB 2E 01 00 | fsubr dword cs:[0001]
-2E F7 06 arg1 arg2 arg3 arg4 | 2E F7 06 01 00 02 00 | test word cs:[0001]
+2E F7 06 arg1 arg2 arg3 arg4 | 2E F7 06 01 00 02 00 | test word cs:[0001],0002
 2E FF 94 arg1 arg2 | 2E FF 94 01 00 | call word cs:[si+0001]
 2E FF A7 arg1 arg2 | 2E FF A7 01 00 | jmp  word cs:[bx+0001]
 30 47 arg1 | 30 47 01 | xor  [bx+01],al
@@ -980,36 +980,36 @@ F3 A5 | F3 A5 | repe movsw
 F3 A6 | F3 A6 | repe cmpsb
 F3 AA | F3 AA | repe stosb
 F3 AB | F3 AB | repe stosw
-F6 06 arg1 arg2 arg3 | F6 06 01 00 02 | test byte [0001]
-F6 46 arg1 arg2 | F6 46 01 00 | test byte [bp+01]
-F6 86 arg1 arg2 arg3 | F6 86 01 00 02 | test byte [bp+0001]
-F6 87 arg1 arg2 arg3 | F6 87 01 00 02 | test byte [bx+0001]
-F6 C1 arg1 | F6 C1 01 | test cl
-F6 C4 arg1 | F6 C4 01 | test ah
+F6 06 arg1 arg2 arg3 | F6 06 01 00 02 | test byte [0001],02
+F6 46 arg1 arg2 | F6 46 01 00 | test byte [bp+01],00
+F6 86 arg1 arg2 arg3 | F6 86 01 00 02 | test byte [bp+0001],02
+F6 87 arg1 arg2 arg3 | F6 87 01 00 02 | test byte [bx+0001],02
+F6 C1 arg1 | F6 C1 01 | test cl,01
+F6 C4 arg1 | F6 C4 01 | test ah,01
 F6 D0 | F6 D0 | not  al
 F6 D3 | F6 D3 | not  bl
 F6 D7 | F6 D7 | not  bh
 F6 D9 | F6 D9 | neg  cl
 F6 E1 | F6 E1 | mul  cl
-F7 05 arg1 arg2 | F7 05 01 00 | test word [di]
-F7 06 arg1 arg2 arg3 arg4 | F7 06 01 00 02 00 | test word [0001]
+F7 05 arg1 arg2 | F7 05 01 00 | test word [di],0001
+F7 06 arg1 arg2 arg3 arg4 | F7 06 01 00 02 00 | test word [0001],0002
 F7 2E arg1 arg2 | F7 2E 01 00 | imul word [0001]
 F7 36 arg1 arg2 | F7 36 01 00 | div  word [0001]
 F7 3E arg1 arg2 | F7 3E 01 00 | idiv word [0001]
-F7 44 arg1 arg2 arg3 | F7 44 01 00 02 | test word [si+01]
-F7 46 arg1 arg2 arg3 | F7 46 01 00 02 | test word [bp+01]
+F7 44 arg1 arg2 arg3 | F7 44 01 00 02 | test word [si+01],0200
+F7 46 arg1 arg2 arg3 | F7 46 01 00 02 | test word [bp+01],0200
 F7 66 arg1 | F7 66 01 | mul  word [bp+01]
 F7 6C arg1 | F7 6C 01 | imul word [si+01]
 F7 6D arg1 | F7 6D 01 | imul word [di+01]
 F7 6E arg1 | F7 6E 01 | imul word [bp+01]
 F7 76 arg1 | F7 76 01 | div  word [bp+01]
 F7 7E arg1 | F7 7E 01 | idiv word [bp+01]
-F7 86 arg1 arg2 arg3 arg4 | F7 86 01 00 02 00 | test word [bp+0001]
-F7 C2 arg1 arg2 | F7 C2 01 00 | test dx
-F7 C3 arg1 arg2 | F7 C3 01 00 | test bx
-F7 C5 arg1 arg2 | F7 C5 01 00 | test bp
-F7 C6 arg1 arg2 | F7 C6 01 00 | test si
-F7 C7 arg1 arg2 | F7 C7 01 00 | test di
+F7 86 arg1 arg2 arg3 arg4 | F7 86 01 00 02 00 | test word [bp+0001],0002
+F7 C2 arg1 arg2 | F7 C2 01 00 | test dx,0001
+F7 C3 arg1 arg2 | F7 C3 01 00 | test bx,0001
+F7 C5 arg1 arg2 | F7 C5 01 00 | test bp,0001
+F7 C6 arg1 arg2 | F7 C6 01 00 | test si,0001
+F7 C7 arg1 arg2 | F7 C7 01 00 | test di,0001
 F7 D0 | F7 D0 | not  ax
 F7 D1 | F7 D1 | not  cx
 F7 D3 | F7 D3 | not  bx

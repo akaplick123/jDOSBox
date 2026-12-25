@@ -623,6 +623,13 @@ public final class CpuDisassembler {
         if (((modrm >>> 6) & 3) != 3) {
           operand = (byteSize ? "byte " : "word ") + operand;
         }
+        if (reg <= 1) {
+          int immediate = byteSize
+              ? immediateIndex < bytes.length ? bytes[immediateIndex] & 0xFF : 0
+              : readWordValue(bytes, immediateIndex);
+          return mnemonic + " " + operand + ","
+              + String.format(Locale.ROOT, byteSize ? "%02X" : "%04X", immediate);
+        }
         return mnemonic + " " + operand;
       }
       if (remainder.contains("%Ix")) {

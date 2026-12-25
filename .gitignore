@@ -18,7 +18,7 @@ atlassian-ide-plugin.xml
 
 # Log file
 *.log
-CPULOG.txt
+CPULOG.TXT
 MEMDUMP.BIN
 MEMDUMP.TXT
 

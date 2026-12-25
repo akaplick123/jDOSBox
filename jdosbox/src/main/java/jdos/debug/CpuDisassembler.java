@@ -168,14 +168,20 @@ public final class CpuDisassembler {
       }
     } else {
       int operandIndex = index + 1;
+      if (opcode <= 0x3F && (opcode & 0x07) == 0x04) {
+        return operandIndex + 1;
+      }
+      if (opcode <= 0x3F && (opcode & 0x07) == 0x05) {
+        return operandIndex + 2;
+      }
       if ((opcode >= 0x70 && opcode <= 0x7F)
           || opcode == 0xEB || opcode == 0xE3) {
         return operandIndex + 1;
       }
-      if (opcode == 0xE8 || opcode == 0xE9 || opcode == 0xEA
+      if (opcode == 0x9A || opcode == 0xE8 || opcode == 0xE9 || opcode == 0xEA
           || opcode == 0xC2 || opcode == 0xC8
           || opcode == 0xCA) {
-        if (opcode == 0xEA) {
+        if (opcode == 0x9A || opcode == 0xEA) {
           return operandIndex + 4;
         }
         if (opcode == 0xC8) {
@@ -187,6 +193,12 @@ public final class CpuDisassembler {
         return operandIndex + 2;
       }
       if (opcode >= 0xA0 && opcode <= 0xA3) {
+        return operandIndex + 2;
+      }
+      if (opcode == 0xA8) {
+        return operandIndex + 1;
+      }
+      if (opcode == 0xA9) {
         return operandIndex + 2;
       }
       if (opcode >= 0xB0 && opcode <= 0xB7) {
@@ -262,8 +274,7 @@ public final class CpuDisassembler {
             || opcode == 0xD0 || opcode == 0xD1
             || opcode == 0xD2 || opcode == 0xD3
             || opcode == 0xFE) {
-          length += opcode == 0xC0 || opcode == 0xC1
-              || opcode == 0xD2 || opcode == 0xD3 ? 1 : 0;
+          length += opcode == 0xC0 || opcode == 0xC1 ? 1 : 0;
         }
         return length;
       }
@@ -583,7 +594,10 @@ public final class CpuDisassembler {
             + String.format(Locale.ROOT, ",%02X", immediate);
       }
       if (remainder.contains("%Eb") || remainder.contains("%Ev")) {
-        return mnemonic + " " + formatModRm(bytes, modrmIndex, remainder.contains("%Eb"));
+        String operand = formatModRm(bytes, modrmIndex, remainder.contains("%Eb"));
+        String count = remainder.endsWith(",cl") ? ",cl"
+            : remainder.endsWith(",1") ? ",1" : "";
+        return mnemonic + " " + operand + count;
       }
       return mnemonic;
     }
@@ -777,6 +791,10 @@ public final class CpuDisassembler {
       int high = operandIndex + 1 < bytes.length ? bytes[operandIndex + 1] & 0xFF : 0;
       result = result.replace("%Oc", String.format(Locale.ROOT, "%04X", low | high << 8))
           .replace("%Ov", String.format(Locale.ROOT, "%04X", low | high << 8));
+    }
+    if (result.contains("%Ap")) {
+      result = result.replace("%Ap", readWord(bytes, operandIndex + 2)
+          + ":" + readWord(bytes, operandIndex));
     }
     return result;
   }

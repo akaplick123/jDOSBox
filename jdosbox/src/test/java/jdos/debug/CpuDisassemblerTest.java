@@ -68,6 +68,7 @@ class CpuDisassemblerTest {
 
         // Single-byte & immediate PUSH / NOP
         arguments("0E", 1, "push cs"),
+        arguments("9A 34 12 78 56", 5, "call 5678:1234"),
         arguments("50", 1, "push ax"),
         arguments("53", 1, "push bx"),
         arguments("6A 05", 2, "push 0005"),
@@ -81,6 +82,11 @@ class CpuDisassemblerTest {
         arguments("81 3E ED 29 02 00", 6, "cmp  word [29ED],0002"),
         arguments("8E 46 EA", 3, "mov  es,[bp-16]"),
         arguments("8D 16 02 00", 4, "lea  dx,[0002]"),
+
+        // ALU accumulator immediate
+        arguments("04 22", 2, "add  al,22"),
+        arguments("A8 20", 2, "test al,20"),
+        arguments("D3 E0 D3", 2, "shl  ax,cl"),
 
         // Short & near jumps (taken vs. not taken)
         arguments("EIP=34;ZF=1", "75 ED", 2, "jne  00000023 ($-13)            (no jmp)"),

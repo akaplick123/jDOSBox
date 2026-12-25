@@ -157,8 +157,10 @@ public final class CpuDisassembler {
       }
       opcode = bytes[index + 1];
       int operandIndex = index + 2;
-      if ((opcode >= 0x80 && opcode <= 0x8F)
-          || (opcode >= 0x40 && opcode <= 0x4F)) {
+      if (opcode >= 0x80 && opcode <= 0x8F) {
+        return operandIndex + 2;
+      }
+      if (opcode >= 0x40 && opcode <= 0x4F) {
         return operandIndex + 4;
       }
       if (opcode >= 0x20 && opcode <= 0x25) {
@@ -192,6 +194,17 @@ public final class CpuDisassembler {
       }
       if (opcode >= 0xB8 && opcode <= 0xBF) {
         return operandIndex + 2;
+      }
+      if (opcode == 0x68) {
+        return operandIndex + 2;
+      }
+      if (opcode == 0x6A) {
+        return operandIndex + 1;
+      }
+      if (opcode == 0x06 || opcode == 0x07 || opcode == 0x0E
+          || opcode == 0x16 || opcode == 0x17 || opcode == 0x1E
+          || opcode == 0x1F) {
+        return operandIndex;
       }
       if (opcode == 0xC3 || opcode == 0xCB || opcode == 0xCF
           || opcode == 0xC9 || opcode == 0xCE || opcode == 0xF4
@@ -239,27 +252,28 @@ public final class CpuDisassembler {
           length = modrmIndex + 3;
         }
 
-        if (opcode == 0x81 || opcode == 0x83 || opcode == 0xC7
-            || opcode == 0xF7 || opcode == 0xFF) {
-          length += opcode == 0x81 || opcode == 0xC7 ? 2 : 1;
+        if (opcode == 0x81 || opcode == 0x83) {
+          length += opcode == 0x81 ? 2 : 1;
         } else if (opcode >= 0x80 && opcode <= 0x82) {
           length += 1;
+        } else if ((opcode == 0xF6 || opcode == 0xF7) && ((modrm >>> 3) & 7) <= 1) {
+          length += opcode == 0xF6 ? 1 : 2;
         } else if (opcode == 0xC0 || opcode == 0xC1
             || opcode == 0xD0 || opcode == 0xD1
             || opcode == 0xD2 || opcode == 0xD3
-            || opcode == 0xF6 || opcode == 0xFE) {
+            || opcode == 0xFE) {
           length += opcode == 0xC0 || opcode == 0xC1
               || opcode == 0xD2 || opcode == 0xD3 ? 1 : 0;
         }
         return length;
       }
 
-      if ((opcode >= 0x00 && opcode <= 0x3F)
+      if ((opcode < 0x40 && (opcode & 7) <= 3)
           || (opcode >= 0x84 && opcode <= 0x8F)
           || opcode == 0xC4 || opcode == 0xC5
           || opcode == 0xC6 || opcode == 0xC7
-          || opcode == 0xF8 || opcode == 0xF9
-          || opcode == 0xFE) {
+          || opcode == 0x62 || opcode == 0x63
+          || opcode == 0x69 || opcode == 0x6B) {
         int modrmIndex = operandIndex;
         if (modrmIndex >= bytes.length || bytes[modrmIndex] < 0) {
           return modrmIndex + 1;
@@ -364,7 +378,11 @@ public final class CpuDisassembler {
 
     String result = formatTemplate(template, bytes, operandIndex, offset, flags, bit32);
     if (prefix != null) {
-      result = prefix + " " + result;
+      if (opcode == 0xFF && prefix.endsWith(":") && result.contains("[")) {
+        result = result.replace("[", prefix + "[");
+      } else {
+        result = prefix + " " + result;
+      }
     }
     return normalizeInstructionSpacing(result);
   }
@@ -525,6 +543,14 @@ public final class CpuDisassembler {
       }
 
       String remainder = template.length() > 3 ? template.substring(3).trim() : "";
+      if (group == 4) {
+        boolean farPointer = reg == 3 || reg == 5;
+        String operand = formatModRm(bytes, modrmIndex, false);
+        if (isWordMemoryOperand(modrm, "")) {
+          operand = (farPointer ? "dword " : "word ") + operand;
+        }
+        return mnemonic + " " + operand;
+      }
       if (remainder.contains("%Ix")) {
         int immediate = immediateIndex < bytes.length ? (byte) bytes[immediateIndex] : 0;
         int immediate16 = immediate & 0xFFFF;

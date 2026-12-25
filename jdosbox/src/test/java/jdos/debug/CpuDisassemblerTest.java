@@ -165,6 +165,8 @@ class CpuDisassemblerTest {
         arguments("FD", 1, "std"),
         arguments("FE C6", 2, "inc  dh"),
         arguments("FE CE", 2, "dec  dh"),
+        arguments("E4 60", 2, "in   al,60"),
+        arguments("E6 20", 2, "out  20,al"),
 
         // Short & near jumps (taken vs. not taken)
         arguments("EIP=34;ZF=1", "75 ED", 2, "jne  00000023 ($-13)            (no jmp)"),

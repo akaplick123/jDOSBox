@@ -257,7 +257,8 @@ public final class CpuDisassembler {
       if (opcode == 0xE4 || opcode == 0xE5 || opcode == 0xE6
           || opcode == 0xE7 || opcode == 0xEC || opcode == 0xED
           || opcode == 0xEE || opcode == 0xEF) {
-        return operandIndex;
+        return operandIndex + (opcode == 0xE4 || opcode == 0xE5
+            || opcode == 0xE6 || opcode == 0xE7 ? 1 : 0);
       }
 
       if ((opcode >= 0x80 && opcode <= 0x83)

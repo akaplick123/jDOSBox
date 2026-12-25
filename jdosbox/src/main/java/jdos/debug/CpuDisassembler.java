@@ -75,7 +75,7 @@ public final class CpuDisassembler {
       "lock", "icebp", "repne", "repe",
       "hlt", "cmc", "%g2", "%g2",
       "clc", "stc", "cli", "sti",
-      "cld", "std", "%g3", "%g4"
+      "cld", "std", "%g4", "%g4"
   };
 
   private static final String[] SECOND = {
@@ -175,7 +175,8 @@ public final class CpuDisassembler {
         return operandIndex + 2;
       }
       if ((opcode >= 0x70 && opcode <= 0x7F)
-          || opcode == 0xEB || opcode == 0xE3) {
+          || opcode == 0xE2 || opcode == 0xE3
+          || opcode == 0xEB) {
         return operandIndex + 1;
       }
       if (opcode == 0x9A || opcode == 0xE8 || opcode == 0xE9 || opcode == 0xEA
@@ -407,8 +408,7 @@ public final class CpuDisassembler {
 
     String result = formatTemplate(template, bytes, operandIndex, offset, flags, bit32);
     if (prefix != null) {
-      if ((opcode == 0xFF || (opcode >= 0xD8 && opcode <= 0xDF))
-          && prefix.endsWith(":") && result.contains("[")) {
+      if (prefix.endsWith(":") && result.contains("[")) {
         result = result.replace("[", prefix + "[");
       } else {
         result = prefix + " " + result;
@@ -445,7 +445,7 @@ public final class CpuDisassembler {
 
     if (opcode >= 0x70 && opcode <= 0x7F) {
       String[] names = {
-          "jo", "jno", "jb", "jnc", "je", "jne", "jbe", "ja",
+          "jo", "jno", "jc", "jnc", "je", "jne", "jbe", "ja",
           "js", "jns", "jp", "jnp", "jl", "jnge", "jle", "jnle"
       };
       if (operandIndex >= bytes.length || bytes[operandIndex] < 0) {
@@ -561,6 +561,17 @@ public final class CpuDisassembler {
 
   private static String formatTemplate(String template, int[] bytes, int operandIndex,
       int offset, int flags, boolean bit32) {
+    if (template.equals("mov %Ev,%Iv")) {
+      int modrm = operandIndex < bytes.length ? bytes[operandIndex] : -1;
+      if (modrm >= 0) {
+        int immediateIndex = operandIndex + 1 + modRmDisplacementLength(modrm);
+        String operand = formatModRm(bytes, operandIndex, false);
+        String immediate = readWord(bytes, immediateIndex);
+        return "mov " + (isWordMemoryOperand(modrm, "") ? "word " : "")
+            + operand + "," + immediate;
+      }
+    }
+
     if (template.startsWith("%f")) {
       int escape = template.charAt(2) - '0';
       if (operandIndex >= bytes.length || bytes[operandIndex] < 0) {
@@ -606,7 +617,8 @@ public final class CpuDisassembler {
       String remainder = template.length() > 3 ? template.substring(3).trim() : "";
       if (group == 4) {
         boolean farPointer = reg == 3 || reg == 5;
-        String operand = formatModRm(bytes, modrmIndex, false);
+        boolean byteSize = bytes.length > 0 && bytes[0] == 0xFE;
+        String operand = formatModRm(bytes, modrmIndex, byteSize);
         if (isWordMemoryOperand(modrm, "")) {
           operand = (farPointer ? "dword " : "word ") + operand;
         }
@@ -684,11 +696,7 @@ public final class CpuDisassembler {
       return template.replace("%eax", "eax").replace("%ecx", "ecx")
           .replace("%edx", "edx").replace("%ebx", "ebx")
           .replace("%esp", "esp").replace("%ebp", "ebp")
-          .replace("%esi", "esi").replace("%edi", "edi")
-          .replace("eax", "eax").replace("ecx", "ecx")
-          .replace("edx", "edx").replace("ebx", "ebx")
-          .replace("esp", "esp").replace("ebp", "ebp")
-          .replace("esi", "esi").replace("edi", "edi");
+          .replace("%esi", "esi").replace("%edi", "edi");
     }
 
     return template

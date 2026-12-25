@@ -18,7 +18,7 @@ atlassian-ide-plugin.xml
 
 # Log file
 *.log
-../dosbox-loganalyzer/spaceho/CPULOG.TXT
+CPULOG.TXT
 MEMDUMP.BIN
 MEMDUMP.TXT
 

@@ -201,6 +201,24 @@ public final class CpuDisassembler {
       if (opcode == 0xA9) {
         return operandIndex + 2;
       }
+      if (opcode >= 0xD8 && opcode <= 0xDF) {
+        int modrmIndex = operandIndex;
+        if (modrmIndex >= bytes.length || bytes[modrmIndex] < 0) {
+          return modrmIndex + 1;
+        }
+        int modrm = bytes[modrmIndex];
+        int mod = (modrm >>> 6) & 3;
+        int rm = modrm & 7;
+        int length = modrmIndex + 1;
+        if (mod == 0 && rm == 6) {
+          length += 2;
+        } else if (mod == 1) {
+          length += 1;
+        } else if (mod == 2) {
+          length += 2;
+        }
+        return length;
+      }
       if (opcode >= 0xB0 && opcode <= 0xB7) {
         return operandIndex + 1;
       }
@@ -389,7 +407,8 @@ public final class CpuDisassembler {
 
     String result = formatTemplate(template, bytes, operandIndex, offset, flags, bit32);
     if (prefix != null) {
-      if (opcode == 0xFF && prefix.endsWith(":") && result.contains("[")) {
+      if ((opcode == 0xFF || (opcode >= 0xD8 && opcode <= 0xDF))
+          && prefix.endsWith(":") && result.contains("[")) {
         result = result.replace("[", prefix + "[");
       } else {
         result = prefix + " " + result;
@@ -508,7 +527,10 @@ public final class CpuDisassembler {
     String mnemonic = instruction.substring(0, operandSeparator);
     String operand = instruction.substring(operandSeparator).trim();
     if (operand.isEmpty()) {
-      return instruction;
+      return instruction.trim();
+    }
+    if (mnemonic.endsWith(":")) {
+      return mnemonic + " " + operand;
     }
     int spaces = Math.max(1, 5 - mnemonic.length());
     return mnemonic + " ".repeat(spaces) + operand;
@@ -539,6 +561,34 @@ public final class CpuDisassembler {
 
   private static String formatTemplate(String template, int[] bytes, int operandIndex,
       int offset, int flags, boolean bit32) {
+    if (template.startsWith("%f")) {
+      int escape = template.charAt(2) - '0';
+      if (operandIndex >= bytes.length || bytes[operandIndex] < 0) {
+        return "db " + String.format(Locale.ROOT, "%02X", escape + 0xD8);
+      }
+      int modrm = bytes[operandIndex];
+      int mod = (modrm >>> 6) & 3;
+      int rm = modrm & 7;
+      int reg = (modrm >>> 3) & 7;
+      if (mod == 3) {
+        if (escape == 0) {
+          String[] operations = {
+              "fadd", "fmul", "fcom", "fcomp", "fsub", "fsubr", "fdiv", "fdivr"
+          };
+          int operation = reg;
+          if (operation <= 7) {
+            return operations[operation] + " st0,st" + rm;
+          }
+        }
+        return "fpu";
+      }
+      String[] operations = {
+          "fadd", "fmul", "fcom", "fcomp", "fsub", "fsubr", "fdiv", "fdivr"
+      };
+      String operand = formatMemory(bytes, operandIndex + 1, mod, rm);
+      return operations[reg] + " dword " + operand;
+    }
+
     if (template.startsWith("%g")) {
       int group = template.charAt(2) - '0';
       int modrmIndex = operandIndex;

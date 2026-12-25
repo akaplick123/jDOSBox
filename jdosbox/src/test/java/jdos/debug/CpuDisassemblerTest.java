@@ -65,6 +65,7 @@ class CpuDisassemblerTest {
         // Segment overrides & trailing bytes (ensuring no bleed-over)
         arguments("26 FF 76 FE E8", 4, "push word es:[bp-02]"),
         arguments("3E FF 76 F8 0E", 4, "push word ds:[bp-08]"),
+        arguments("2E D8 00", 3, "fadd dword cs:[bx+si]"),
 
         // Single-byte & immediate PUSH / NOP
         arguments("0E", 1, "push cs"),

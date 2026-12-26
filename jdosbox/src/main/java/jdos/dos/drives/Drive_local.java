@@ -14,6 +14,8 @@ import jdos.dos.Drives;
 import jdos.dos.FileStat_Block;
 import jdos.hardware.IoHandler;
 import jdos.misc.Log;
+import jdos.misc.LogSeverity;
+import jdos.misc.LogType;
 import jdos.util.CalendarHelper;
 import jdos.util.FileIO;
 import jdos.util.FileIOFactory;
@@ -78,11 +80,16 @@ public class Drive_local extends Dos_Drive {
         try {
           fhandle.setLength(fhandle.getFilePointer());
         } catch (Exception e) {
+          Log.log(LogType.LOG_FILES, LogSeverity.LOG_ERROR,
+              "local file truncate failed; path=" + machinePath + ", exception=" + e);
         }
       } else {
         try {
           fhandle.write(data, 0, size.value);
         } catch (Exception e) {
+          Log.log(LogType.LOG_FILES, LogSeverity.LOG_ERROR,
+              "local file write failed; path=" + machinePath + ", bytes=" + size.value
+                  + ", exception=" + e);
         }
       }
       return true;
@@ -107,6 +114,9 @@ public class Drive_local extends Dos_Drive {
         }
         pos.value = fhandle.getFilePointer();
       } catch (Exception e) {
+        Log.log(LogType.LOG_FILES, LogSeverity.LOG_ERROR,
+            "local file seek failed; path=" + machinePath + ", offset=" + p + ", type=" + type
+                + ", exception=" + e);
       }
       last_action = Last_action.NONE;
       return true;
@@ -119,6 +129,8 @@ public class Drive_local extends Dos_Drive {
           try {
             fhandle.close();
           } catch (Exception e) {
+            Log.log(LogType.LOG_FILES, LogSeverity.LOG_ERROR,
+                "local file close failed; path=" + machinePath + ", exception=" + e);
           }
         }
         fhandle = null;

@@ -164,6 +164,7 @@ public class Debug_gui {
 
     synchronized (logBuff) {
       logBuff.add(message);
+      System.out.print("LOG: " + message);
       if (logBuff.size() > MAX_LOG_BUFFER) {
         logBuff.removeFirst();
       }

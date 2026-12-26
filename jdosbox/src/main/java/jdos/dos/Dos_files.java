@@ -687,10 +687,12 @@ public class Dos_files {
     if (flags > 2) {
       if (Log.isEnabled(LogSeverity.LOG_ERROR)) {
         Log.log(LogType.LOG_FILES, LogSeverity.LOG_ERROR,
-            "Special file open command " + Integer.toString(flags, 16) + " file " + name);
+            "Special DOS open flags 0x" + Integer.toString(flags, 16) + "; path=" + name
+                + ", access mode=" + (flags & 0x0f) + ", sharing mode=" + ((flags >> 4) & 0x07));
       } else if (Log.isEnabled(LogSeverity.LOG_NORMAL)) {
         Log.log(LogType.LOG_FILES, LogSeverity.LOG_NORMAL,
-            "file open command " + Integer.toString(flags, 16) + " file " + name);
+            "DOS open flags 0x" + Integer.toString(flags, 16) + "; path=" + name
+                + ", access mode=" + (flags & 0x0f) + ", sharing mode=" + ((flags >> 4) & 0x07));
       }
     }
 

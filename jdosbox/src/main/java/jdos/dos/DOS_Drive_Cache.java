@@ -163,10 +163,15 @@ public class DOS_Drive_Cache {
     path.value = GetExpandName(path.value);
   }
 
-  public String GetExpandName(String path) {
+  private String NormalizeSeparators(String path) {
     if (!File.separator.equals("\\")) {
-      path = StringHelper.replace(path, "\\", File.separator);
+      return StringHelper.replace(path, "\\", File.separator);
     }
+    return path;
+  }
+
+  public String GetExpandName(String path) {
+    path = NormalizeSeparators(path);
 
     StringRef work = new StringRef();
     String dir = path;
@@ -340,6 +345,7 @@ public class DOS_Drive_Cache {
   }
 
   public void CacheOut(String path, boolean ignoreLastDir/* = false*/) {
+    path = NormalizeSeparators(path);
     StringRef expand = new StringRef();
     CFileInfo dir;
 
@@ -372,6 +378,7 @@ public class DOS_Drive_Cache {
   }
 
   public void AddEntry(String path, boolean checkExists/* = false*/) {
+    path = NormalizeSeparators(path);
     // Get Last part...
     StringRef file = new StringRef();
     StringRef expand = new StringRef();
@@ -727,6 +734,7 @@ public class DOS_Drive_Cache {
   }
 
   private CFileInfo FindDirInfo(String path, StringRef expandedPath) {
+    path = NormalizeSeparators(path);
     // statics
     StringRef dir = new StringRef();
     String work;
